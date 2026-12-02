@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KimbaCat Open-API</title>
+<style>body{font:14px/1.4 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0f172a;color:#e2e8f0}a{color:#7dd3fc}pre{background:#020617;padding:.75rem;border-radius:6px;overflow:auto;max-height:420px}button{margin:2px;padding:4px 8px;border-radius:4px;border:1px solid #64748b;background:#1e293b;color:#e2e8f0;cursor:pointer}</style>
+</head><body>
+<h1>🐾 KimbaCat Open-API</h1>
+<p>Open JSON endpoints for the Nexus Logistics desktop. No keys, no login, CORS open to every site.</p>
+<div id="r"></div>
+<pre id="o">Pick an endpoint.</pre>
+<script>
+const base = location.pathname.replace(/\/[^/]*$/, '') + '/api';
+const eps = ['', '/health', '/apps', '/posts?max=5', '/weather', '/navi', '/chips?code=S', '/echo?hello=world', '/openapi.json'];
+document.getElementById('r').innerHTML = eps.map(e => '<button data-e="' + e + '">GET ' + base + e + '</button>').join('');
+document.querySelectorAll('[data-e]').forEach(b => b.onclick = async () => {
+  const o = document.getElementById('o'); o.textContent = 'Loading...';
+  try { const r = await fetch(base + b.dataset.e); o.textContent = 'HTTP ' + r.status + '\n' + await r.text(); }
+  catch (e) { o.textContent = 'Request failed: ' + e.message; }
+});
+</script>
+</body></html>

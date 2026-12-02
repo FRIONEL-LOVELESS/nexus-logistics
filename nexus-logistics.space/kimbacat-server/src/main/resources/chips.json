@@ -1,0 +1,193 @@
+{
+  "chips": [
+    {
+      "name": "Cannon",
+      "damage": 40,
+      "kind": "shot",
+      "element": "blast",
+      "codes": [
+        "A",
+        "B",
+        "C",
+        "*"
+      ],
+      "icon": "💥",
+      "info": "Hits the first enemy in your row"
+    },
+    {
+      "name": "HiCannon",
+      "damage": 80,
+      "kind": "shot",
+      "element": "blast",
+      "codes": [
+        "D",
+        "E",
+        "F"
+      ],
+      "icon": "🔥",
+      "info": "Stronger cannon down your row"
+    },
+    {
+      "name": "Sword",
+      "damage": 80,
+      "kind": "sword",
+      "element": "blade",
+      "codes": [
+        "S",
+        "L",
+        "Y"
+      ],
+      "icon": "🗡️",
+      "info": "Slashes the panel in front"
+    },
+    {
+      "name": "WideSword",
+      "damage": 80,
+      "kind": "sword",
+      "element": "blade",
+      "codes": [
+        "S",
+        "Y",
+        "*"
+      ],
+      "icon": "⚔️",
+      "info": "Slashes the whole column in front"
+    },
+    {
+      "name": "LongSword",
+      "damage": 100,
+      "kind": "sword",
+      "element": "blade",
+      "codes": [
+        "L",
+        "E"
+      ],
+      "icon": "🔪",
+      "info": "Slashes 2 panels ahead"
+    },
+    {
+      "name": "MiniBomb",
+      "damage": 50,
+      "kind": "bomb",
+      "element": "blast",
+      "codes": [
+        "B",
+        "L",
+        "O",
+        "*"
+      ],
+      "icon": "💣",
+      "info": "Lobbed 3 panels ahead"
+    },
+    {
+      "name": "ShockWave",
+      "damage": 60,
+      "kind": "wave",
+      "element": "blast",
+      "codes": [
+        "D",
+        "J"
+      ],
+      "icon": "〰️",
+      "info": "Ground wave that pierces the row"
+    },
+    {
+      "name": "Spreader",
+      "damage": 30,
+      "kind": "spread",
+      "element": "blast",
+      "codes": [
+        "N",
+        "O",
+        "P",
+        "*"
+      ],
+      "icon": "✴️",
+      "info": "Hits first enemy in row + all around it"
+    },
+    {
+      "name": "Recover",
+      "damage": 80,
+      "kind": "heal",
+      "element": "guard",
+      "codes": [
+        "A",
+        "L",
+        "F",
+        "*"
+      ],
+      "icon": "💖",
+      "info": "Restores 80 HP"
+    },
+    {
+      "name": "Barrier",
+      "damage": 0,
+      "kind": "barrier",
+      "element": "guard",
+      "codes": [
+        "A",
+        "B",
+        "R"
+      ],
+      "icon": "🛡️",
+      "info": "Blocks the next hit"
+    },
+    {
+      "name": "AreaGrab",
+      "damage": 10,
+      "kind": "grab",
+      "element": "swift",
+      "codes": [
+        "L",
+        "S",
+        "*"
+      ],
+      "icon": "🟥",
+      "info": "Steals the front enemy column"
+    },
+    {
+      "name": "Invis",
+      "damage": 0,
+      "kind": "invis",
+      "element": "swift",
+      "codes": [
+        "*"
+      ],
+      "icon": "👻",
+      "info": "Untouchable for 4 seconds"
+    },
+    {
+      "name": "DarkSword",
+      "damage": 250,
+      "kind": "sword",
+      "element": "dark",
+      "codes": [
+        "*"
+      ],
+      "icon": "🌑",
+      "info": "Huge slash. Turns your Navi Dark"
+    }
+  ],
+  "souls": [
+    {
+      "element": "blade",
+      "name": "BladeSoul",
+      "effect": "Charge shot = WideSword x2; sword chips +30"
+    },
+    {
+      "element": "blast",
+      "name": "BlastSoul",
+      "effect": "Charge shot explodes 3x3; Cannon/Bomb/Wave chips +40"
+    },
+    {
+      "element": "guard",
+      "name": "GuardSoul",
+      "effect": "Half damage taken; free Barrier each turn"
+    },
+    {
+      "element": "swift",
+      "name": "SwiftSoul",
+      "effect": "Custom Gauge 2x faster; Buster +2"
+    }
+  ]
+}

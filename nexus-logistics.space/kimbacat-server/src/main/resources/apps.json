@@ -1,0 +1,254 @@
+[
+  {
+    "key": "pet",
+    "label": "Nexus PET",
+    "title": "Nexus PET :: NetNavi Battle Terminal",
+    "interactive": true
+  },
+  {
+    "key": "vs2005",
+    "label": "Nexus Studio",
+    "title": "Nexus Studio 2005",
+    "interactive": true
+  },
+  {
+    "key": "office",
+    "label": "Nexus Office",
+    "title": "Nexus Office (Word / Sheets / Slides)",
+    "interactive": true
+  },
+  {
+    "key": "access2016",
+    "label": "Nexus Access",
+    "title": "Nexus Access (SQLite WASM)",
+    "interactive": true
+  },
+  {
+    "key": "calc",
+    "label": "Nexus Calculator",
+    "title": "Nexus Calculator",
+    "interactive": true
+  },
+  {
+    "key": "paint",
+    "label": "Nexus Paint",
+    "title": "Nexus Paint",
+    "interactive": true
+  },
+  {
+    "key": "solitaire",
+    "label": "Nexus Solitaire",
+    "title": "Nexus Solitaire (Klondike)",
+    "interactive": true
+  },
+  {
+    "key": "mines",
+    "label": "Nexus Mines",
+    "title": "Nexus Mines",
+    "interactive": true
+  },
+  {
+    "key": "pinball",
+    "label": "Nexus Pinball",
+    "title": "Nexus Pinball",
+    "interactive": true
+  },
+  {
+    "key": "pacman",
+    "label": "Pacman",
+    "title": "Procedural Endless Pacman (Dynamic Stages)",
+    "interactive": true
+  },
+  {
+    "key": "ie",
+    "label": "Nexus Explorer",
+    "title": "Nexus Explorer (Recommended Sites)",
+    "interactive": true
+  },
+  {
+    "key": "exeloader",
+    "label": "EXE Loader",
+    "title": "Nexus EXE Loader",
+    "interactive": true
+  },
+  {
+    "key": "installer",
+    "label": "Installer",
+    "title": "Nexus Installer and ISO Converter",
+    "interactive": true
+  },
+  {
+    "key": "ps",
+    "label": "Nexus Shell",
+    "title": "Nexus Shell and Nexus Command",
+    "interactive": true
+  },
+  {
+    "key": "vbox",
+    "label": "Nexus Box",
+    "title": "Nexus Box Web Hypervisor and Tomcat Kimbalion Bridge",
+    "interactive": true
+  },
+  {
+    "key": "sqlstudio",
+    "label": "Nexus SQL Studio",
+    "title": "Nexus SQL Studio",
+    "interactive": true
+  },
+  {
+    "key": "dewey",
+    "label": "Dewey",
+    "title": "Dewey-Cutter-Sanborn 10TB Archival Manager",
+    "interactive": true
+  },
+  {
+    "key": "wayback",
+    "label": "Wayback",
+    "title": "Wayback Machine Outreach Crawler",
+    "interactive": true
+  },
+  {
+    "key": "moarzilla",
+    "label": "Moarzilla",
+    "title": "Moarzilla Browser",
+    "interactive": true
+  },
+  {
+    "key": "cpanel",
+    "label": "Nexus Control Panel",
+    "title": "Nexus Control Panel",
+    "interactive": true
+  },
+  {
+    "key": "cryptoguard",
+    "label": "CryptoGuard",
+    "title": "Personal Financial Security & Arduino Cryptominer Monitor",
+    "interactive": true
+  },
+  {
+    "key": "a11y",
+    "label": "A11Y",
+    "title": "Universal Accessibility & Cognitive Growth Center",
+    "interactive": true
+  },
+  {
+    "key": "variants",
+    "label": "Variants",
+    "title": "Nexus Adaptive UX Variants",
+    "interactive": true
+  },
+  {
+    "key": "tdd",
+    "label": "TDD",
+    "title": "Nexus TDD Verification Suite",
+    "interactive": true
+  },
+  {
+    "key": "weather",
+    "label": "Weather",
+    "title": "Local Weather (GPS - Zero API Keys) & Power Management Hub",
+    "interactive": true
+  },
+  {
+    "key": "cmd",
+    "label": "CMD",
+    "title": "Nexus Command",
+    "interactive": true
+  },
+  {
+    "key": "excel",
+    "label": "Sheets",
+    "title": "Nexus Sheets",
+    "interactive": true
+  },
+  {
+    "key": "dueldex",
+    "label": "Duel-Dex",
+    "title": "Nexus Duel-Dex",
+    "interactive": true
+  },
+  {
+    "key": "planner",
+    "label": "Planner",
+    "title": "Nexus Daily Planner",
+    "interactive": true
+  },
+  {
+    "key": "startup_folder",
+    "label": "Start Folder",
+    "title": "Nexus Start Folder",
+    "interactive": true
+  },
+  {
+    "key": "gemsh",
+    "label": "Help",
+    "title": "Nexus Help and Support",
+    "interactive": true
+  },
+  {
+    "key": "gundam",
+    "label": "Gundams.js",
+    "title": "Gundams.js Growth Kernel",
+    "interactive": true
+  },
+  {
+    "key": "kimba",
+    "label": "KimbaCat",
+    "title": "KimbaCat 10.1 Catalina :: Tomcat-Compatible Servlet Container + Open-API",
+    "interactive": true
+  },
+  {
+    "key": "ide",
+    "label": "C++ IDE",
+    "title": "Nexus C++ IDE",
+    "interactive": true
+  },
+  {
+    "key": "gero",
+    "label": "Gero",
+    "title": "Gero Pen-Pal Notebook",
+    "interactive": true
+  },
+  {
+    "key": "photoshop",
+    "label": "Nexus Photo",
+    "title": "Nexus Photo Editor",
+    "interactive": true
+  },
+  {
+    "key": "cad",
+    "label": "Nexus CAD",
+    "title": "Nexus CAD 2D Drafting",
+    "interactive": true
+  },
+  {
+    "key": "godot",
+    "label": "Nexus Engine",
+    "title": "Nexus Engine 2D Scene Editor",
+    "interactive": true
+  },
+  {
+    "key": "ue3",
+    "label": "Nexus Engine 3",
+    "title": "Nexus Engine 3 Viewport",
+    "interactive": true
+  },
+  {
+    "key": "android_ide",
+    "label": "App Builder",
+    "title": "Nexus Mobile App Builder",
+    "interactive": true
+  },
+  {
+    "key": "appmaker",
+    "label": "App Maker",
+    "title": "Nexus App Maker",
+    "interactive": true
+  },
+  {
+    "key": "boot_sd",
+    "label": "SD Partitions",
+    "title": "Nexus Storage Partitions",
+    "interactive": true
+  }
+]
