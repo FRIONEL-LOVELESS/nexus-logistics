@@ -4941,6 +4941,2973 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
 
     } catch (e) { console.warn("module kimbacat failed", e); }
 
+    /* ===== MODULE: distros ===== */
+    try {
+// ===== Nexus distros module: Dragora, Ubuntu, Steam Engine, Godot Engine =====
+// Loads after kimbacat.js. Overrides APPS.godot (the older 2D physics toy is kept as APPS.godot_physics).
+(function () {
+  const g$ = (id) => document.getElementById(id);
+  const say = (t) => { try { A11Y.say(t); } catch (_) {} };
+  const xp = (n, why) => { try { if (A11Y.gundam) A11Y.gundam.addXP(n, why); } catch (_) {} };
+  const beep = (f, d, tp, v) => { try { M_.t(f, d || 0.06, tp || 'square', v || 0.02); } catch (_) {} };
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&' + '#39;' }[c]));
+  const addCleanup = (fn) => { const prev = cl; cl = () => { try { fn(); } catch (_) {} if (prev) { try { prev(); } catch (_) {} } }; };
+  const dl = (name, data, mime) => {
+    try {
+      const b = new Blob([data], { type: mime || 'text/plain' });
+      const u = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 3000);
+    } catch (_) { alert('Download is not available in this browser.'); }
+  };
+  const getJSON = async (url, ms) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = setTimeout(() => { try { ctl && ctl.abort(); } catch (_) {} }, ms || 12000);
+    try { const r = await fetch(url, ctl ? { signal: ctl.signal } : {}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  };
+  const SCRIPTS = {};
+  const loadScript = (src) => SCRIPTS[src] || (SCRIPTS[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    const to = setTimeout(() => { delete SCRIPTS[src]; rej(new Error('timed out')); }, 60000);
+    s.onload = () => { clearTimeout(to); res(); };
+    s.onerror = () => { clearTimeout(to); delete SCRIPTS[src]; rej(new Error('could not download ' + src.split('/').pop())); };
+    document.head.appendChild(s);
+  }));
+  // Shared Python runtime (Pyodide). Reuses an already-loaded loader from another module if present.
+  const loadPy = () => window.NX_PYODIDE || (window.NX_PYODIDE = (async () => {
+    if (typeof window.loadPyodide !== 'function') await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js');
+    return await window.loadPyodide();
+  })().catch(e => { window.NX_PYODIDE = null; throw e; }));
+
+  // Tiny terminal widget: output div + input line, with history.
+  const mkTerm = (outId, inId, onLine) => {
+    const out = g$(outId), inp = g$(inId), hist = []; let hi = 0;
+    const print = (txt, color) => {
+      if (!out) return;
+      const d = document.createElement('div'); d.style.whiteSpace = 'pre-wrap'; d.style.wordBreak = 'break-word';
+      if (color) d.style.color = color; d.textContent = txt; out.appendChild(d);
+      while (out.childNodes.length > 600) out.removeChild(out.firstChild);
+      out.scrollTop = out.scrollHeight;
+    };
+    if (inp) inp.onkeydown = (e) => {
+      if (e.key === 'Enter') { const v = inp.value; inp.value = ''; if (v.trim()) { hist.push(v); hi = hist.length; } try { onLine(v); } catch (er) { print(String(er && er.message || er), '#f87171'); } }
+      else if (e.key === 'ArrowUp') { if (hi > 0) { hi--; inp.value = hist[hi] || ''; } e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { if (hi < hist.length) { hi++; inp.value = hist[hi] || ''; } e.preventDefault(); }
+      else if (e.key === 'l' && e.ctrlKey) { out.innerHTML = ''; e.preventDefault(); }
+    };
+    return { print, clear: () => { if (out) out.innerHTML = ''; }, focus: () => { try { inp && inp.focus(); } catch (_) {} } };
+  };
+  // Python REPL glue shared by the Ubuntu terminal
+  const pyRun = async (src, print) => {
+    const py = await loadPy();
+    py.setStdout({ batched: s => print(s, '#e5e7eb') });
+    py.setStderr({ batched: s => print(s, '#f87171') });
+    try {
+      py.globals.set('__nx_src', src);
+      await py.runPythonAsync("exec(compile(__nx_src, '<stdin>', 'single'))");
+    } catch (e) {
+      const m = String(e && e.message || e).trim().split('\n'); print(m[m.length - 1], '#f87171');
+    }
+  };
+
+  /* =====================================================================
+     1) DRAGORA GNU/Linux-Libre
+     ===================================================================== */
+  // Simulated repository (sample data, not the live Dragora package tree).
+  const DG_PKGS = [
+    ['linux-libre', 'kernel', 'Linux-libre kernel: Linux with non-free blobs removed'],
+    ['musl', 'libs', 'Lightweight, standards-conforming C library'],
+    ['libressl', 'libs', 'TLS/crypto stack forked from OpenSSL by OpenBSD'],
+    ['mksh', 'shells', 'MirBSD Korn Shell, a small POSIX shell'],
+    ['bash', 'shells', 'GNU Bourne-Again SHell'],
+    ['coreutils', 'base', 'GNU core utilities (ls, cp, mv, ...)'],
+    ['sysvinit', 'base', 'SysV-style init (used since Dragora 3.0 Beta 2)'],
+    ['perp', 'base', 'Persistent process supervisor for system daemons'],
+    ['scron', 'base', 'Simple cron daemon'],
+    ['pkgconf', 'devel', 'pkg-config compatible library metadata tool'],
+    ['gcc', 'devel', 'GNU Compiler Collection'],
+    ['binutils', 'devel', 'GNU assembler, linker and binary tools'],
+    ['make', 'devel', 'GNU Make build tool'],
+    ['qi', 'base', 'Dragora package manager (install, remove, upgrade, build)'],
+    ['graft', 'base', 'Manages packages under a single directory hierarchy via symlinks'],
+    ['tde', 'desktop', 'Trinity Desktop Environment'],
+    ['dwm', 'desktop', 'Dynamic window manager from suckless.org'],
+    ['twm', 'desktop', 'Tab Window Manager for X11'],
+    ['xorg-server', 'desktop', 'X Window System display server'],
+    ['emacs', 'editors', 'GNU Emacs, the extensible editor'],
+    ['nano', 'editors', 'GNU nano, small terminal text editor'],
+    ['lynx', 'net', 'Text-mode web browser'],
+    ['wget', 'net', 'GNU Wget network downloader'],
+    ['openssh', 'net', 'Secure shell client and server'],
+    ['gimp', 'graphics', 'GNU Image Manipulation Program'],
+    ['lzip', 'base', 'Lossless compressor; Dragora packages are .tlz (tar.lz)']
+  ];
+  const DG_BASE = ['linux-libre', 'musl', 'mksh', 'coreutils', 'sysvinit', 'perp', 'qi', 'graft', 'lzip'];
+  const dgState = () => lsGet('nx_dragora_pkgs', DG_BASE.slice());
+  let dgTerm = null, dgSel = '';
+  const dgPkg = (n) => DG_PKGS.find(p => p[0] === n);
+  window.dgRenderPkgs = function () {
+    const box = g$('dg-pkgs'); if (!box) return;
+    const q = ((g$('dg-q') || {}).value || '').toLowerCase(), cat = (g$('dg-cat') || {}).value || '';
+    const inst = dgState();
+    const rows = DG_PKGS.filter(p => (!cat || p[1] === cat) && (!q || (p[0] + ' ' + p[2]).toLowerCase().indexOf(q) >= 0));
+    box.innerHTML = rows.map(p => {
+      const on = inst.indexOf(p[0]) >= 0;
+      return "<div class='flex items-center gap-2 px-2 py-1 border-b border-[#3a2a4a] hover:bg-[#2a1d36]'><span class='w-4'>" + (on ? '✔' : '·') + "</span><b class='w-24 font-mono text-[#f0c674]'>" + esc(p[0]) + "</b><span class='w-16 text-[10px] text-[#b294bb]'>" + p[1] + "</span><span class='flex-1 text-[11px] text-slate-300'>" + esc(p[2]) + "</span><button class='px-2 py-0.5 rounded text-[10px] font-bold " + (on ? 'bg-red-800' : 'bg-[#6b3fa0]') + " text-white' onclick='dgToggle(\"" + p[0] + "\")'>" + (on ? 'Remove' : 'Install') + "</button></div>";
+    }).join('') || "<div class='p-2 text-slate-400'>No packages match.</div>";
+    const c = g$('dg-count'); if (c) c.textContent = inst.length + ' installed / ' + DG_PKGS.length + ' in simulated repo';
+  };
+  const dgInstall = (n, print) => {
+    const p = dgPkg(n); if (!p) { print('qi: ' + n + ': package not found in local repository', '#f87171'); return false; }
+    const s = dgState(); if (s.indexOf(n) >= 0) { print('qi: ' + n + ' is already installed', '#fbbf24'); return false; }
+    print('Installing ' + n + '.tlz ...', '#8abeb7'); print('  -> Decompressing into /usr/pkg/' + n); print('  -> graft -i ' + n + ' (linking into /usr)');
+    s.push(n); lsSet('nx_dragora_pkgs', s); xp(5, 'Dragora: installed ' + n); beep([660, 880]); return true;
+  };
+  const dgRemove = (n, print) => {
+    const s = dgState(), i = s.indexOf(n);
+    if (i < 0) { print('qi: ' + n + ' is not installed', '#f87171'); return false; }
+    if (n === 'qi' || n === 'linux-libre' || n === 'musl') { print('qi: refusing to remove essential package ' + n, '#f87171'); return false; }
+    print('Removing ' + n + ' ...', '#8abeb7'); print('  -> graft -d ' + n + ' (unlinking from /usr)'); print('  -> rm -rf /usr/pkg/' + n);
+    s.splice(i, 1); lsSet('nx_dragora_pkgs', s); beep([440, 330]); return true;
+  };
+  window.dgToggle = function (n) {
+    const pr = dgTerm ? dgTerm.print : () => {};
+    if (dgState().indexOf(n) >= 0) dgRemove(n, pr); else dgInstall(n, pr);
+    dgRenderPkgs(); say(n + ' ' + (dgState().indexOf(n) >= 0 ? 'installed' : 'removed'));
+  };
+  window.dgTab = function (t) {
+    ['info', 'pkgs', 'shell'].forEach(k => { const e = g$('dg-p-' + k), b = g$('dg-t-' + k); if (e) e.style.display = k === t ? '' : 'none'; if (b) b.className = 'px-3 py-1 rounded-t text-xs font-bold ' + (k === t ? 'bg-[#1d1426] text-[#f0c674]' : 'bg-[#3a2a4a] text-slate-300'); });
+    if (t === 'pkgs') dgRenderPkgs(); if (t === 'shell' && dgTerm) dgTerm.focus();
+  };
+  window.dgLoadInfo = async function () {
+    const box = g$('dg-wiki'); if (!box) return;
+    box.textContent = 'Fetching summary from Wikipedia…';
+    try {
+      const d = await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/Dragora_GNU%2FLinux-Libre');
+      box.innerHTML = '<p>' + esc(d.extract || '') + "</p><p class='text-[10px] text-slate-400 mt-1'>Source: Wikipedia (CC BY-SA). <a class='underline text-[#81a2be]' target='_blank' rel='noopener' href='" + esc((d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || 'https://en.wikipedia.org/wiki/Dragora_GNU/Linux-Libre') + "'>Read more</a></p>";
+    } catch (_) {
+      box.innerHTML = "<p>Dragora is an independent GNU/Linux distribution written from scratch, made only of free software and built on the Linux-libre kernel. The Free Software Foundation lists it as a fully free distribution. (Offline: showing the built-in summary.)</p>";
+    }
+  };
+  const dgShell = (line) => {
+    const pr = dgTerm.print, a = line.trim().split(/\s+/), c = a[0] || '';
+    pr('root@dragora:~# ' + line, '#b5bd68');
+    if (!c) return;
+    if (c === 'help') return pr('Commands: qi <install|remove|upgrade|extract|create|build|order|warn> ...\n  (simulator extras: qi list, qi search <word>, qi info <pkg>)\n  graft -i|-d <pkg>, ls [/usr/pkg], uname -a, cat /etc/os-release, neofetch, clear, help');
+    if (c === 'clear') return dgTerm.clear();
+    if (c === 'uname') return pr('Linux dragora 5.x-gnu #1 SMP x86_64 GNU/Linux   (simulated)');
+    if (c === 'cat' && a[1] === '/etc/os-release') return pr('NAME="Dragora GNU/Linux-Libre"\nVERSION="3.0 Beta 2 (simulated)"\nID=dragora\nHOME_URL="https://dragora.org/"');
+    if (c === 'ls') return pr(a[1] === '/usr/pkg' ? dgState().join('  ') : 'Desktop  src  .profile  .mkshrc');
+    if (c === 'neofetch') return pr('   /\\_/\\     root@dragora\n  ( o.o )    OS: Dragora GNU/Linux-Libre (simulated)\n   > ^ <     Kernel: Linux-libre\n  /|   |\\    Init: SysV init + perp\n             Shell: mksh   Libc: musl\n             Packages: ' + dgState().length + ' (qi)', '#b294bb');
+    if (c === 'graft') { const n = a[2]; if (!n) return pr('usage: graft -i|-d <package>'); return a[1] === '-d' ? dgRemove(n, pr) : dgInstall(n, pr), dgRenderPkgs(); }
+    if (c !== 'qi') return pr('mksh: ' + c + ': not found', '#f87171');
+    const sub = a[1] || '', args = a.slice(2).map(x => x.replace(/\.tlz$/, '').replace(/^.*\//, '').replace(/[_-]\d.*$/, ''));
+    if (!sub || sub === '-h' || sub === '--help') return pr('Usage: qi COMMAND [OPTION...] [FILE]...\n  install   install packages (.tlz)\n  remove    remove packages\n  upgrade   upgrade or reinstall packages\n  extract   extract a package for inspection\n  create    create a .tlz package from a directory\n  build     build packages from recipe files\n  order     resolve build order from .order files\n  warn      warn about files that will be installed');
+    if (sub === 'list') return pr(dgState().map(n => n.padEnd(14) + (dgPkg(n) || ['', '', ''])[2]).join('\n'));
+    if (sub === 'search') { const q = (a[2] || '').toLowerCase(); const r = DG_PKGS.filter(p => (p[0] + p[2]).toLowerCase().indexOf(q) >= 0); return pr(r.length ? r.map(p => (dgState().indexOf(p[0]) >= 0 ? '[i] ' : '    ') + p[0].padEnd(14) + p[2]).join('\n') : 'no matches'); }
+    if (sub === 'info') { const p = dgPkg(args[0]); return pr(p ? 'Name: ' + p[0] + '\nCategory: ' + p[1] + '\nDescription: ' + p[2] + '\nInstalled: ' + (dgState().indexOf(p[0]) >= 0 ? 'yes' : 'no') : 'qi: no such package'); }
+    if (!args.length) return pr('qi ' + sub + ': missing package argument', '#f87171');
+    if (sub === 'install') { args.forEach(n => dgInstall(n, pr)); return dgRenderPkgs(); }
+    if (sub === 'remove') { args.forEach(n => dgRemove(n, pr)); return dgRenderPkgs(); }
+    if (sub === 'upgrade') { args.forEach(n => { if (!dgPkg(n)) return pr('qi: ' + n + ': not found', '#f87171'); if (dgState().indexOf(n) < 0) dgInstall(n, pr); else pr('Upgrading ' + n + ' ... graft relinked, done.', '#8abeb7'); }); return dgRenderPkgs(); }
+    if (sub === 'extract') return args.forEach(n => pr('Extracting ' + n + '.tlz into ./' + n + '/ (simulated)'));
+    if (sub === 'create') return args.forEach(n => pr('Creating ' + n + '.tlz from /usr/pkg/' + n + ' ... ' + n + '.tlz.sha256 written (simulated)'));
+    if (sub === 'build') return args.forEach(n => { pr('Building from recipe ' + n + ' ...'); pr('  ./configure && make && make install DESTDIR=...'); pr('  Package created: ' + n + '.tlz (simulated)', '#b5bd68'); });
+    if (sub === 'order') return pr('Build order: ' + args.join(' -> '));
+    if (sub === 'warn') return args.forEach(n => pr('Files from ' + n + '.tlz that would be installed: /usr/pkg/' + n + '/...'));
+    pr('qi: unknown command ' + sub, '#f87171');
+  };
+  APPS.dragora = {
+    l: 'Dragora', t: 'Dragora GNU/Linux-Libre',
+    h: `<div class='flex flex-col text-xs text-slate-200 bg-[#1d1426] rounded border border-[#6b3fa0] overflow-hidden' style='min-height:420px'>
+      <div class='flex items-center gap-2 px-2 py-1 bg-gradient-to-r from-[#3b1f5c] to-[#6b3fa0]'><span class='text-lg' aria-hidden='true'>🐉</span><b class='text-[#f0c674]'>Dragora GNU/Linux-Libre</b><span class='text-[10px] text-purple-200'>100% free software • Linux-libre • qi + graft</span></div>
+      <div class='flex gap-1 px-2 pt-1 bg-[#2a1d36]' role='tablist'>
+        <button id='dg-t-info' class='px-3 py-1 rounded-t text-xs font-bold' onclick='dgTab("info")'>About</button>
+        <button id='dg-t-pkgs' class='px-3 py-1 rounded-t text-xs font-bold' onclick='dgTab("pkgs")'>Packages</button>
+        <button id='dg-t-shell' class='px-3 py-1 rounded-t text-xs font-bold' onclick='dgTab("shell")'>Terminal (qi)</button>
+      </div>
+      <div id='dg-p-info' class='p-3 flex flex-col gap-2'>
+        <div id='dg-wiki' class='leading-relaxed'></div>
+        <ul class='list-disc pl-5 text-[11px] text-slate-300'>
+          <li>Independent distribution written from scratch (not a fork of another distro); some similarities with Slackware; KISS philosophy.</li>
+          <li>Ships only free software and the Linux-libre kernel; endorsed by the Free Software Foundation.</li>
+          <li><b>qi</b> is its package manager: it installs, removes, upgrades, extracts, creates and builds <code>.tlz</code> packages; <b>graft</b> links each package from its own directory into the system.</li>
+          <li>SysV init plus perp for supervising daemons (no systemd); lightweight options such as musl libc, LibreSSL, mksh, scron, pkgconf, dwm and twm; Trinity desktop.</li>
+          <li>Latest release on record: 3.0 Beta 2 (April 2023); Wikipedia describes the project as dormant.</li>
+        </ul>
+        <div class='flex gap-2'><button class='px-2 py-1 rounded bg-[#6b3fa0] text-white font-bold' onclick='dgLoadInfo()'>↻ Refresh summary</button><a class='px-2 py-1 rounded bg-[#3a2a4a] text-white' href='https://dragora.org/' target='_blank' rel='noopener'>dragora.org ↗</a></div>
+        <p class='text-[10px] text-slate-400'>The package list and terminal in this window are a simulation for learning qi; nothing is downloaded or installed.</p>
+      </div>
+      <div id='dg-p-pkgs' class='p-2 flex flex-col gap-1' style='display:none'>
+        <div class='flex gap-1 items-center'><input id='dg-q' class='flex-1 px-1 py-0.5 bg-[#120c18] border border-[#6b3fa0] text-white rounded' placeholder='Search packages' aria-label='Search packages' oninput='dgRenderPkgs()'/>
+          <select id='dg-cat' class='bg-[#120c18] border border-[#6b3fa0] text-white rounded' aria-label='Category' onchange='dgRenderPkgs()'><option value=''>All</option><option>base</option><option>kernel</option><option>libs</option><option>shells</option><option>devel</option><option>desktop</option><option>editors</option><option>net</option><option>graphics</option></select></div>
+        <div id='dg-pkgs' class='overflow-auto border border-[#3a2a4a] rounded' style='max-height:300px'></div>
+        <div id='dg-count' class='text-[10px] text-slate-400'></div>
+      </div>
+      <div id='dg-p-shell' class='p-2 flex flex-col gap-1' style='display:none'>
+        <div id='dg-out' role='log' aria-live='polite' class='font-mono text-[11px] bg-black text-slate-200 p-2 rounded overflow-auto' style='height:300px'></div>
+        <div class='flex items-center gap-1 font-mono bg-black rounded px-2 py-1'><span class='text-[#b5bd68]'>root@dragora:~#</span><input id='dg-in' class='flex-1 bg-black text-white outline-none' aria-label='Dragora shell command' autocomplete='off' spellcheck='false'/></div>
+      </div>
+    </div>`,
+    mount() {
+      dgTerm = mkTerm('dg-out', 'dg-in', dgShell);
+      dgTerm.print('Dragora GNU/Linux-Libre (simulated shell). Type "help" or "qi --help".', '#b294bb');
+      dgTab('info'); dgLoadInfo();
+      addCleanup(() => { dgTerm = null; });
+    }
+  };
+
+  /* =====================================================================
+     2) UBUNTU (Yaru-styled window; real v86 VM or simulated bash)
+     ===================================================================== */
+  const V86_JS = 'https://cdn.jsdelivr.net/npm/v86@0.5.494/build/libv86.js';
+  const V86_WASM = 'https://cdn.jsdelivr.net/npm/v86@0.5.494/build/v86.wasm';
+  const V86_BIOS = 'https://cdn.jsdelivr.net/gh/copy/v86@3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/seabios.bin';
+  const V86_VGA = 'https://cdn.jsdelivr.net/gh/copy/v86@3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/vgabios.bin';
+  // Buildroot Linux bzImage (4.8 MB) served with Access-Control-Allow-Origin: * via GitHub LFS media host (pinned commit).
+  const V86_KERNEL = 'https://media.githubusercontent.com/media/mbledkowski/hoggium/5b192cb56cc424a21e3034c3209cb0f93f75a341/frontend/src/scenes/terminal/assets/buildroot-bzimage.bin';
+  const UB_LOCAL = {
+    htop: 'interactive process viewer', vim: 'Vi IMproved - enhanced vi editor', nano: 'small, friendly text editor', git: 'fast, scalable, distributed revision control system',
+    curl: 'command line tool for transferring data with URL syntax', python3: 'interactive high-level object-oriented language', gcc: 'GNU C compiler',
+    nodejs: 'evented I/O for V8 javascript', neofetch: 'shows Linux system information with distribution logo', tree: 'displays an indented directory tree',
+    'build-essential': 'Informational list of build-essential packages', ffmpeg: 'Tools for transcoding, streaming and playing of multimedia files', gimp: 'GNU Image Manipulation Program',
+    vlc: 'multimedia player and streamer', sqlite3: 'Command line interface for SQLite 3', openssh_server: 'secure shell (SSH) server', cowsay: 'configurable talking cow', sl: 'Correct you if you type sl by mistake'
+  };
+  const UB = { cwd: '/home/nexus', py: false, pyBuf: [], vm: null, vmMode: false, sbuf: '', sraf: 0 };
+  const ubFS = () => lsGet('nx_ubuntu_fs', { '/home/nexus': 'dir', '/home/nexus/Documents': 'dir', '/home/nexus/notes.txt': 'Welcome to the Nexus Ubuntu terminal.\nTry: apt search htop, python3, vm' });
+  const ubInst = () => lsGet('nx_ubuntu_pkgs', ['bash', 'coreutils', 'python3', 'nano', 'curl']);
+  let ubTerm = null;
+  const ubPath = (p) => {
+    if (!p || p === '~') return '/home/nexus';
+    let s = p.indexOf('/') === 0 ? p : (p.indexOf('~/') === 0 ? '/home/nexus/' + p.slice(2) : UB.cwd + '/' + p);
+    const out = []; s.split('/').forEach(x => { if (!x || x === '.') return; if (x === '..') out.pop(); else out.push(x); });
+    return '/' + out.join('/');
+  };
+  const ubPrompt = () => { const e = g$('ub-ps'); if (e) e.textContent = UB.vmMode ? '' : UB.py ? (UB.pyBuf.length ? '...' : '>>>') : 'nexus@ubuntu:' + UB.cwd.replace('/home/nexus', '~') + '$'; };
+  const ubApt = async (a, sudo) => {
+    const pr = ubTerm.print, sub = a[1] || '', names = a.slice(2).filter(x => x.charAt(0) !== '-');
+    const needRoot = ['install', 'remove', 'purge', 'update', 'upgrade', 'autoremove'].indexOf(sub) >= 0;
+    if (needRoot && !sudo) return pr('E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock, are you root?', '#f87171');
+    if (sub === 'update') { ['Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease', 'Hit:2 http://security.ubuntu.com/ubuntu noble-security InRelease', 'Reading package lists... Done', 'All packages are up to date. (simulated)'].forEach(l => pr(l)); return; }
+    if (sub === 'upgrade') return pr('Reading package lists... Done\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. (simulated)');
+    if (sub === 'list') return pr('Listing... Done\n' + ubInst().map(n => n + '/noble,now amd64 [installed]').join('\n'));
+    if (sub === 'install') {
+      if (!names.length) return pr('E: No packages specified');
+      const s = ubInst();
+      names.forEach(n => {
+        if (s.indexOf(n) >= 0) return pr(n + ' is already the newest version.');
+        pr('Reading package lists... Done\nBuilding dependency tree... Done\nThe following NEW packages will be installed:\n  ' + n + '\nSetting up ' + n + ' ... (simulated)', '#a3e635');
+        s.push(n);
+      });
+      lsSet('nx_ubuntu_pkgs', s); xp(5, 'Ubuntu: apt install'); return;
+    }
+    if (sub === 'remove' || sub === 'purge') { const s = ubInst().filter(n => names.indexOf(n) < 0); lsSet('nx_ubuntu_pkgs', s); return pr('Removing ' + names.join(' ') + ' ... (simulated)'); }
+    if (sub === 'search' || sub === 'show') {
+      const q = names.join(' '); if (!q) return pr('E: You must give at least one search pattern');
+      const loc = Object.keys(UB_LOCAL).filter(k => (k + ' ' + UB_LOCAL[k]).indexOf(q.toLowerCase()) >= 0);
+      if (loc.length) pr('Sorting... Done\nFull Text Search... Done\n' + loc.map(k => k.replace('_', '-') + '/noble amd64\n  ' + UB_LOCAL[k]).join('\n\n'));
+      pr('Looking up "' + q + '" on Wikipedia (the Ubuntu archive has no browser-readable API)…', '#94a3b8');
+      try {
+        const d = await getJSON('https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=' + encodeURIComponent(q + ' software'));
+        const hits = (d.query && d.query.search) || [];
+        pr(hits.length ? hits.map(h => '• ' + h.title + ': ' + h.snippet.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"')).join('\n') : 'No encyclopedia entries found.', '#e5e7eb');
+      } catch (_) { if (!loc.length) pr('Offline: no local match for "' + q + '".', '#fbbf24'); }
+      return;
+    }
+    pr('apt 2.7 (amd64) simulated\nUsage: apt [list|search|show|install|remove|update|upgrade]');
+  };
+  const ubBash = async (line) => {
+    const pr = ubTerm.print;
+    let a = line.trim().split(/\s+/), sudo = false;
+    if (a[0] === 'sudo') { sudo = true; a = a.slice(1); }
+    const c = a[0] || '', fs = ubFS();
+    if (!c) return;
+    if (c === 'help') return pr('Simulated bash. Commands: ls cd pwd cat echo touch mkdir rm whoami uname lsb_release date clear history neofetch\n  apt [search|show|install|remove|list|update|upgrade] (use sudo to change)\n  python3 [-c "code"]   real Python 3 (Pyodide) — exit() to leave\n  vm                    boot a real Linux VM (v86, ~7 MB download)');
+    if (c === 'clear') return ubTerm.clear();
+    if (c === 'pwd') return pr(UB.cwd);
+    if (c === 'whoami') return pr(sudo ? 'root' : 'nexus');
+    if (c === 'date') return pr(new Date().toString());
+    if (c === 'uname') return pr(a[1] === '-a' ? 'Linux ubuntu 6.8.0-nexus #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (simulated)' : 'Linux');
+    if (c === 'lsb_release') return pr('Distributor ID: Ubuntu\nDescription:    Ubuntu 24.04 LTS (simulated)\nRelease:        24.04\nCodename:       noble');
+    if (c === 'echo') return pr(line.replace(/^\s*(sudo\s+)?echo\s?/, '').replace(/^["']|["']$/g, ''));
+    if (c === 'neofetch') return pr('            .-/+oossssoo+/-.          nexus@ubuntu\n        :+ssssssssssssssssss+:        OS: Ubuntu 24.04 LTS (simulated)\n     -+ssssssssssssssssssyyssss+-     Shell: bash\n   .ossssssssssssssssssdMMMNysssso.   DE: GNOME (Yaru)\n  /ssssssssssshdmmNNmmyNMMMMhssssss/  Packages: ' + ubInst().length + ' (apt)', '#E95420');
+    if (c === 'ls') { const d = ubPath(a[1] || '.'); if (fs[d] !== 'dir') return pr('ls: cannot access ' + (a[1] || '.') + ': Not a directory', '#f87171'); const kids = Object.keys(fs).filter(k => k !== d && k.indexOf(d === '/' ? '/' : d + '/') === 0 && k.slice(d.length + 1).indexOf('/') < 0); return pr(kids.map(k => k.split('/').pop() + (fs[k] === 'dir' ? '/' : '')).join('  ')); }
+    if (c === 'cd') { const d = ubPath(a[1]); if (fs[d] !== 'dir') return pr('bash: cd: ' + a[1] + ': No such file or directory', '#f87171'); UB.cwd = d; return ubPrompt(); }
+    if (c === 'cat') { const f = ubPath(a[1]); return fs[f] && fs[f] !== 'dir' ? pr(fs[f]) : pr('cat: ' + (a[1] || '') + ': No such file', '#f87171'); }
+    if (c === 'touch' || c === 'mkdir') { a.slice(1).forEach(n => { const p = ubPath(n); if (!fs[p]) fs[p] = c === 'mkdir' ? 'dir' : ''; }); lsSet('nx_ubuntu_fs', fs); return; }
+    if (c === 'rm') { a.slice(1).filter(x => x.charAt(0) !== '-').forEach(n => { const p = ubPath(n); Object.keys(fs).forEach(k => { if (k === p || k.indexOf(p + '/') === 0) delete fs[k]; }); }); lsSet('nx_ubuntu_fs', fs); return; }
+    if (c === 'apt' || c === 'apt-get') return ubApt(a, sudo);
+    if (c === 'vm') return ubBootVM();
+    if (c === 'python3' || c === 'python') {
+      const m = line.match(/-c\s+(["'])([\s\S]*)\1\s*$/);
+      if (m) { pr('Loading Python…', '#94a3b8'); try { await pyRun(m[2], pr); } catch (e) { pr('python3: runtime unavailable (' + e.message + ')', '#f87171'); } return; }
+      pr('Loading Python 3 (Pyodide, ~10 MB first time)…', '#94a3b8');
+      try { const py = await loadPy(); pr('Python ' + py.runPython('import sys; sys.version.split()[0]') + ' (Pyodide) on Nexus Ubuntu\nType exit() to return to bash.'); UB.py = true; UB.pyBuf = []; ubPrompt(); }
+      catch (e) { pr('python3: could not download the Python runtime (offline?)', '#f87171'); }
+      return;
+    }
+    if (UB_LOCAL[c.replace('-', '_')] || ubInst().indexOf(c) >= 0) { if (ubInst().indexOf(c) >= 0) return pr(c + ': installed (simulated package; it has no interactive program in this terminal). Use "vm" for a real Linux shell.', '#fbbf24'); }
+    if (UB_LOCAL[c] && ubInst().indexOf(c) < 0) return pr("Command '" + c + "' not found, but can be installed with:\nsudo apt install " + c);
+    pr(c + ': command not found', '#f87171');
+  };
+  const ubLine = async (line) => {
+    if (UB.vmMode && UB.vm) { try { UB.vm.serial0_send(line + '\n'); } catch (_) {} return; }
+    if (UB.py) {
+      ubTerm.print((UB.pyBuf.length ? '... ' : '>>> ') + line, '#fcd34d');
+      if (/^\s*(exit|quit)\(\)\s*$/.test(line)) { UB.py = false; UB.pyBuf = []; return ubPrompt(); }
+      if (UB.pyBuf.length || /:\s*$/.test(line)) { if (line.trim()) { UB.pyBuf.push(line); return ubPrompt(); } }
+      const src = UB.pyBuf.length ? UB.pyBuf.join('\n') + '\n' : line; UB.pyBuf = []; ubPrompt();
+      if (src.trim()) await pyRun(src, ubTerm.print);
+      return;
+    }
+    ubTerm.print('nexus@ubuntu:' + UB.cwd.replace('/home/nexus', '~') + '$ ' + line, '#8ae234');
+    await ubBash(line); ubPrompt();
+  };
+  const ubSerialFlush = () => {
+    UB.sraf = 0; const o = g$('ub-out'); if (!o || !UB.sbuf) return;
+    let t = UB.sbuf.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''); UB.sbuf = '';
+    let last = o.lastChild; if (!last || !last.dataset || last.dataset.vm !== '1') { last = document.createElement('div'); last.dataset.vm = '1'; last.style.whiteSpace = 'pre-wrap'; o.appendChild(last); }
+    last.textContent = (last.textContent + t).slice(-20000); o.scrollTop = o.scrollHeight;
+  };
+  window.ubBootVM = async function () {
+    if (!ubTerm) return;
+    const pr = ubTerm.print;
+    if (UB.vm) { UB.vmMode = true; ubPrompt(); return pr('VM already running. Type into the prompt; use "Leave VM" to return.', '#94a3b8'); }
+    const st = g$('ub-vmstat'); const set = (t) => { if (st) st.textContent = t; };
+    // Coordinate with another module that may expose a shared VM.
+    try {
+      if (window.GUNDAM && GUNDAM.vm) {
+        const f = typeof GUNDAM.vm === 'function' ? GUNDAM.vm : (GUNDAM.vm.boot || GUNDAM.vm.start);
+        if (typeof f === 'function') {
+          const h = await f.call(GUNDAM.vm, { container: g$('ub-screen'), onOutput: (s) => { UB.sbuf += s; if (!UB.sraf) UB.sraf = requestAnimationFrame(ubSerialFlush); } });
+          if (h && typeof h.serial0_send === 'function') { UB.vm = h; UB.vmMode = true; set('VM: shared GUNDAM VM'); ubPrompt(); return pr('Attached to the shared GUNDAM VM.', '#a3e635'); }
+        }
+      }
+    } catch (_) {}
+    pr('Booting a real x86 Linux VM in your browser (v86 emulator + Buildroot kernel, ~7 MB)…', '#94a3b8');
+    pr('Note: this is a tiny Buildroot Linux, not full Ubuntu. apt is not available inside it.', '#94a3b8');
+    set('VM: downloading…');
+    try {
+      await loadScript(V86_JS);
+      if (typeof window.V86 !== 'function' && typeof window.V86Starter !== 'function') throw new Error('v86 did not load');
+      const Ctor = window.V86 || window.V86Starter;
+      const vm = new Ctor({
+        wasm_path: V86_WASM, memory_size: 64 * 1024 * 1024, vga_memory_size: 2 * 1024 * 1024,
+        screen_container: g$('ub-screen'), bios: { url: V86_BIOS }, vga_bios: { url: V86_VGA }, bzimage: { url: V86_KERNEL },
+        cmdline: 'tsc=reliable mitigations=off random.trust_cpu=on console=ttyS0', autostart: true, disable_keyboard: true, disable_mouse: true, disable_speaker: true
+      });
+      UB.vm = vm; UB.vmMode = true; ubPrompt(); set('VM: booting…');
+      vm.add_listener('serial0-output-byte', (b) => { UB.sbuf += String.fromCharCode(b); if (!UB.sraf) UB.sraf = requestAnimationFrame(ubSerialFlush); });
+      vm.add_listener('emulator-ready', () => { set('VM: running (serial console)'); xp(25, 'Booted a real Linux VM'); say('Linux virtual machine running'); });
+    } catch (e) {
+      UB.vm = null; UB.vmMode = false; ubPrompt(); set('VM: unavailable, using simulated bash');
+      pr('Could not start the VM (' + (e && e.message || e) + '). The simulated bash is still here.', '#f87171');
+    }
+  };
+  window.ubLeaveVM = function () { UB.vmMode = false; ubPrompt(); if (ubTerm) ubTerm.print('[Back in simulated bash. The VM keeps running; type "vm" to return.]', '#94a3b8'); };
+  window.ubCtrlC = function () { if (UB.vm && UB.vmMode) { try { UB.vm.serial0_send('\x03'); } catch (_) {} } else { UB.py = false; UB.pyBuf = []; if (ubTerm) ubTerm.print('^C', '#f87171'); ubPrompt(); } };
+  window.ubToggleScreen = function () { const s = g$('ub-screen'); if (s) s.style.display = s.style.display === 'none' ? 'block' : 'none'; };
+  window.ubClear = function () { if (ubTerm) ubTerm.clear(); };
+  window.ubPython = function () { const i = g$('ub-in'); if (i) { i.value = 'python3'; } ubLine('python3'); if (i) i.value = ''; };
+  APPS.ubuntu = {
+    l: 'Ubuntu', t: 'Ubuntu — Terminal',
+    h: `<div class='flex flex-col text-xs rounded-lg overflow-hidden border border-[#2c2c2c] shadow-lg' style='font-family:Ubuntu,"Segoe UI",Cantarell,sans-serif;min-height:430px;background:#300a24'>
+      <div class='flex flex-wrap items-center gap-2 px-2 py-1 bg-[#2c2c2c] text-white'>
+        <span class='w-5 h-5 rounded-full bg-[#E95420] flex items-center justify-center text-[10px] font-bold' aria-hidden='true'>◎</span>
+        <b>nexus@ubuntu: ~</b><span id='ub-vmstat' class='text-[10px] text-slate-400 ml-2'>simulated bash</span>
+        <span class='flex-1'></span>
+        <button class='px-2 py-0.5 rounded bg-[#E95420] font-bold' onclick='ubBootVM()' title='Download and boot a real x86 Linux VM'>⚡ Boot real VM</button>
+        <button class='px-2 py-0.5 rounded bg-[#3d3d3d]' onclick='ubLeaveVM()'>Leave VM</button>
+        <button class='px-2 py-0.5 rounded bg-[#3d3d3d]' onclick='ubToggleScreen()'>VGA screen</button>
+        <button class='px-2 py-0.5 rounded bg-[#3d3d3d]' onclick='ubPython()'>🐍 python3</button>
+        <button class='px-2 py-0.5 rounded bg-[#3d3d3d]' onclick='ubCtrlC()'>Ctrl+C</button>
+        <button class='px-2 py-0.5 rounded bg-[#3d3d3d]' onclick='ubClear()'>Clear</button>
+      </div>
+      <div id='ub-screen' style='display:none;background:#000;overflow:auto;max-height:260px'><div style='white-space:pre;font:12px monospace;line-height:14px;color:#ccc'></div><canvas style='display:none'></canvas></div>
+      <div id='ub-out' role='log' aria-live='polite' class='flex-1 p-2 overflow-auto text-[12px] text-[#eeeeec]' style='font-family:"Ubuntu Mono",monospace;height:330px'></div>
+      <div class='flex items-center gap-1 px-2 py-1' style='font-family:"Ubuntu Mono",monospace'><span id='ub-ps' class='text-[#8ae234] font-bold'></span><input id='ub-in' class='flex-1 bg-transparent text-[#eeeeec] outline-none' aria-label='Terminal input' autocomplete='off' spellcheck='false'/></div>
+    </div>`,
+    mount() {
+      ubTerm = mkTerm('ub-out', 'ub-in', (l) => { ubLine(l); });
+      ubTerm.print('Welcome to Ubuntu 24.04 LTS (GNU/Linux) — Nexus edition\n\n * This terminal is a simulated bash with apt and real Python 3.\n * Press "Boot real VM" (or type vm) to run an actual x86 Linux kernel in your browser.\n * Type help for commands.\n', '#eeeeec');
+      UB.py = false; UB.pyBuf = []; UB.vmMode = false; ubPrompt(); ubTerm.focus();
+      addCleanup(() => { try { if (UB.vm) { UB.vm.stop && UB.vm.stop(); UB.vm.destroy && UB.vm.destroy(); } } catch (_) {} UB.vm = null; UB.vmMode = false; if (UB.sraf) cancelAnimationFrame(UB.sraf); UB.sraf = 0; ubTerm = null; });
+    }
+  };
+
+  /* =====================================================================
+     3) STEAM ENGINE — game hub inspired by Valve's Steam
+     ===================================================================== */
+  const ST_KNOWN = ['solitaire', 'mines', 'pinball', 'pacman', 'pet', 'dueldex', 'beerpong', 'chess', 'snake', 'tetris', 'pong', 'breakout', 'invaders', 'doom', 'quake', 'kart', 'racer', 'g2048'];
+  const ST_NOT = ['kimba', 'steam', 'godot', 'godot_physics', 'ue3', 'dragora', 'ubuntu', 'calc', 'paint', 'gamepad'];
+  const stIsGame = (k) => {
+    const a = APPS[k]; if (!a || ST_NOT.indexOf(k) >= 0) return false;
+    if (a.cat === 'game' || a.category === 'game' || a.game) return true;
+    if (ST_KNOWN.indexOf(k) >= 0) return true;
+    return /\b(game|games|arcade|solitaire|mines|pinball|pac-?man|chess|snake|tetris|pong|breakout|invaders|duel|battle|racer|kart|platformer|puzzle|2048)\b/i.test(k + ' ' + a.l + ' ' + a.t);
+  };
+  const stIcon = (k, a) => { const s = (k + ' ' + a.t).toLowerCase(); return /solit|card|duel/.test(s) ? '🃏' : /mine/.test(s) ? '💣' : /pinball/.test(s) ? '🎯' : /pac/.test(s) ? '🟡' : /pet|navi|battle/.test(s) ? '🤖' : /chess/.test(s) ? '♟' : /race|kart/.test(s) ? '🏎' : /cat|kimba/.test(s) ? '🐱' : '🎮'; };
+  const ST_ACH = [
+    ['first', 'Hello, World', 'Launch your first game'],
+    ['five', 'Regular', 'Launch games 5 times'],
+    ['twenty', 'Dedicated', 'Launch games 20 times'],
+    ['variety', 'Variety Pack', 'Play 3 different games'],
+    ['tenmin', 'Time Well Spent', 'Accumulate 10 minutes of playtime'],
+    ['hour', 'Marathon', 'Accumulate 1 hour of playtime'],
+    ['store', 'Window Shopper', 'Browse the free-to-play store'],
+    ['wish', 'Wishful Thinking', 'Add a game to your wishlist'],
+    ['bigpic', 'Couch Mode', 'Open Big Picture mode'],
+    ['social', 'Social Butterfly', 'Send a chat message to a friend']
+  ];
+  const stData = () => { const d = lsGet('nx_steam', null) || {}; d.play = d.play || {}; d.ach = d.ach || {}; d.wish = d.wish || []; return d; };
+  const stSave = (d) => lsSet('nx_steam', d);
+  const stUnlock = (id) => {
+    const d = stData(); if (d.ach[id]) return; d.ach[id] = Date.now(); stSave(d);
+    const a = ST_ACH.find(x => x[0] === id); if (!a) return;
+    beep([523, 659, 784, 1046], 0.08, 'triangle', 0.03); xp(15, 'Achievement: ' + a[1]); say('Achievement unlocked: ' + a[1]);
+    const t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;right:12px;bottom:48px;z-index:99999;background:linear-gradient(90deg,#1b2838,#2a475e);color:#c7d5e0;border:1px solid #66c0f4;padding:8px 12px;border-radius:4px;font:12px sans-serif;box-shadow:0 4px 16px #0008';
+    t.textContent = '🏆 Achievement unlocked: ' + a[1] + ' — ' + a[2];
+    document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+  };
+  const stCheckAch = () => {
+    const d = stData(), games = Object.keys(d.play), launches = games.reduce((s, k) => s + (d.play[k].n || 0), 0), secs = games.reduce((s, k) => s + (d.play[k].s || 0), 0);
+    if (launches >= 1) stUnlock('first'); if (launches >= 5) stUnlock('five'); if (launches >= 20) stUnlock('twenty');
+    if (games.filter(k => d.play[k].n).length >= 3) stUnlock('variety');
+    if (secs >= 600) stUnlock('tenmin'); if (secs >= 3600) stUnlock('hour');
+  };
+  const fmtTime = (s) => s < 60 ? Math.round(s) + ' sec' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' hrs';
+  // Playtime tracking: wrap openApp so any launch of a game (from anywhere) is timed until its window closes.
+  let stSession = null;
+  const stEndSession = () => {
+    if (!stSession) return; const s = stSession; stSession = null;
+    const d = stData(), p = d.play[s.k] || { n: 0, s: 0 }; p.s = (p.s || 0) + Math.max(0, (Date.now() - s.t0) / 1000); d.play[s.k] = p; stSave(d); stCheckAch();
+  };
+  if (!window.__nxSteamWrapped && typeof window.openApp === 'function') {
+    window.__nxSteamWrapped = true;
+    const prevOpen = window.openApp;
+    window.openApp = function (k) {
+      const r = prevOpen.apply(this, arguments);
+      try {
+        if (APPS[k] && stIsGame(k)) {
+          const d = stData(), p = d.play[k] || { n: 0, s: 0 }; p.n = (p.n || 0) + 1; p.last = Date.now(); d.play[k] = p; stSave(d);
+          stSession = { k: k, t0: Date.now() }; addCleanup(stEndSession); stCheckAch();
+        }
+      } catch (_) {}
+      return r;
+    };
+  }
+  window.addEventListener('beforeunload', () => { try { stEndSession(); } catch (_) {} });
+
+  let ST_STORE = null, stChatT = [];
+  const ST_FRIENDS = [
+    ['Gordon_F', 'In-Game: Nexus Pinball', '#90ba3c'], ['Alyx.V', 'Online', '#57cbde'], ['Chell', 'Online', '#57cbde'],
+    ['NetNavi_MegaMan', 'In-Game: Nexus PET', '#90ba3c'], ['Kimba', 'Away', '#e6b450'], ['GLaDOS_bot', 'Offline', '#898989']
+  ];
+  const ST_REPLIES = ['gg!', 'Want to queue up later?', 'Did you beat my high score yet?', 'brb, grabbing snacks', 'The cake is a lie.', 'Just unlocked a new achievement 🏆', 'lol', 'Send me an invite when you launch it.'];
+  window.stTab = function (t) {
+    ['store', 'library', 'community', 'ach', 'about'].forEach(k => { const e = g$('st-p-' + k), b = g$('st-t-' + k); if (e) e.style.display = k === t ? '' : 'none'; if (b) b.style.color = k === t ? '#66c0f4' : '#dcdedf'; if (b) b.style.borderBottom = k === t ? '2px solid #66c0f4' : '2px solid transparent'; });
+    if (t === 'library') stRenderLib(); if (t === 'ach') stRenderAch(); if (t === 'community') stRenderFriends(); if (t === 'store') { stLoadStore(); }
+  };
+  window.stRenderLib = function () {
+    const box = g$('st-lib'); if (!box) return;
+    const d = stData(), keys = Object.keys(APPS).filter(stIsGame);
+    const sort = (g$('st-sort') || {}).value || 'name';
+    keys.sort((a, b) => sort === 'time' ? ((d.play[b] || {}).s || 0) - ((d.play[a] || {}).s || 0) : sort === 'recent' ? ((d.play[b] || {}).last || 0) - ((d.play[a] || {}).last || 0) : String(APPS[a].t).localeCompare(String(APPS[b].t)));
+    box.innerHTML = keys.map(k => {
+      const a = APPS[k], p = d.play[k] || {};
+      return "<div class='rounded overflow-hidden bg-[#16202d] border border-[#2a475e] hover:border-[#66c0f4] flex flex-col'><div class='h-20 flex items-center justify-center text-4xl bg-gradient-to-br from-[#2a475e] to-[#1b2838]' aria-hidden='true'>" + stIcon(k, a) + "</div><div class='p-1.5 flex flex-col gap-1'><b class='text-[#dcdedf] text-[11px] leading-tight'>" + esc(a.t) + "</b><span class='text-[10px] text-[#8f98a0]'>" + (p.s ? fmtTime(p.s) + ' on record' : 'Never played') + "</span><button class='rounded text-[11px] font-bold py-0.5 text-white' style='background:linear-gradient(90deg,#75b022,#588a1b)' onclick='stLaunch(\"" + k + "\")'>▶ PLAY</button></div></div>";
+    }).join('') || "<div class='text-[#8f98a0] p-3'>No games found in this desktop yet.</div>";
+    const c = g$('st-libcount'); if (c) c.textContent = keys.length + ' games';
+  };
+  window.stLaunch = function (k) { if (!APPS[k]) return; say('Launching ' + APPS[k].t); stExitBig(); openApp(k); };
+  window.stRenderAch = function () {
+    const box = g$('st-achl'); if (!box) return; const d = stData();
+    const got = ST_ACH.filter(a => d.ach[a[0]]).length;
+    box.innerHTML = "<div class='mb-2 text-[#dcdedf]'>" + got + ' of ' + ST_ACH.length + " achievements (" + Math.round(got * 100 / ST_ACH.length) + "%)<div class='h-2 bg-[#0e141b] rounded mt-1'><div class='h-2 rounded bg-[#66c0f4]' style='width:" + Math.round(got * 100 / ST_ACH.length) + "%'></div></div></div>" + ST_ACH.map(a => {
+      const t = d.ach[a[0]];
+      return "<div class='flex items-center gap-2 p-1.5 mb-1 rounded " + (t ? 'bg-[#2a475e]' : 'bg-[#16202d] opacity-60') + "'><span class='text-xl'>" + (t ? '🏆' : '🔒') + "</span><div class='flex-1'><b class='text-[#dcdedf]'>" + a[1] + "</b><div class='text-[10px] text-[#8f98a0]'>" + a[2] + "</div></div><span class='text-[10px] text-[#8f98a0]'>" + (t ? 'Unlocked ' + new Date(t).toLocaleDateString() : '') + "</span></div>";
+    }).join('');
+    const pt = g$('st-ptl'); if (pt) { const ks = Object.keys(d.play).filter(k => d.play[k].n); pt.innerHTML = ks.length ? ks.map(k => "<div class='flex justify-between'><span>" + esc(APPS[k] ? APPS[k].t : k) + "</span><span>" + fmtTime(d.play[k].s || 0) + ' • ' + d.play[k].n + " launches</span></div>").join('') : 'No playtime yet. Launch a game from the Library.'; }
+  };
+  window.stResetStats = function () { if (!confirm('Reset all Steam Engine playtime and achievements?')) return; lsSet('nx_steam', {}); stRenderAch(); stRenderLib(); };
+  const stStoreRender = () => {
+    const box = g$('st-store'); if (!box) return;
+    if (!ST_STORE || !ST_STORE.items.length) return;
+    const q = ((g$('st-q') || {}).value || '').toLowerCase(), gen = (g$('st-genre') || {}).value || '', d = stData();
+    const items = ST_STORE.items.filter(i => (!q || i.title.toLowerCase().indexOf(q) >= 0) && (!gen || i.genre === gen)).slice(0, 60);
+    box.innerHTML = items.map(i => "<div class='flex gap-2 p-1.5 rounded bg-[#16202d] hover:bg-[#2a475e] border border-transparent hover:border-[#66c0f4]'>" + (i.thumb ? "<img src='" + esc(i.thumb) + "' alt='' loading='lazy' class='w-28 h-16 object-cover rounded'/>" : '') + "<div class='flex-1 min-w-0'><b class='text-[#dcdedf] block truncate'>" + esc(i.title) + "</b><div class='text-[10px] text-[#8f98a0] truncate'>" + esc(i.desc) + "</div><div class='text-[10px] text-[#66c0f4]'>" + esc(i.genre) + ' • ' + esc(i.platform) + "</div></div><div class='flex flex-col gap-1 items-end'><span class='px-1 rounded text-[11px] font-bold bg-[#4c6b22] text-[#beee11]'>" + esc(i.price) + "</span><a class='px-2 py-0.5 rounded text-[10px] font-bold text-white bg-[#5c7e10]' href='" + esc(i.url) + "' target='_blank' rel='noopener'>Get ↗</a><button class='px-2 py-0.5 rounded text-[10px] text-[#c7d5e0] bg-[#3d4450]' onclick='stWish(" + i.id + ")'>" + (d.wish.indexOf(i.id) >= 0 ? '★ Wishlisted' : '☆ Wishlist') + "</button></div></div>").join('') || "<div class='p-2 text-[#8f98a0]'>No results.</div>";
+    const c = g$('st-storesrc'); if (c) c.innerHTML = 'Listings from ' + ST_STORE.src + ' (opens in a new tab). Wishlist: ' + d.wish.length;
+  };
+  window.stStoreFilter = function () { stStoreRender(); };
+  window.stWish = function (id) { const d = stData(), i = d.wish.indexOf(id); if (i >= 0) d.wish.splice(i, 1); else { d.wish.push(id); } stSave(d); if (d.wish.length) stUnlock('wish'); stStoreRender(); };
+  window.stLoadStore = async function (force) {
+    const box = g$('st-store'); if (!box) return;
+    if (ST_STORE && !force) return stStoreRender();
+    box.innerHTML = "<div class='p-3 text-[#8f98a0]'>Loading free-to-play catalog…</div>";
+    try {
+      const d = await getJSON('https://www.freetogame.com/api/games?sort-by=popularity', 15000);
+      ST_STORE = { src: "<a class='underline' target='_blank' rel='noopener' href='https://www.freetogame.com'>FreeToGame.com</a>", items: d.map(g => ({ id: g.id, title: g.title, thumb: g.thumbnail, desc: g.short_description, genre: (g.genre || '').trim(), platform: g.platform, url: g.game_url, price: 'Free' })) };
+    } catch (_) {
+      try {
+        const d = await getJSON('https://www.cheapshark.com/api/1.0/deals?pageSize=40&upperPrice=5&sortBy=Deal%20Rating', 15000);
+        ST_STORE = { src: "<a class='underline' target='_blank' rel='noopener' href='https://www.cheapshark.com'>CheapShark</a> deals (free API fallback)", items: d.map((g, i) => ({ id: 100000 + i, title: g.title, thumb: g.thumb, desc: 'Was $' + g.normalPrice + ' • Metacritic ' + (g.metacriticScore || 'n/a'), genre: 'Deal', platform: 'PC', url: 'https://www.cheapshark.com/redirect?dealID=' + encodeURIComponent(g.dealID), price: +g.salePrice === 0 ? 'Free' : '$' + g.salePrice })) };
+      } catch (_) {
+        ST_STORE = null;
+        box.innerHTML = "<div class='p-3 text-[#c7d5e0]'>The store could not be reached (offline?). Your Library still works. <button class='underline text-[#66c0f4]' onclick='stLoadStore(1)'>Retry</button></div>";
+        return;
+      }
+    }
+    const sel = g$('st-genre');
+    if (sel) { const gs = []; ST_STORE.items.forEach(i => { if (i.genre && gs.indexOf(i.genre) < 0) gs.push(i.genre); }); sel.innerHTML = "<option value=''>All genres</option>" + gs.sort().map(gg => '<option>' + esc(gg) + '</option>').join(''); }
+    stUnlock('store'); stStoreRender();
+  };
+  let stChatWith = 0;
+  window.stRenderFriends = function () {
+    const box = g$('st-friends'); if (!box) return;
+    box.innerHTML = ST_FRIENDS.map((f, i) => "<button class='w-full text-left flex items-center gap-2 p-1 rounded hover:bg-[#2a475e] " + (i === stChatWith ? 'bg-[#2a475e]' : '') + "' onclick='stChat(" + i + ")'><span class='w-6 h-6 rounded bg-[#3d4450] flex items-center justify-center text-[10px]' style='border:2px solid " + f[2] + "'>" + f[0].charAt(0) + "</span><span class='flex flex-col'><b style='color:" + f[2] + "'>" + f[0] + "</b><span class='text-[9px] text-[#8f98a0]'>" + f[1] + "</span></span></button>").join('');
+    const h = g$('st-chathead'); if (h) h.textContent = 'Chat with ' + ST_FRIENDS[stChatWith][0] + ' (simulated friend)';
+    const log = g$('st-chatlog'), hist = lsGet('nx_steam_chat_' + stChatWith, []);
+    if (log) { log.innerHTML = hist.map(m => "<div class='" + (m[0] ? 'text-right' : '') + "'><span class='inline-block px-2 py-0.5 rounded my-0.5 " + (m[0] ? 'bg-[#2a475e]' : 'bg-[#3d4450]') + "'>" + esc(m[1]) + '</span></div>').join(''); log.scrollTop = log.scrollHeight; }
+  };
+  window.stChat = function (i) { stChatWith = i; stRenderFriends(); };
+  window.stSend = function () {
+    const inp = g$('st-msg'); if (!inp || !inp.value.trim()) return;
+    const who = stChatWith, key = 'nx_steam_chat_' + who, hist = lsGet(key, []);
+    hist.push([1, inp.value.trim()]); inp.value = ''; lsSet(key, hist.slice(-50)); stRenderFriends(); stUnlock('social'); beep([700], 0.03);
+    if (ST_FRIENDS[who][1] === 'Offline') return;
+    stChatT.push(setTimeout(() => { const h = lsGet(key, []); h.push([0, ST_REPLIES[Math.floor(Math.random() * ST_REPLIES.length)]]); lsSet(key, h.slice(-50)); if (g$('st-chatlog')) { stRenderFriends(); beep([520, 780], 0.05); } }, 900 + Math.random() * 1500));
+  };
+  window.stBigPicture = function () {
+    const root = g$('st-root'); if (!root) return;
+    stUnlock('bigpic');
+    root.dataset.big = '1';
+    root.style.cssText = 'position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 30% 20%,#2a475e,#0e141b 70%);overflow:auto;padding:24px;font-size:16px';
+    const bp = g$('st-bigbar'); if (bp) bp.style.display = 'flex';
+    stTab('library');
+    try { if (root.requestFullscreen) { const p = root.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+    const lib = g$('st-lib'); if (lib) lib.style.gridTemplateColumns = 'repeat(auto-fill,minmax(200px,1fr))';
+    say('Big Picture mode. Press Exit Big Picture to return.');
+  };
+  window.stExitBig = function () {
+    const root = g$('st-root'); if (!root || root.dataset.big !== '1') return;
+    root.dataset.big = ''; root.style.cssText = '';
+    const bp = g$('st-bigbar'); if (bp) bp.style.display = 'none';
+    const lib = g$('st-lib'); if (lib) lib.style.gridTemplateColumns = '';
+    try { if (document.fullscreenElement && document.exitFullscreen) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+  };
+  APPS.steam = {
+    l: 'Steam Engine', t: 'Steam Engine — Game Hub',
+    h: `<div id='st-root' class='flex flex-col text-xs text-[#c7d5e0] bg-[#1b2838] rounded overflow-hidden' style='min-height:440px;font-family:"Motiva Sans",Arial,sans-serif'>
+      <div id='st-bigbar' class='items-center justify-between mb-3' style='display:none'><b class='text-2xl text-white'>STEAM ENGINE • BIG PICTURE</b><button class='px-4 py-2 rounded bg-[#66c0f4] text-[#1b2838] font-bold' onclick='stExitBig()'>✕ Exit Big Picture</button></div>
+      <div class='flex items-center gap-3 px-3 py-2 bg-[#171a21]'>
+        <span class='font-black tracking-widest text-white text-sm'>⚙ STEAM ENGINE</span>
+        <nav class='flex gap-3 font-bold uppercase text-[11px]' role='tablist'>
+          <button id='st-t-store' onclick='stTab("store")'>Store</button><button id='st-t-library' onclick='stTab("library")'>Library</button>
+          <button id='st-t-community' onclick='stTab("community")'>Community</button><button id='st-t-ach' onclick='stTab("ach")'>Achievements</button><button id='st-t-about' onclick='stTab("about")'>About</button>
+        </nav><span class='flex-1'></span><button class='px-2 py-1 rounded bg-[#3d4450] hover:bg-[#66c0f4] hover:text-[#1b2838] font-bold' onclick='stBigPicture()'>⛶ Big Picture</button>
+      </div>
+      <div class='px-3 py-2 text-center font-black tracking-wide text-white' style='background:linear-gradient(90deg,#0e141b,#2a475e,#66c0f4,#2a475e,#0e141b)'>🚂 The Steam Engine is coming</div>
+      <div id='st-p-store' class='p-2 flex flex-col gap-1'>
+        <div class='flex gap-1'><input id='st-q' class='flex-1 px-2 py-1 rounded bg-[#316282] text-white placeholder-[#9fb6c8]' placeholder='Search free-to-play games' aria-label='Search store' oninput='stStoreFilter()'/><select id='st-genre' class='rounded bg-[#316282] text-white' aria-label='Genre' onchange='stStoreFilter()'><option value=''>All genres</option></select><button class='px-2 rounded bg-[#3d4450]' onclick='stLoadStore(1)'>↻</button></div>
+        <div id='st-store' class='flex flex-col gap-1 overflow-auto' style='max-height:320px'></div><div id='st-storesrc' class='text-[10px] text-[#8f98a0]'></div>
+      </div>
+      <div id='st-p-library' class='p-2' style='display:none'>
+        <div class='flex items-center gap-2 mb-2'><b class='text-white'>LIBRARY</b><span id='st-libcount' class='text-[#8f98a0]'></span><span class='flex-1'></span><label class='text-[10px]'>Sort <select id='st-sort' class='bg-[#316282] text-white rounded' onchange='stRenderLib()'><option value='name'>A–Z</option><option value='recent'>Recently played</option><option value='time'>Hours played</option></select></label></div>
+        <div id='st-lib' class='grid gap-2 overflow-auto' style='grid-template-columns:repeat(auto-fill,minmax(120px,1fr));max-height:330px'></div>
+      </div>
+      <div id='st-p-community' class='p-2 grid gap-2' style='display:none;grid-template-columns:170px 1fr'>
+        <div><b class='text-white text-[11px]'>FRIENDS</b><div id='st-friends' class='mt-1 flex flex-col gap-0.5'></div></div>
+        <div class='flex flex-col bg-[#16202d] rounded p-1'><b id='st-chathead' class='text-[#66c0f4]'></b><div id='st-chatlog' role='log' aria-live='polite' class='flex-1 overflow-auto p-1' style='height:260px'></div>
+          <div class='flex gap-1'><input id='st-msg' class='flex-1 px-1 rounded bg-[#0e141b] text-white' aria-label='Chat message' onkeydown='if(event.key==="Enter")stSend()'/><button class='px-2 rounded bg-[#66c0f4] text-[#1b2838] font-bold' onclick='stSend()'>Send</button></div></div>
+      </div>
+      <div id='st-p-ach' class='p-2 grid gap-2' style='display:none;grid-template-columns:1fr 200px'>
+        <div id='st-achl' class='overflow-auto' style='max-height:340px'></div>
+        <div><b class='text-white'>PLAYTIME</b><div id='st-ptl' class='text-[10px] text-[#8f98a0] mt-1 flex flex-col gap-0.5'></div><button class='mt-2 px-2 py-0.5 rounded bg-[#3d4450]' onclick='stResetStats()'>Reset stats</button></div>
+      </div>
+      <div id='st-p-about' class='p-3 leading-relaxed' style='display:none'>
+        <b class='text-white text-sm'>About Steam Engine</b>
+        <p class='mt-1'>A game hub for this desktop, inspired by Valve's Steam. It is a fan-made tribute and is not affiliated with or endorsed by Valve.</p>
+        <ul class='list-disc pl-5 mt-1'><li>Library: every game installed on this desktop, with playtime tracked whenever a game window is open (any launcher, not only this one).</li><li>Store: free-to-play listings from the public FreeToGame API (CheapShark deals as a fallback). Links open the publisher's page in a new tab.</li><li>Achievements and playtime are saved in this browser only (localStorage).</li><li>Friends and chat are simulated bots.</li><li>Big Picture: a fullscreen, couch-friendly library.</li></ul>
+      </div>
+    </div>`,
+    mount() { stTab('library'); addCleanup(() => { stChatT.forEach(clearTimeout); stChatT = []; stExitBig(); }); }
+  };
+
+  /* =====================================================================
+     4) GODOT ENGINE — honest note + mini scene editor with a GDScript subset
+     ===================================================================== */
+  if (APPS.godot && !APPS.godot_physics) { APPS.godot_physics = APPS.godot; APPS.godot_physics.l = 'Physics Toy'; APPS.godot_physics.t = 'Nexus 2D Physics Toy'; }
+  const GD_DEFAULT = () => ({
+    nodes: [
+      { id: 1, parent: 0, type: 'Node2D', name: 'Main', p: { x: 0, y: 0, rot: 0, sx: 1, sy: 1, visible: true }, script: 'extends Node2D\n\nvar ticks = 0\n\nfunc _ready():\n    print("Scene ready!")\n\nfunc _on_Tick_timeout():\n    ticks += 1\n    get_node("Score").text = "Ticks: " + str(ticks)\n' },
+      { id: 2, parent: 1, type: 'Sprite', name: 'Icon', p: { x: 240, y: 140, rot: 0, sx: 1, sy: 1, visible: true, texture: '🤖', size: 56, color: '#478cbf' }, script: 'extends Sprite\n\nvar speed = 120\nvar dir = 1\n\nfunc _process(delta):\n    rotation += 1.5 * delta\n    position.x += speed * dir * delta\n    if position.x > 420 or position.x < 60:\n        dir = -dir\n' },
+      { id: 3, parent: 1, type: 'Label', name: 'Score', p: { x: 16, y: 28, rot: 0, sx: 1, sy: 1, visible: true, text: 'Ticks: 0', size: 18, color: '#ffffff' }, script: '' },
+      { id: 4, parent: 1, type: 'Timer', name: 'Tick', p: { x: 0, y: 0, rot: 0, sx: 1, sy: 1, visible: true, wait_time: 1, autostart: true }, script: '' }
+    ], next: 5
+  });
+  const GD = { scene: null, sel: 1, play: false, rt: null, raf: 0, keys: {}, drag: null };
+  const gdOut = (t, c) => { const o = g$('gd-out'); if (!o) return; const d = document.createElement('div'); d.textContent = t; if (c) d.style.color = c; o.appendChild(d); while (o.childNodes.length > 300) o.removeChild(o.firstChild); o.scrollTop = o.scrollHeight; };
+  const gdNode = (id, sc) => (sc || GD.scene).nodes.find(n => n.id === id);
+  const gdKids = (id, sc) => (sc || GD.scene).nodes.filter(n => n.parent === id);
+  // --- GDScript subset -> JS translator ---
+  const gdExpr = (s) => s.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((part, i) => i % 2 ? part : part
+    .replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\s+/g, '!').replace(/\bself\./g, '')
+    .replace(/\$(\w+)/g, 'get_node("$1")').replace(/\bInput\./g, '__input.')).join('');
+  const gdStrip = (line) => { const parts = line.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/); let out = ''; for (let i = 0; i < parts.length; i++) { if (i % 2 === 0 && parts[i].indexOf('#') >= 0) { out += parts[i].slice(0, parts[i].indexOf('#')); break; } out += parts[i]; } return out.replace(/\s+$/, ''); };
+  const gdCompile = (src) => {
+    const lines = String(src || '').replace(/\t/g, '    ').split('\n'), out = [], stack = [];
+    lines.forEach((raw, ln) => {
+      const line = gdStrip(raw); if (!line.trim()) return;
+      const ind = line.match(/^ */)[0].length; let t = line.trim();
+      while (stack.length && ind <= stack[stack.length - 1]) { stack.pop(); out.push('}'); }
+      if (/^(extends|class_name|@tool)\b/.test(t)) return;
+      t = t.replace(/^@\w+(\([^)]*\))?\s+/, '');
+      let m;
+      if (/:$/.test(t)) {
+        const h = t.slice(0, -1).trim();
+        if ((m = h.match(/^func\s+(\w+)\s*\(([^)]*)\)\s*(->\s*\w+)?$/))) out.push('__f.' + m[1] + ' = function(' + m[2].split(',').map(x => x.split(':')[0].split('=')[0].trim()).filter(Boolean).join(',') + ') {');
+        else if ((m = h.match(/^if\s+(.+)$/))) out.push('if (' + gdExpr(m[1]) + ') {');
+        else if ((m = h.match(/^elif\s+(.+)$/))) out.push('else if (' + gdExpr(m[1]) + ') {');
+        else if (h === 'else') out.push('else {');
+        else if ((m = h.match(/^while\s+(.+)$/))) out.push('while (__api.__guard() && (' + gdExpr(m[1]) + ')) {');
+        else if ((m = h.match(/^for\s+(\w+)\s+in\s+(.+)$/))) out.push('for (let ' + m[1] + ' of __api.__iter(' + gdExpr(m[2]) + ')) {');
+        else throw new Error('line ' + (ln + 1) + ': unsupported block "' + h + '"');
+        stack.push(ind); return;
+      }
+      if ((m = t.match(/^(var|const)\s+(\w+)\s*(?::\s*\w*)?\s*:?=\s*(.+)$/))) out.push(stack.length ? 'let ' + m[2] + ' = ' + gdExpr(m[3]) + ';' : '__vars.' + m[2] + ' = ' + gdExpr(m[3]) + ';');
+      else if ((m = t.match(/^(var)\s+(\w+)\s*(?::\s*\w+)?$/))) out.push(stack.length ? 'let ' + m[2] + ' = null;' : '__vars.' + m[2] + ' = null;');
+      else if (t === 'pass') out.push(';');
+      else out.push(gdExpr(t) + ';');
+    });
+    while (stack.length) { stack.pop(); out.push('}'); }
+    return new Function('__vars', '__api', '__node', '__f', '__input', 'with (__api) { with (__node) { with (__vars) {\n' + out.join('\n') + '\n} } }');
+  };
+  // --- runtime ---
+  const gdMakeProps = (n) => {
+    const p = n.p;
+    const o = { name: n.name, position: { x: p.x, y: p.y }, rotation: p.rot || 0, scale: { x: p.sx == null ? 1 : p.sx, y: p.sy == null ? 1 : p.sy }, visible: p.visible !== false };
+    if (n.type === 'Sprite') { o.texture = p.texture || ''; o.size = p.size || 48; o.modulate = p.color || '#ffffff'; }
+    if (n.type === 'Label') { o.text = p.text == null ? '' : String(p.text); o.size = p.size || 16; o.modulate = p.color || '#ffffff'; }
+    if (n.type === 'Timer') { o.wait_time = +p.wait_time || 1; o.autostart = !!p.autostart; o.time_left = o.wait_time; o.__running = o.autostart; o.start = () => { o.__running = true; o.time_left = o.wait_time; }; o.stop = () => { o.__running = false; }; o.is_stopped = () => !o.__running; }
+    return o;
+  };
+  const gdApi = (rt) => {
+    let g = 0;
+    const api = {
+      print: (...a) => gdOut(a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(''), '#e0e0e0'),
+      Vector2: (x, y) => ({ x: +x || 0, y: +y || 0 }), str: (x) => typeof x === 'object' ? JSON.stringify(x) : String(x), int: (x) => Math.trunc(+x), float: (x) => +x,
+      len: (x) => (x && x.length) || 0, abs: Math.abs, sin: Math.sin, cos: Math.cos, sqrt: Math.sqrt, floor: Math.floor, ceil: Math.ceil, round: Math.round, min: Math.min, max: Math.max, pow: Math.pow,
+      clamp: (v, a, b) => Math.max(a, Math.min(b, v)), lerp: (a, b, t) => a + (b - a) * t, randf: Math.random, randi_range: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), randi: () => Math.floor(Math.random() * 4294967296),
+      deg_to_rad: (d) => d * Math.PI / 180, rad_to_deg: (r) => r * 180 / Math.PI, PI: Math.PI, TAU: Math.PI * 2, INF: Infinity, true: true, false: false, null: null,
+      range: (a, b, s) => { if (b == null) { b = a; a = 0; } s = s || 1; const r = []; for (let i = a; s > 0 ? i < b : i > b; i += s) { r.push(i); if (r.length > 100000) break; } return r; },
+      get_node: (name) => { const n = rt.nodes.find(x => x.name === String(name).replace(/^.*\//, '')); if (!n) throw new Error('get_node: no node named "' + name + '"'); return n.props; },
+      __guard: () => { if (++g > 200000) throw new Error('loop ran too long (infinite while?)'); return true; },
+      __iter: (x) => typeof x === 'number' ? api.range(x) : (x || []),
+      __reset: () => { g = 0; }
+    };
+    return api;
+  };
+  const gdInput = {
+    is_action_pressed: (a) => { const k = GD.keys; return a === 'ui_left' ? !!(k.ArrowLeft || k.a) : a === 'ui_right' ? !!(k.ArrowRight || k.d) : a === 'ui_up' ? !!(k.ArrowUp || k.w) : a === 'ui_down' ? !!(k.ArrowDown || k.s) : a === 'ui_accept' ? !!(k[' '] || k.Enter) : false; },
+    is_key_pressed: (k) => !!GD.keys[k]
+  };
+  const gdCall = (n, fn, args) => {
+    if (!n.f || typeof n.f[fn] !== 'function') return false;
+    try { n.api.__reset(); n.f[fn].apply(null, args || []); } catch (e) { gdOut('Error in ' + n.name + '.' + fn + ': ' + (e && e.message || e), '#ff6b6b'); n.f = null; }
+    return true;
+  };
+  const gdDraw = (ctx, nodes, editor) => {
+    const cv = ctx.canvas; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#1e2229'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (editor) { ctx.strokeStyle = '#2a2f38'; ctx.lineWidth = 1; for (let x = 0; x < cv.width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); } for (let y = 0; y < cv.height; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); } }
+    const draw = (n) => {
+      const o = n.props; if (o.visible === false) return;
+      ctx.save(); ctx.translate(+o.position.x || 0, +o.position.y || 0); ctx.rotate(+o.rotation || 0); ctx.scale(+o.scale.x || 1, +o.scale.y || 1);
+      if (n.type === 'Sprite') {
+        const s = +o.size || 48;
+        if (o.texture) { ctx.font = s + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = o.modulate || '#fff'; ctx.fillText(o.texture, 0, 0); }
+        else { ctx.fillStyle = o.modulate || '#478cbf'; ctx.fillRect(-s / 2, -s / 2, s, s); }
+      } else if (n.type === 'Label') { ctx.font = (+o.size || 16) + 'px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = o.modulate || '#fff'; ctx.fillText(String(o.text), 0, 0); }
+      else if (editor && n.type === 'Node2D') { ctx.strokeStyle = '#e0e0e0'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.stroke(); }
+      else if (editor && n.type === 'Timer') { ctx.font = '14px sans-serif'; ctx.fillText('⏱', 4, 16); }
+      if (editor && n.id === GD.sel) { ctx.strokeStyle = '#ff8c1a'; ctx.lineWidth = 2; const s = n.type === 'Sprite' ? (+o.size || 48) / 2 + 3 : 10; ctx.strokeRect(-s, -s, s * 2, s * 2); }
+      nodes.filter(c => c.parent === n.id).forEach(draw);
+      ctx.restore();
+    };
+    nodes.filter(n => !nodes.some(p => p.id === n.parent)).forEach(draw);
+  };
+  const gdEditorNodes = () => GD.scene.nodes.map(n => ({ id: n.id, parent: n.parent, type: n.type, name: n.name, props: gdMakeProps(n) }));
+  const gdRedraw = () => { const cv = g$('gd-cv'); if (!cv || GD.play) return; const ctx = cv.getContext('2d'); if (ctx) gdDraw(ctx, gdEditorNodes(), true); };
+  window.gdRenderTree = function () {
+    const box = g$('gd-tree'); if (!box || !GD.scene) return;
+    const icon = { Node2D: '◯', Sprite: '🖼', Label: '🔤', Timer: '⏱' };
+    const row = (n, d) => "<button class='w-full text-left px-1 py-0.5 rounded flex items-center gap-1 " + (n.id === GD.sel ? 'bg-[#478cbf] text-white' : 'hover:bg-[#363d4a] text-[#e0e0e0]') + "' style='padding-left:" + (4 + d * 12) + "px' onclick='gdSelect(" + n.id + ")'><span class='text-[#8eef97]'>" + icon[n.type] + '</span>' + esc(n.name) + (n.script && n.script.trim() ? " <span title='has script' class='text-[#a5b7f3]'>📜</span>" : '') + '</button>' + gdKids(n.id).map(c => row(c, d + 1)).join('');
+    box.innerHTML = GD.scene.nodes.filter(n => !gdNode(n.parent)).map(n => row(n, 0)).join('');
+  };
+  window.gdSelect = function (id) { GD.sel = id; gdRenderTree(); gdRenderInspector(); gdRedraw(); };
+  const gdField = (lab, key, val, type) => "<label class='flex items-center gap-1 py-0.5'><span class='w-16 text-[#a0a6b0]'>" + lab + "</span><input class='flex-1 min-w-0 px-1 bg-[#1e2229] border border-[#3b4250] text-[#e0e0e0] rounded' " + (type === 'checkbox' ? (val ? 'checked ' : '') : "value='" + esc(val) + "' ") + "type='" + (type || 'text') + "' data-k='" + key + "' onchange='gdSetProp(this)' oninput='gdSetProp(this)'/></label>";
+  window.gdRenderInspector = function () {
+    const box = g$('gd-insp'), n = GD.scene && gdNode(GD.sel); if (!box) return;
+    if (!n) { box.innerHTML = "<i class='text-[#a0a6b0]'>Select a node</i>"; const s = g$('gd-script'); if (s) s.value = ''; return; }
+    const p = n.p; let h = "<div class='font-bold text-[#8eef97] mb-1'>" + n.type + '</div>' + gdField('name', 'name', n.name);
+    if (n.type !== 'Timer') { h += "<div class='text-[10px] text-[#478cbf] mt-1'>Transform</div>" + gdField('x', 'x', p.x, 'number') + gdField('y', 'y', p.y, 'number') + gdField('rotation°', 'rotd', Math.round((p.rot || 0) * 180 / Math.PI), 'number') + gdField('scale x', 'sx', p.sx, 'number') + gdField('scale y', 'sy', p.sy, 'number') + gdField('visible', 'visible', p.visible !== false, 'checkbox'); }
+    if (n.type === 'Sprite') h += "<div class='text-[10px] text-[#478cbf] mt-1'>Sprite</div>" + gdField('texture', 'texture', p.texture || '') + gdField('size', 'size', p.size, 'number') + gdField('modulate', 'color', p.color || '#ffffff', 'color');
+    if (n.type === 'Label') h += "<div class='text-[10px] text-[#478cbf] mt-1'>Label</div>" + gdField('text', 'text', p.text || '') + gdField('font size', 'size', p.size, 'number') + gdField('color', 'color', p.color || '#ffffff', 'color');
+    if (n.type === 'Timer') h += "<div class='text-[10px] text-[#478cbf] mt-1'>Timer</div>" + gdField('wait_time', 'wait_time', p.wait_time, 'number') + gdField('autostart', 'autostart', !!p.autostart, 'checkbox') + "<div class='text-[10px] text-[#a0a6b0] mt-1'>On timeout calls _on_timeout() in this node's script and _on_" + esc(n.name) + "_timeout() in its parent's script.</div>";
+    box.innerHTML = h;
+    const s = g$('gd-script'); if (s) s.value = n.script || '';
+    const sl = g$('gd-scriptlbl'); if (sl) sl.textContent = 'Script: ' + n.name + '.gd';
+  };
+  window.gdSetProp = function (el) {
+    const n = gdNode(GD.sel); if (!n || !el) return; const k = el.getAttribute('data-k');
+    let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseFloat(el.value) || 0 : el.value;
+    if (k === 'name') { v = String(v).replace(/[^\w]/g, '_') || n.type; n.name = v; gdRenderTree(); }
+    else if (k === 'rotd') n.p.rot = v * Math.PI / 180;
+    else n.p[k] = v;
+    gdRedraw();
+  };
+  window.gdScriptEdit = function () { const n = gdNode(GD.sel), s = g$('gd-script'); if (n && s) { n.script = s.value; const t = g$('gd-tree'); if (t && /📜/.test(t.innerHTML) !== !!s.value.trim()) gdRenderTree(); } };
+  window.gdAddNode = function () {
+    if (GD.play) gdStop();
+    const type = (g$('gd-addtype') || {}).value || 'Sprite', par = gdNode(GD.sel) ? GD.sel : 0;
+    const base = { x: 240, y: 140, rot: 0, sx: 1, sy: 1, visible: true };
+    if (type === 'Sprite') Object.assign(base, { texture: '⭐', size: 40, color: '#ffd166' });
+    if (type === 'Label') Object.assign(base, { text: 'Hello Godot', size: 18, color: '#ffffff', x: 20, y: 60 });
+    if (type === 'Timer') Object.assign(base, { wait_time: 1, autostart: true, x: 0, y: 0 });
+    if (type === 'Node2D') { base.x = 0; base.y = 0; }
+    let name = type, i = 2; while (GD.scene.nodes.some(n => n.name === name)) name = type + i++;
+    const id = GD.scene.next++; GD.scene.nodes.push({ id, parent: par, type, name, p: base, script: '' });
+    gdSelect(id); gdOut('Added ' + type + ' "' + name + '"', '#8eef97');
+  };
+  window.gdDelete = function () {
+    if (GD.play) gdStop();
+    const n = gdNode(GD.sel); if (!n) return;
+    if (!gdNode(n.parent) && GD.scene.nodes.filter(x => !gdNode(x.parent)).length === 1) { gdOut('Cannot delete the scene root.', '#ffb86c'); return; }
+    const kill = [n.id]; for (let i = 0; i < kill.length; i++) gdKids(kill[i]).forEach(c => kill.push(c.id));
+    GD.scene.nodes = GD.scene.nodes.filter(x => kill.indexOf(x.id) < 0); GD.sel = n.parent || (GD.scene.nodes[0] || {}).id; gdSelect(GD.sel);
+  };
+  window.gdPlay = function () {
+    if (GD.play) return; const cv = g$('gd-cv'); if (!cv) return; const ctx = cv.getContext('2d');
+    gdOut('--- Playing scene ---', '#478cbf');
+    const rt = { nodes: [] }; rt.nodes = JSON.parse(JSON.stringify(GD.scene.nodes)).map(n => ({ id: n.id, parent: n.parent, type: n.type, name: n.name, script: n.script, props: gdMakeProps(n) }));
+    rt.nodes.forEach(n => {
+      n.api = gdApi(rt); n.vars = {}; n.f = null;
+      if (n.script && n.script.trim()) {
+        try { const fn = gdCompile(n.script); n.f = {}; n.api.__reset(); fn(n.vars, n.api, n.props, n.f, gdInput); }
+        catch (e) { gdOut('Parse error in ' + n.name + '.gd: ' + (e && e.message || e), '#ff6b6b'); n.f = null; }
+      }
+    });
+    GD.rt = rt; GD.play = true;
+    rt.nodes.forEach(n => gdCall(n, '_ready'));
+    const pb = g$('gd-playbtn'); if (pb) pb.style.background = '#478cbf';
+    let last = performance.now();
+    const step = (t) => {
+      if (!GD.play) return;
+      const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
+      rt.nodes.forEach(n => {
+        if (n.type === 'Timer' && n.props.__running) {
+          n.props.time_left -= dt;
+          if (n.props.time_left <= 0) { n.props.time_left += +n.props.wait_time || 1; gdCall(n, '_on_timeout'); const par = rt.nodes.find(x => x.id === n.parent); if (par) gdCall(par, '_on_' + n.name + '_timeout'); }
+        }
+        gdCall(n, '_process', [dt]);
+      });
+      if (ctx) gdDraw(ctx, rt.nodes, false);
+      GD.raf = requestAnimationFrame(step);
+    };
+    GD.raf = requestAnimationFrame(step); say('Playing scene'); xp(10, 'Played a Godot scene');
+  };
+  window.gdStop = function () {
+    if (!GD.play) return; GD.play = false; if (GD.raf) cancelAnimationFrame(GD.raf); GD.raf = 0; GD.rt = null;
+    const pb = g$('gd-playbtn'); if (pb) pb.style.background = '';
+    gdOut('--- Stopped ---', '#478cbf'); gdRedraw();
+  };
+  window.gdSave = function () { if (lsSet('nx_godot_scene', GD.scene)) { gdOut('Scene saved to browser storage.', '#8eef97'); say('Scene saved'); } else gdOut('Could not save (storage full or blocked).', '#ff6b6b'); };
+  const gdValid = (s) => s && Array.isArray(s.nodes) && s.nodes.every(n => n && typeof n.id === 'number' && n.p && ['Node2D', 'Sprite', 'Label', 'Timer'].indexOf(n.type) >= 0);
+  const gdUse = (s, msg) => { if (GD.play) gdStop(); s.next = Math.max(s.next || 0, ...s.nodes.map(n => n.id + 1)); GD.scene = s; GD.sel = (s.nodes[0] || {}).id; gdRenderTree(); gdRenderInspector(); gdRedraw(); gdOut(msg, '#8eef97'); };
+  window.gdLoad = function () { const s = lsGet('nx_godot_scene', null); if (gdValid(s)) gdUse(s, 'Scene loaded from browser storage.'); else gdOut('No saved scene yet.', '#ffb86c'); };
+  window.gdNew = function () { gdUse(GD_DEFAULT(), 'New demo scene.'); };
+  window.gdExport = function () { dl('main_scene.json', JSON.stringify(GD.scene, null, 2), 'application/json'); gdOut('Exported main_scene.json', '#8eef97'); };
+  window.gdImport = function () { const f = g$('gd-file'); if (f) f.click(); };
+  window.gdImportFile = function (inp) {
+    const file = inp && inp.files && inp.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => { try { const s = JSON.parse(r.result); if (!gdValid(s)) throw new Error('not a scene file'); gdUse(s, 'Imported ' + file.name); } catch (e) { gdOut('Import failed: ' + e.message, '#ff6b6b'); } inp.value = ''; };
+    r.readAsText(file);
+  };
+  window.gdClearOut = function () { const o = g$('gd-out'); if (o) o.innerHTML = ''; };
+  APPS.godot = {
+    l: 'Godot Engine', t: 'Godot Engine — Mini Scene Editor',
+    h: `<div class='flex flex-col text-[11px] text-[#e0e0e0] bg-[#202531] rounded overflow-hidden border border-[#363d4a]' style='min-height:460px;font-family:"Noto Sans",Arial,sans-serif'>
+      <div class='flex flex-wrap items-center gap-1 px-2 py-1 bg-[#262c3b] border-b border-[#363d4a]'>
+        <b class='text-[#478cbf] mr-1'>◆ Godot Mini</b>
+        <button class='px-2 py-0.5 rounded hover:bg-[#363d4a]' onclick='gdNew()'>New</button><button class='px-2 py-0.5 rounded hover:bg-[#363d4a]' onclick='gdSave()'>Save</button><button class='px-2 py-0.5 rounded hover:bg-[#363d4a]' onclick='gdLoad()'>Load</button><button class='px-2 py-0.5 rounded hover:bg-[#363d4a]' onclick='gdExport()'>Export JSON</button><button class='px-2 py-0.5 rounded hover:bg-[#363d4a]' onclick='gdImport()'>Import JSON</button>
+        <input id='gd-file' type='file' accept='.json,application/json' class='hidden' style='display:none' onchange='gdImportFile(this)' aria-label='Import scene file'/>
+        <span class='flex-1'></span>
+        <button id='gd-playbtn' class='px-3 py-0.5 rounded bg-[#363d4a] font-bold' onclick='gdPlay()' title='Play scene'>▶ Play</button><button class='px-3 py-0.5 rounded bg-[#363d4a] font-bold' onclick='gdStop()' title='Stop'>■ Stop</button>
+        <a class='px-2 py-0.5 rounded bg-[#478cbf] text-white font-bold' href='https://editor.godotengine.org/' target='_blank' rel='noopener'>Open real Godot web editor ↗</a>
+      </div>
+      <div class='px-2 py-1 bg-[#3a3220] text-[#ffd98a] text-[10px]'>Note: the real Godot web editor needs cross-origin isolation (COOP/COEP headers for SharedArrayBuffer), which a Blogger page cannot provide, so it opens in its own tab. Below is a small working scene editor with a GDScript-like subset run in JavaScript.</div>
+      <div class='grid gap-1 p-1 flex-1' style='grid-template-columns:150px 1fr 190px'>
+        <div class='flex flex-col bg-[#262c3b] rounded p-1'><b class='text-[10px] text-[#a0a6b0]'>SCENE</b><div id='gd-tree' class='flex-1 overflow-auto mt-1' style='max-height:230px'></div>
+          <div class='flex gap-1 mt-1'><select id='gd-addtype' class='flex-1 bg-[#1e2229] border border-[#3b4250] rounded' aria-label='Node type'><option>Sprite</option><option>Label</option><option>Timer</option><option>Node2D</option></select><button class='px-1 rounded bg-[#478cbf] text-white' onclick='gdAddNode()' title='Add child node'>＋</button><button class='px-1 rounded bg-[#5a2a2a]' onclick='gdDelete()' title='Delete node'>🗑</button></div></div>
+        <div class='flex flex-col gap-1'><canvas id='gd-cv' width='480' height='270' class='w-full rounded border border-[#363d4a] bg-[#1e2229]' tabindex='0' aria-label='2D viewport. Drag the selected node to move it.'></canvas>
+          <div class='flex items-center justify-between'><b id='gd-scriptlbl' class='text-[10px] text-[#a5b7f3]'>Script</b><span class='text-[9px] text-[#a0a6b0]'>_ready, _process(delta), position, rotation, scale, text, print, get_node, Input.is_action_pressed</span></div>
+          <textarea id='gd-script' spellcheck='false' class='w-full font-mono text-[11px] bg-[#1d2129] text-[#cdcfd2] border border-[#363d4a] rounded p-1' style='height:120px;tab-size:4' aria-label='Node script' oninput='gdScriptEdit()'></textarea></div>
+        <div class='flex flex-col bg-[#262c3b] rounded p-1'><b class='text-[10px] text-[#a0a6b0]'>INSPECTOR</b><div id='gd-insp' class='overflow-auto mt-1' style='max-height:380px'></div></div>
+      </div>
+      <div class='px-1 pb-1'><div class='flex justify-between text-[10px] text-[#a0a6b0]'><b>OUTPUT</b><button onclick='gdClearOut()'>Clear</button></div><div id='gd-out' role='log' aria-live='polite' class='font-mono text-[10px] bg-[#1d2129] rounded p-1 overflow-auto' style='height:70px'></div></div>
+    </div>`,
+    mount() {
+      const s = lsGet('nx_godot_scene', null);
+      GD.scene = gdValid(s) ? s : GD_DEFAULT(); GD.sel = (GD.scene.nodes[0] || {}).id; GD.play = false; GD.keys = {};
+      gdRenderTree(); gdRenderInspector(); gdRedraw();
+      gdOut('Godot Mini ready. Press ▶ Play to run the scene.', '#478cbf');
+      const cv = g$('gd-cv');
+      const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / (r.width || cv.width), y: (e.clientY - r.top) * cv.height / (r.height || cv.height) }; };
+      const world = (n) => { let x = 0, y = 0, c = n; while (c) { x += +c.p.x || 0; y += +c.p.y || 0; c = gdNode(c.parent); } return { x, y }; };
+      if (cv) {
+        cv.onpointerdown = (e) => {
+          if (GD.play) return; const m = pt(e); let best = null, bd = 30;
+          GD.scene.nodes.forEach(n => { if (n.type === 'Timer') return; const w = world(n), d = Math.hypot(w.x - m.x, w.y - m.y - (n.type === 'Label' ? -6 : 0)); if (d < bd) { bd = d; best = n; } });
+          if (best) { gdSelect(best.id); GD.drag = { id: best.id, mx: m.x, my: m.y, x: best.p.x, y: best.p.y }; }
+        };
+        cv.onpointermove = (e) => { if (!GD.drag || GD.play) return; const m = pt(e), n = gdNode(GD.drag.id); if (!n) return; n.p.x = Math.round(GD.drag.x + m.x - GD.drag.mx); n.p.y = Math.round(GD.drag.y + m.y - GD.drag.my); gdRedraw(); };
+        cv.onpointerup = () => { if (GD.drag) { GD.drag = null; gdRenderInspector(); } };
+      }
+      const kd = (e) => { if (GD.play) GD.keys[e.key] = true; }, ku = (e) => { GD.keys[e.key] = false; };
+      window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+      const ta = g$('gd-script'); if (ta) ta.onkeydown = (e) => { if (e.key === 'Tab') { e.preventDefault(); const s0 = ta.selectionStart; ta.value = ta.value.slice(0, s0) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s0 + 4; gdScriptEdit(); } };
+      addCleanup(() => { GD.play = false; if (GD.raf) cancelAnimationFrame(GD.raf); GD.raf = 0; window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); });
+    }
+  };
+})();
+
+    } catch (e) { console.warn("module distros failed", e); }
+
+    /* ===== MODULE: eras ===== */
+    try {
+/* =====================================================================
+   ERAS MODULE: Nexus desktop eras (loads LAST, after the module bundle)
+   XP (default, untouched) / Nexus Vista / Nexus 7 / Nexus 8.1.
+   Each era = body class nx-era-<id> + era behaviours, all reversible
+   without reload. Persists localStorage nx_era (default 'xp').
+   Hooks into the real DOM: #xw window (#wt title, #wc body, #w-cls),
+   #xm Start menu, footer.xt taskbar (#ck clock, #sw viewport button),
+   #all-progs-menu, header start button, global openApp/cls/APPS/VFS,
+   toggleWin11 (Modern rounded) is left working and independent.
+   Mobile (<=700px): eras only restyle chrome; no sidebar, no auto
+   Start screen, no snapping/full-screen. Start button opens the 8.1
+   Start screen on demand.
+   API: window.NXERA = { set(name), get(), list }.
+   Plain browser JS. No ES modules. Keyless CORS APIs only.
+   ===================================================================== */
+(function () {
+  if (window.NXERA && window.NXERA.__v) return;
+  const g$ = (id) => document.getElementById(id);
+  const AMP = '&' + 'amp;';
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, AMP).replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const say = (t) => { try { A11Y.say(t); } catch (_) {} };
+  const beep = (f, d) => { try { M_.t(f, d || 0.06, 'sine', 0.03); } catch (_) {} };
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+  const mq = (q) => { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (_) { return false; } };
+  const isMobile = () => mq('(max-width: 700px)') || (window.innerWidth > 0 && window.innerWidth <= 700);
+  const reduced = () => mq('(prefers-reduced-motion: reduce)');
+  const hasApps = () => typeof APPS !== 'undefined' && APPS;
+  const appT = (k) => { try { return (APPS[k] && (APPS[k].t || APPS[k].l)) || k; } catch (_) { return k; } };
+  const appL = (k) => { try { return (APPS[k] && (APPS[k].l || APPS[k].t)) || k; } catch (_) { return k; } };
+  const ICON = { moarzilla: '🎀', ie: '🧭', notepad: '📝', wordpad: '📄', calc: '🧮', paint: '🎨', cpanel: '⚙', ps: '⚡', cmd: '💻', office: '📊', excel: '📗', pet: '⚡', vs2005: '💻', solitaire: '🃏', mines: '💣', pinball: '🚀', pacman: '🟡', vbox: '🖥', dewey: '📚', sqlstudio: '🗄️', sqlite: '🗄', access2016: '🗃', accessdb: '🗃', gero: '💬', ide: '⚙', kimba: '🐱', weather: '🌦', gemsh: '❓', startup_folder: '📁', exeloader: '📦', installer: '💿', dueldex: '🎴', cryptoguard: '🛡️', nxlib: '📚', nxpersonalize: '🎨', nxpcsettings: '🛠' };
+  const ico = (k) => ICON[k] || '🗔';
+  const ERAS = { xp: 'Nexus XP', vista: 'Nexus Vista', '7': 'Nexus 7', '81': 'Nexus 8.1' };
+  const ALIAS = { xp: 'xp', luna: 'xp', vista: 'vista', 'nexus vista': 'vista', '7': '7', seven: '7', 'nexus 7': '7', '8': '81', '8.1': '81', '81': '81', 'nexus 8.1': '81', eight: '81' };
+  const ACC_DEF = { xp: '#0055ea', vista: '#2f6fb3', '7': '#2a6fb0', '81': '#4b2c8a' };
+  const SWATCH = ['#4b2c8a', '#2a6fb0', '#2f6fb3', '#0f7b6c', '#2d7d32', '#b45309', '#b91c1c', '#be185d', '#6d28d9', '#334155', '#0e7490', '#a16207'];
+  const PIN_DEF = ['moarzilla', 'nxlib', 'notepad', 'calc', 'paint', 'cpanel'];
+
+  let era = 'xp';
+  let timers = [];
+  let rafId = 0;
+  let curApp = null;
+  const session = {};
+  const origAlert = window.alert;
+
+  const every = (fn, ms) => { const id = setInterval(() => { try { fn(); } catch (_) {} }, ms); timers.push(id); return id; };
+  const stopTimers = () => { timers.forEach(clearInterval); timers = []; if (rafId && window.cancelAnimationFrame) cancelAnimationFrame(rafId); rafId = 0; };
+  const xwOpen = () => { const w = g$('xw'); return !!(w && w.style.display === 'block'); };
+  const accent = () => lsGet('nx_era_accent', null) || ACC_DEF[era] || '#2a6fb0';
+
+  async function getJSON(url, ms) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), ms || 10000) : null;
+    try {
+      const r = await fetch(url, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { if (t) clearTimeout(t); }
+  }
+
+  /* ------------------------------------------------------------------
+     CSS (one style tag; every rule scoped to body.nx-era-*)
+  ------------------------------------------------------------------ */
+  const CSS = `
+#nx-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;overflow:hidden}
+body.nx-era-vista #nx-wall,body.nx-era-7 #nx-wall,body.nx-era-81 #nx-wall{display:block}
+body.nx-era-vista{background:#06122a!important}
+body.nx-era-vista #nx-wall{background:radial-gradient(ellipse at 20% 80%,rgba(16,185,129,.55),transparent 55%),radial-gradient(ellipse at 75% 30%,rgba(59,130,246,.55),transparent 55%),radial-gradient(ellipse at 50% 50%,rgba(14,165,233,.35),transparent 70%),linear-gradient(160deg,#020617,#0b2545 55%,#05351f)}
+body.nx-era-vista #nx-wall::before{content:'';position:absolute;inset:-20%;background:conic-gradient(from 200deg at 40% 60%,transparent 0deg,rgba(52,211,153,.25) 40deg,transparent 90deg,rgba(96,165,250,.25) 160deg,transparent 220deg);animation:nxAur 26s ease-in-out infinite alternate}
+@keyframes nxAur{0%{transform:translate3d(-4%,2%,0) rotate(0deg)}100%{transform:translate3d(4%,-3%,0) rotate(18deg)}}
+body.nx-era-7{background:#0b4f8a!important}
+body.nx-era-7 #nx-wall{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.35),transparent 30%),radial-gradient(circle at 42% 40%,rgba(239,68,68,.45),transparent 12%),radial-gradient(circle at 58% 40%,rgba(34,197,94,.45),transparent 12%),radial-gradient(circle at 42% 58%,rgba(59,130,246,.55),transparent 12%),radial-gradient(circle at 58% 58%,rgba(234,179,8,.5),transparent 12%),linear-gradient(170deg,#0c6bc4,#0a3d75 60%,#062a52)}
+body.nx-era-7 #nx-wall::before{content:'';position:absolute;left:-10%;right:-10%;top:55%;height:30%;border-radius:50%;border-top:3px solid rgba(255,255,255,.25);transform:rotate(-6deg)}
+body.nx-era-81{background:var(--nx-ac)!important}
+body.nx-era-81 #nx-wall{background:linear-gradient(135deg,var(--nx-ac),#111 140%)}
+body.nx-era-81 #nx-wall::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px)}
+/* ---- generic chrome, all three eras ---- */
+body.nx-era-vista .xb,body.nx-era-7 .xb{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 50%,rgba(0,0,0,.08) 51%,rgba(255,255,255,.15))!important;background-color:color-mix(in srgb,var(--nx-ac) 70%,#0a1a2a)!important;color:#fff!important;text-shadow:0 0 8px rgba(255,255,255,.6),0 1px 1px rgba(0,0,0,.6)!important}
+body.nx-era-vista .xw,body.nx-era-7 .xw{border:1px solid rgba(255,255,255,.55)!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.45)!important}
+body.nx-era-vista .xo,body.nx-era-7 .xo{border:1px solid #707070!important;border-radius:3px!important;background:linear-gradient(180deg,#f2f2f2 0%,#ebebeb 49%,#dddddd 50%,#cfcfcf 100%)!important;color:#111!important}
+body.nx-era-vista .xo:hover,body.nx-era-7 .xo:hover{border-color:#3c7fb1!important;background:linear-gradient(180deg,#eaf6fd 0%,#d9f0fc 49%,#bee6fd 50%,#a7d9f5 100%)!important}
+body.nx-era-vista .xb-close,body.nx-era-7 .xb-close{width:40px!important;border-radius:0 0 4px 4px!important;border:1px solid rgba(0,0,0,.5)!important;background:linear-gradient(180deg,#e8a493,#d36f56 45%,#c2401d 50%,#d8582f)!important}
+body.nx-era-81 .xb{background:var(--nx-ac)!important;color:#fff!important;text-shadow:none!important}
+body.nx-era-81 .xw{border:1px solid var(--nx-ac)!important;border-radius:0!important;box-shadow:0 6px 24px rgba(0,0,0,.35)!important}
+body.nx-era-81 .xo{border:2px solid #cfcfcf!important;border-radius:0!important;background:#f3f3f3!important;color:#111!important;box-shadow:none!important}
+body.nx-era-81 .xo:hover{border-color:var(--nx-ac)!important;background:#e5f1fb!important}
+body.nx-era-81 .xb-close{border-radius:0!important;border:0!important;background:#c42b1c!important;width:36px!important}
+body.nx-era-81 .xs{border-radius:0!important}
+/* ---- main window #xw ---- */
+body.nx-era-vista #xw,body.nx-era-7 #xw{background:color-mix(in srgb,var(--nx-ac) 35%,rgba(20,40,70,.55))!important;padding:0 6px 6px!important;backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+body.nx-era-vista #xw>.xb,body.nx-era-7 #xw>.xb{background:transparent!important;padding-top:6px!important;padding-bottom:6px!important;cursor:default}
+body.nx-era-vista #xw #wc,body.nx-era-7 #xw #wc{background:#f5f6f7!important;border:1px solid rgba(0,0,0,.35);border-radius:2px}
+body.nx-era-81 #xw #wc{background:#fff!important}
+body.nx-aura-off #xw,body.nx-aura-off footer.xt,body.nx-aura-off #xm,body.nx-aura-off #nx-sidebar,body.nx-aura-off #nx-charms{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.nx-aura-off.nx-era-vista #xw,body.nx-aura-off.nx-era-7 #xw{background:color-mix(in srgb,var(--nx-ac) 60%,#1d3557)!important}
+/* ---- taskbar ---- */
+body.nx-era-vista footer.xt{background:linear-gradient(180deg,rgba(90,90,90,.7),rgba(20,20,20,.88) 50%,rgba(0,0,0,.92))!important;border-top:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.nx-era-7 footer.xt{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),color-mix(in srgb,var(--nx-ac) 45%,rgba(10,25,45,.6))!important;border-top:1px solid rgba(255,255,255,.4)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.nx-era-81 footer.xt{background:color-mix(in srgb,var(--nx-ac) 55%,#000)!important;border-top:0!important}
+body.nx-era-vista footer.xt>div:last-child,body.nx-era-7 footer.xt>div:last-child,body.nx-era-81 footer.xt>div:last-child{background:transparent!important;border-left:1px solid rgba(255,255,255,.2)!important;box-shadow:none!important}
+#nx-startbtn .nx-orb{display:none}
+body.nx-era-vista #nx-startbtn,body.nx-era-7 #nx-startbtn{font-size:0!important;width:40px;height:40px;margin-top:-10px;padding:0!important;border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#8fd3ff 0%,#2a6fb0 40%,#0a2a55 75%,#020a18 100%)!important;border:2px solid rgba(255,255,255,.55)!important;box-shadow:0 0 10px rgba(120,200,255,.6),inset 0 2px 4px rgba(255,255,255,.6)!important;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+body.nx-era-vista #nx-startbtn .nx-orb,body.nx-era-7 #nx-startbtn .nx-orb{display:inline;font-size:18px;font-style:normal;color:#fff;text-shadow:0 0 6px #9be7ff}
+body.nx-era-vista #nx-startbtn:hover,body.nx-era-7 #nx-startbtn:hover{filter:brightness(1.25)}
+body.nx-era-81 #nx-startbtn{font-size:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:2px 10px!important}
+body.nx-era-81 #nx-startbtn .nx-orb{display:inline;font-size:18px;color:#fff;font-style:normal}
+body.nx-era-81 #nx-startbtn:hover .nx-orb{color:#7dd3fc}
+body.nx-era-7 footer.xt .nx-ql{display:none!important}
+#nx-superbar{display:none;gap:2px;align-items:center;height:100%}
+body.nx-era-7 #nx-superbar{display:flex}
+.nx-sbi{position:relative;width:40px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:1px solid transparent;background:transparent;color:#fff}
+.nx-sbi:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.nx-sbi.nx-run{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border-color:rgba(255,255,255,.45);box-shadow:inset 0 -2px 6px rgba(140,210,255,.6)}
+.nx-sbi b{position:absolute;right:1px;top:0;font:700 9px Tahoma,sans-serif;background:#e11d48;color:#fff;border-radius:7px;padding:0 3px;line-height:12px}
+#nx-peek{display:none;width:12px;align-self:stretch;margin-left:4px;border-left:1px solid rgba(255,255,255,.35);background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.2));cursor:pointer}
+body.nx-era-7 #nx-peek,body.nx-era-vista #nx-peek{display:block}
+body.nx-peeking #xw{opacity:.06!important;outline:2px solid rgba(255,255,255,.8)}
+body.nx-peeking #xm{display:none!important}
+#nx-flag{display:none;cursor:pointer;position:relative;font-size:13px}
+body.nx-era-7 #nx-flag,body.nx-era-81 #nx-flag,body.nx-era-vista #nx-flag{display:inline}
+#nx-flag.nx-warn::after{content:'';position:absolute;right:-3px;top:-1px;width:7px;height:7px;border-radius:50%;background:#ef4444}
+/* ---- start menu ---- */
+#nx-sm-search{display:none;margin-bottom:4px}
+body.nx-era-vista #nx-sm-search,body.nx-era-7 #nx-sm-search{display:block}
+#nx-sm-search input{width:100%;padding:4px 6px;border:1px solid #9aa7b8;border-radius:3px;font:12px Tahoma,sans-serif;color:#111;background:#fff}
+#xm.nx-searching #nx-smcol>:not(#nx-sm-search){display:none!important}
+#nx-sm-res .menu-item{border-radius:3px}
+body.nx-era-vista #xm,body.nx-era-7 #xm{border:1px solid rgba(255,255,255,.5)!important;border-radius:8px 8px 0 0!important;overflow:hidden;background:color-mix(in srgb,var(--nx-ac) 30%,rgba(15,25,40,.7))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px}
+body.nx-era-vista #xm>.xb,body.nx-era-7 #xm>.xb{background:transparent!important;box-shadow:none!important}
+body.nx-era-vista #nx-smcol,body.nx-era-7 #nx-smcol{background:#fff!important;border-radius:4px;border:1px solid rgba(0,0,0,.4)!important}
+body.nx-era-vista #nx-smcol+div,body.nx-era-7 #nx-smcol+div{background:transparent!important;color:#fff!important}
+body.nx-era-vista #nx-smcol+div .menu-item,body.nx-era-7 #nx-smcol+div .menu-item{color:#fff}
+body.nx-era-vista #nx-smcol+div .menu-item:hover,body.nx-era-7 #nx-smcol+div .menu-item:hover{background:rgba(255,255,255,.2)!important}
+body.nx-era-vista #xm>div:last-child,body.nx-era-7 #xm>div:last-child{background:transparent!important;border-top:0!important}
+body.nx-era-vista .menu-item:hover,body.nx-era-7 .menu-item:hover{background:linear-gradient(180deg,#dcebfc,#c1dcfc)!important;color:#000!important;border-radius:3px}
+body.nx-era-81 #xm{border:0!important;border-radius:0!important;background:color-mix(in srgb,var(--nx-ac) 85%,#000)!important;color:#fff}
+#nx-era-row{display:flex;align-items:center;gap:3px;margin-right:auto;font:11px Tahoma,sans-serif}
+#nx-era-row button{padding:1px 6px;border-radius:3px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:10px}
+#nx-era-row button.on{background:#fff;color:#123}
+/* ---- snap / modern ---- */
+#xw.nx-snap-l,#xw.nx-snap-r,#xw.nx-snap-max,#xw.nx-full{max-width:none!important;top:0!important;bottom:32px!important;height:auto!important;display:flex;flex-direction:column}
+#xw.nx-snap-l{left:0!important;right:auto!important;width:50vw!important}
+#xw.nx-snap-r{left:50vw!important;right:0!important;width:50vw!important}
+#xw.nx-snap-max,#xw.nx-full{left:0!important;right:0!important;width:100vw!important}
+#xw.nx-full{z-index:45!important;bottom:0!important;border:0!important}
+body.nx-era-81 #xw.nx-snap-l{width:66vw!important}
+body.nx-era-81 #xw.nx-snap-r{left:34vw!important;width:66vw!important}
+#xw.nx-snap-l #wc,#xw.nx-snap-r #wc,#xw.nx-snap-max #wc,#xw.nx-full #wc{max-height:none!important;flex:1;overflow:auto}
+#nx-snapbtn{display:none}
+body.nx-era-vista #nx-snapbtn,body.nx-era-7 #nx-snapbtn,body.nx-era-81 #nx-snapbtn{display:inline-block}
+#nx-snapghost{position:fixed;z-index:39;background:rgba(160,210,255,.25);border:2px solid rgba(255,255,255,.7);border-radius:6px;pointer-events:none;display:none}
+body.nx-shaken #main-core-container,body.nx-shaken header.xb,body.nx-shaken #ndk-dock,body.nx-shaken #nx-sidebar{visibility:hidden}
+/* ---- sidebar (Vista) ---- */
+#nx-sidebar{position:fixed;right:0;top:52px;bottom:32px;width:184px;z-index:34;padding:6px;overflow-y:auto;background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.45));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;font:11px Tahoma,sans-serif;color:#fff;scrollbar-width:thin}
+body.nx-era-vista.nx-sb-on #nx-sidebar{display:block}
+body.nx-era-vista.nx-sb-on #ndk-dock{right:184px}
+@media (min-width:1200px){body.nx-era-vista.nx-sb-on main{margin-right:196px!important}}
+.nx-gad{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.nx-gad h4{margin:0 0 4px;font-size:10px;letter-spacing:1px;opacity:.85;display:flex;justify-content:space-between}
+.nx-gad button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:3px;font-size:10px;padding:0 4px;cursor:pointer}
+.nx-clock{width:110px;height:110px;margin:0 auto;border-radius:50%;position:relative;background:radial-gradient(circle,#fff 0,#e5eef8 60%,#9fb7d3 100%);border:3px solid #cfd8e3;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.nx-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:#222;border-radius:2px}
+.nx-meter{display:flex;gap:6px;justify-content:center}
+.nx-meter svg{width:70px;height:48px}
+#nx-notes{width:100%;height:80px;background:#fff8a6;color:#222;border:0;border-radius:3px;font:12px 'Comic Sans MS',Tahoma,sans-serif;padding:4px;resize:vertical}
+#nx-slide{height:90px;border-radius:4px;background:#123 center/cover no-repeat;position:relative;overflow:hidden}
+#nx-slide span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-size:9px;padding:2px 4px}
+/* ---- overlays ---- */
+.nx-ov{position:fixed;inset:0;z-index:90;font-family:'Segoe UI',Tahoma,sans-serif}
+#nx-uac{background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center}
+#nx-uac .bx{width:min(440px,94vw);background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);color:#111;font-size:12px}
+#nx-uac .hd{background:linear-gradient(180deg,#f7d26b,#e9a91c);padding:10px 12px;font-weight:700;font-size:13px}
+#nx-uac .bd{padding:12px}
+#nx-uac .ft{padding:8px 12px;background:#f0f0f0;display:flex;justify-content:flex-end;gap:6px}
+#nx-uac .ft button,#nx-dlg .ft button{padding:3px 16px;border:1px solid #707070;border-radius:3px;background:linear-gradient(180deg,#f2f2f2,#dcdcdc);cursor:pointer}
+#nx-dlg{background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+#nx-dlg .bx{width:min(420px,94vw);background:#fff;color:#111;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:12px}
+#nx-dlg .hd{padding:7px 10px;color:#fff;font-weight:700;background:color-mix(in srgb,var(--nx-ac) 75%,#0a1a2a)}
+#nx-dlg .bd{padding:14px 12px;white-space:pre-wrap}
+#nx-dlg .ft{padding:8px 10px;background:#f0f0f0;text-align:right}
+body.nx-era-81 #nx-dlg{align-items:center}
+body.nx-era-81 #nx-dlg .bx{width:100vw;border-radius:0;background:var(--nx-ac);color:#fff}
+body.nx-era-81 #nx-dlg .hd{background:transparent;font-size:18px;font-weight:300}
+body.nx-era-81 #nx-dlg .ft{background:transparent}
+#nx-flip{background:rgba(0,10,25,.72);perspective:1400px;overflow:hidden}
+#nx-flip .st{position:absolute;left:50%;top:52%;transform-style:preserve-3d}
+#nx-flip .cd{position:absolute;left:-240px;top:-160px;width:480px;height:320px;background:#f5f6f7;border:1px solid rgba(255,255,255,.7);border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .35s ease,opacity .35s;cursor:pointer}
+#nx-flip .cd .tt{height:26px;line-height:26px;padding:0 8px;color:#fff;font:700 12px 'Segoe UI',Tahoma,sans-serif;background:color-mix(in srgb,var(--nx-ac) 70%,#0a1a2a)}
+#nx-flip .cd .nx-pv{width:100%;height:294px}
+#nx-flip .cd .nx-pv-in{transform:scale(.6)}
+#nx-flip .cap{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
+.nx-pv{width:200px;height:125px;overflow:hidden;position:relative;background:#fff;color:#111;font-size:12px}
+.nx-pv-in{width:800px;transform:scale(.25);transform-origin:0 0;pointer-events:none}
+#nx-thumb{position:fixed;bottom:36px;z-index:80;background:color-mix(in srgb,var(--nx-ac) 40%,rgba(15,25,40,.85));border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:4px;color:#fff;font:11px 'Segoe UI',Tahoma,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#nx-thumb .tt{padding:2px 2px 4px;font-weight:700}
+#nx-jl,#nx-ac-pop,#nx-setfly{position:fixed;z-index:85;width:240px;background:#f5f7fa;color:#111;border:1px solid #7a8899;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:12px 'Segoe UI',Tahoma,sans-serif;padding:6px}
+#nx-jl h5,#nx-ac-pop h5{margin:4px 2px;font-size:11px;color:#1e3a8a}
+#nx-jl .it,#nx-ac-pop .it,#nx-setfly .it{padding:4px 6px;border-radius:3px;cursor:pointer;display:flex;gap:6px;align-items:center}
+#nx-jl .it:hover,#nx-setfly .it:hover{background:#dcebfc}
+#nx-ac-pop .it{cursor:default}
+/* ---- 8.1 start screen, charms, lock ---- */
+#nx-s8{background:var(--nx-ac);color:#fff;overflow:auto;padding:28px 40px;display:none}
+#nx-s8.on{display:block}
+#nx-s8 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+#nx-s8 h1{font-size:34px;font-weight:300;margin:0}
+#nx-s8 input{background:rgba(255,255,255,.95);border:0;padding:6px 10px;width:220px;font-size:13px;color:#111}
+#nx-tiles{display:grid;grid-template-rows:repeat(4,72px);grid-auto-columns:72px;grid-auto-flow:column dense;gap:6px}
+.nx-ti{position:relative;overflow:hidden;cursor:pointer;color:#fff;padding:6px;font-size:11px;user-select:none;outline-offset:2px}
+.nx-ti.s{grid-row:span 1;grid-column:span 1}
+.nx-ti.m{grid-row:span 2;grid-column:span 2}
+.nx-ti.w{grid-row:span 2;grid-column:span 4}
+.nx-ti .nm{position:absolute;left:6px;bottom:4px;right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-ti .ic{font-size:28px}
+.nx-ti.s .ic{font-size:24px}
+.nx-ti.s .nm{display:none}
+.nx-ti .lv{font-size:12px;line-height:1.25;max-height:100%;overflow:hidden}
+.nx-ti.s .lv{display:none}
+.nx-ti .rs{position:absolute;right:2px;top:2px;font-size:10px;opacity:0;background:rgba(0,0,0,.35);border:0;color:#fff;cursor:pointer;padding:0 3px}
+.nx-ti:hover .rs,.nx-ti:focus .rs{opacity:1}
+.nx-ti:hover{outline:2px solid rgba(255,255,255,.6)}
+.nx-ti .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.45}
+.nx-ti>*:not(.bg){position:relative}
+.nx-ti .nm{position:absolute}
+.nx-ti .rs{position:absolute}
+@media (max-width:700px){#nx-s8{padding:16px}#nx-tiles{grid-template-rows:none;grid-auto-rows:72px;grid-template-columns:repeat(4,1fr);grid-auto-columns:auto;grid-auto-flow:row dense}.nx-ti.w{grid-column:span 4}#nx-s8 h1{font-size:24px}}
+.nx-hot{position:fixed;width:8px;height:8px;z-index:88;display:none}
+body.nx-era-81:not(.nx-mob) .nx-hot{display:block}
+#nx-hot-tl{left:0;top:0}#nx-hot-bl{left:0;bottom:0}#nx-hot-tr{right:0;top:0}#nx-hot-br{right:0;bottom:0}
+#nx-charms{position:fixed;right:0;top:0;bottom:0;width:86px;z-index:89;background:rgba(17,17,17,.92);display:none;flex-direction:column;justify-content:center;gap:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#nx-charms.on{display:flex}
+#nx-charms button{background:transparent;border:0;color:#fff;font:11px 'Segoe UI',Tahoma,sans-serif;padding:10px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#nx-charms button span{font-size:24px}
+#nx-charms button:hover{background:rgba(255,255,255,.12)}
+#nx-chclock{position:fixed;left:40px;bottom:60px;z-index:89;color:#fff;background:rgba(17,17,17,.88);padding:14px 20px;display:none;font-family:'Segoe UI',Tahoma,sans-serif}
+#nx-chclock.on{display:block}
+#nx-chclock b{font-size:52px;font-weight:300;display:block;line-height:1}
+#nx-lock{background:linear-gradient(135deg,var(--nx-ac),#000 160%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 12vh 6vw;touch-action:none;transition:transform .35s ease;cursor:grab}
+#nx-lock .t{font-size:96px;font-weight:200;line-height:1}
+#nx-lock .d{font-size:30px;font-weight:300}
+#nx-lock .h{position:absolute;left:0;right:0;bottom:24px;text-align:center;opacity:.75;font-size:13px}
+@media (max-width:700px){#nx-lock .t{font-size:64px}#nx-lock .d{font-size:20px}}
+.nx-pz{font:12px Tahoma,sans-serif;color:#111}
+.nx-pz .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.nx-pz .card{border:2px solid #c9d3e0;border-radius:6px;cursor:pointer;overflow:hidden;background:#fff}
+.nx-pz .card.on{border-color:#2a6fb0;box-shadow:0 0 0 2px #93c5fd}
+.nx-pz .card .pv{height:70px}
+.nx-pz .card div.l{padding:4px 6px;font-weight:700}
+.nx-pz .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.nx-pz .sw{width:22px;height:22px;border:2px solid #fff;outline:1px solid #888;cursor:pointer}
+.nx-lib{display:flex;gap:8px;min-height:340px;font:12px Tahoma,sans-serif;color:#111}
+.nx-lib .nav{width:150px;flex:0 0 auto;background:#eef3fa;border:1px solid #c6d3e3;padding:4px}
+.nx-lib .nav div{padding:4px;cursor:pointer;border-radius:3px}
+.nx-lib .nav div.on,.nx-lib .nav div:hover{background:#cce4f7}
+.nx-lib .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nx-lib table{width:100%;border-collapse:collapse;background:#fff}
+.nx-lib td,.nx-lib th{padding:3px 6px;border-bottom:1px solid #eee;text-align:left;font-size:11px}
+.nx-lib tr.f:hover{background:#e5f1fb;cursor:pointer}
+.nx-lib pre{background:#fff;border:1px solid #ccd;padding:6px;max-height:140px;overflow:auto;white-space:pre-wrap;margin:0}
+@media (max-width:700px){.nx-lib{flex-direction:column}.nx-lib .nav{width:auto;display:flex;flex-wrap:wrap}}
+@media (max-width:700px){#nx-sidebar,#nx-snapghost{display:none!important}body.nx-era-vista #nx-wall::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#nx-wall::before{animation:none!important}#nx-flip .cd,#nx-lock,.nx-ti{transition:none!important}}
+body.nx-era-vista,body.nx-era-7,body.nx-era-81{--nx-ok:1}
+`;
+
+  window.nxEraCss = function () {
+    if (g$('nx-era-css')) return;
+    const s = document.createElement('style'); s.id = 'nx-era-css'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  };
+
+  /* ------------------------------------------------------------------
+     DOM hooks (built once, stay in place; CSS shows them per era)
+  ------------------------------------------------------------------ */
+  window.nxEraHook = function () {
+    const body = document.body; if (!body) return;
+    if (!g$('nx-wall')) { const w = document.createElement('div'); w.id = 'nx-wall'; w.setAttribute('aria-hidden', 'true'); body.insertBefore(w, body.firstChild); }
+    const foot = document.querySelector('footer.xt');
+    const left = foot ? foot.firstElementChild : null;
+    const sb = foot ? foot.querySelector("button[aria-label='Start Menu']") : null;
+    if (sb && !sb.id) sb.id = 'nx-startbtn';
+    if (sb && !sb.querySelector('.nx-orb')) { const o = document.createElement('span'); o.className = 'nx-orb'; o.textContent = '✦'; sb.appendChild(o); }
+    if (left) {
+      left.querySelectorAll('button').forEach(b => { if (b !== sb && /openApp\(/.test(b.getAttribute('onclick') || '')) b.classList.add('nx-ql'); });
+      if (!g$('nx-superbar')) { const s = document.createElement('div'); s.id = 'nx-superbar'; s.setAttribute('role', 'toolbar'); s.setAttribute('aria-label', 'Superbar'); if (sb && sb.nextSibling) left.insertBefore(s, sb.nextSibling); else left.appendChild(s); }
+    }
+    const tray = foot ? foot.lastElementChild : null;
+    if (tray && !g$('nx-flag')) {
+      tray.insertAdjacentHTML('afterbegin', "<span id='nx-flag' role='button' tabindex='0' title='Action Center' onclick='nxEraActionCenter(event)'>🚩</span>");
+      tray.insertAdjacentHTML('beforeend', "<span id='nx-peek' role='button' tabindex='0' title='Show desktop (Aura Peek)' onclick='nxEraShowDesktop()' onmouseenter='nxEraPeek(true)' onmouseleave='nxEraPeek(false)'></span>");
+    }
+    /* Start menu: search box + era switcher */
+    const xm = g$('xm');
+    if (xm) {
+      const cols = xm.children[1];
+      const lc = cols ? cols.firstElementChild : null;
+      if (lc && !lc.id) lc.id = 'nx-smcol';
+      if (lc && !g$('nx-sm-search')) lc.insertAdjacentHTML('afterbegin', "<div id='nx-sm-search'><input id='nx-sm-q' type='search' placeholder='Start Search' aria-label='Start Search' autocomplete='off' oninput='nxEraSmFilter(this.value)' onkeydown='nxEraSmKey(event)'><div id='nx-sm-res' role='listbox'></div></div>");
+      const ft = xm.lastElementChild;
+      if (ft && !g$('nx-era-row')) {
+        ft.insertAdjacentHTML('afterbegin', "<div id='nx-era-row' aria-label='Desktop era'><span>Era:</span>" +
+          Object.keys(ERAS).map(k => "<button type='button' data-era='" + k + "' onclick='NXERA.set(\"" + k + "\")' title='" + ERAS[k] + "'>" + (k === '81' ? '8.1' : k === 'xp' ? 'XP' : k === 'vista' ? 'Vista' : '7') + '</button>').join('') +
+          "<button type='button' title='Personalize' onclick='openApp(\"nxpersonalize\")'>🎨</button><button type='button' title='Lock' onclick='nxEraLock()'>🔒</button></div>");
+        ft.style.justifyContent = 'flex-end';
+      }
+    }
+    /* title bar of #xw: snap button + drag */
+    const xw = g$('xw');
+    const tb = xw ? xw.querySelector('.xb') : null;
+    if (tb && !g$('nx-snapbtn')) {
+      const btns = tb.lastElementChild;
+      if (btns) btns.insertAdjacentHTML('afterbegin', "<button id='nx-snapbtn' class='w-5 h-4 bg-slate-200 text-black text-[10px] font-bold leading-none' title='Snap / maximize' aria-label='Snap window' onclick='nxEraSnapCycle()'>▢</button>");
+      tb.addEventListener('pointerdown', nxDragStart);
+      tb.addEventListener('dblclick', (e) => { if (era !== 'xp' && !isMobile() && !e.target.closest('button')) nxEraSnap(xw.classList.contains('nx-snap-max') ? 'none' : 'max'); });
+    }
+    if (!g$('nx-snapghost')) body.insertAdjacentHTML('beforeend', "<div id='nx-snapghost'></div>");
+    /* Start menu entries */
+    const apm = g$('all-progs-menu');
+    if (apm) [['nxpersonalize', '🎨 Personalize (Desktop Eras)'], ['nxlib', '📚 Libraries'], ['nxpcsettings', '🛠 PC settings']].forEach(([k, t]) => {
+      if (apm.innerHTML.indexOf('openApp("' + k + '")') >= 0) return;
+      apm.insertAdjacentHTML('beforeend', "<div class='menu-item' onclick='openApp(\"" + k + "\")'>" + t + '</div>');
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Recent / pins / jump lists (localStorage)
+  ------------------------------------------------------------------ */
+  window.nxEraRecent = function () { const r = lsGet('nx_era_recent', []); return Array.isArray(r) ? r.filter(k => hasApps() && APPS[k]) : []; };
+  window.nxEraPins = function () { const p = lsGet('nx_era_pins', null); return (Array.isArray(p) ? p : PIN_DEF).filter(k => hasApps() && APPS[k]); };
+  window.nxEraTogglePin = function (k) { const p = nxEraPins(); const i = p.indexOf(k); if (i >= 0) p.splice(i, 1); else p.push(k); lsSet('nx_era_pins', p); nxEraSuperbar(); nxEraCloseFly(); };
+  window.nxEraLog = function (k) {
+    if (!hasApps() || !APPS[k]) return;
+    const r = nxEraRecent().filter(x => x !== k); r.unshift(k); lsSet('nx_era_recent', r.slice(0, 20));
+    const j = lsGet('nx_era_jl', {}); j[k] = [Date.now()].concat(Array.isArray(j[k]) ? j[k] : []).slice(0, 5); lsSet('nx_era_jl', j);
+    session[k] = (session[k] || 0) + 1;
+  };
+  /* documents an app saved in localStorage (best effort: keys mentioning the app) */
+  window.nxEraDocsFor = function (k) {
+    const out = [];
+    try {
+      const keys = []; for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      const al = { notepad: ['notepad', 'docs'], wordpad: ['wordpad', 'docs'], pet: ['navi', 'pet'], gero: ['gero'], ide: ['ide'], moarzilla: ['mzf', 'moarzilla'] };
+      const pats = al[k] || [k];
+      keys.filter(x => x && x.indexOf('nx_') === 0 && x.indexOf('nx_era') !== 0 && pats.some(p => x.indexOf(p) >= 0)).forEach(x => {
+        const v = lsGet(x, null);
+        if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 5).forEach(n => out.push(n));
+        else if (Array.isArray(v)) v.slice(0, 5).forEach(o => out.push(o && (o.sub || o.title || o.name || o.t) ? String(o.sub || o.title || o.name || o.t) : x));
+      });
+    } catch (_) {}
+    return out.slice(0, 6);
+  };
+
+  /* ------------------------------------------------------------------
+     Previews (clone DOM snapshot, scaled; ids + handlers stripped)
+  ------------------------------------------------------------------ */
+  window.nxEraPreview = function (k) {
+    const box = document.createElement('div'); box.className = 'nx-pv';
+    const inner = document.createElement('div'); inner.className = 'nx-pv-in'; box.appendChild(inner);
+    let live = null;
+    try {
+      if (k === curApp && xwOpen() && g$('wc')) { live = g$('wc'); inner.appendChild(live.cloneNode(true)); }
+      else if (hasApps() && APPS[k] && typeof APPS[k].h === 'string') { const t = document.createElement('template'); t.innerHTML = APPS[k].h; inner.appendChild(t.content.cloneNode(true)); }
+      else inner.innerHTML = "<div style='font-size:90px;padding:40px'>" + ico(k) + '</div>';
+      inner.querySelectorAll('script,iframe,video,audio,object,embed').forEach(n => n.remove());
+      inner.querySelectorAll('*').forEach(n => { Array.from(n.attributes).forEach(a => { if (a.name === 'id' || /^on/i.test(a.name) || a.name === 'autofocus') n.removeAttribute(a.name); }); });
+      if (live) {
+        const a = live.querySelectorAll('canvas'), b = inner.querySelectorAll('canvas');
+        b.forEach((c, i) => { try { if (a[i]) { c.width = a[i].width; c.height = a[i].height; c.getContext('2d').drawImage(a[i], 0, 0); } } catch (_) {} });
+      }
+    } catch (_) {}
+    return box;
+  };
+
+  /* ------------------------------------------------------------------
+     Superbar (Nexus 7): pinned + running, badges, thumbs, jump lists
+  ------------------------------------------------------------------ */
+  let thumbT = 0;
+  window.nxEraSuperbar = function () {
+    const bar = g$('nx-superbar'); if (!bar) return;
+    if (era !== '7') { bar.innerHTML = ''; return; }
+    const items = nxEraPins().slice();
+    if (curApp && xwOpen() && items.indexOf(curApp) < 0) items.push(curApp);
+    bar.innerHTML = items.map(k => {
+      const run = k === curApp && xwOpen();
+      const n = session[k] || 0;
+      return "<button type='button' class='nx-sbi" + (run ? ' nx-run' : '') + "' data-k='" + esc(k) + "' aria-label='" + esc(appT(k)) + (run ? ' (open)' : '') + "' title='" + esc(appT(k)) + (n ? ' · opened ' + n + 'x this session' : '') + "'>" + ico(k) + (run ? '<b>1</b>' : '') + '</button>';
+    }).join('');
+    bar.querySelectorAll('.nx-sbi').forEach(b => {
+      const k = b.getAttribute('data-k');
+      b.onclick = () => { if (k === curApp && xwOpen()) { cls(); } else openApp(k); };
+      b.oncontextmenu = (e) => { e.preventDefault(); nxEraJumpList(k, b); };
+      b.onmouseenter = () => { clearTimeout(thumbT); thumbT = setTimeout(() => nxEraThumb(k, b), 380); };
+      b.onmouseleave = () => { clearTimeout(thumbT); const t = g$('nx-thumb'); if (t) t.remove(); };
+    });
+  };
+  window.nxEraThumb = function (k, el) {
+    const old = g$('nx-thumb'); if (old) old.remove();
+    if (isMobile()) return;
+    const d = document.createElement('div'); d.id = 'nx-thumb';
+    d.innerHTML = "<div class='tt'>" + esc(appT(k)) + '</div>';
+    d.appendChild(nxEraPreview(k));
+    const r = el.getBoundingClientRect();
+    d.style.left = Math.max(4, Math.min(window.innerWidth - 214, r.left + r.width / 2 - 104)) + 'px';
+    document.body.appendChild(d);
+  };
+  window.nxEraCloseFly = function () { ['nx-jl', 'nx-ac-pop', 'nx-setfly', 'nx-thumb'].forEach(id => { const e = g$(id); if (e) e.remove(); }); };
+  window.nxEraJumpList = function (k, el) {
+    nxEraCloseFly();
+    const j = (lsGet('nx_era_jl', {})[k]) || [];
+    const docs = nxEraDocsFor(k);
+    const pinned = nxEraPins().indexOf(k) >= 0;
+    const d = document.createElement('div'); d.id = 'nx-jl'; d.setAttribute('role', 'menu');
+    d.innerHTML = '<h5>Recent</h5>' +
+      (docs.length ? docs.map(n => "<div class='it' data-a='open'>📄 " + esc(n) + '</div>').join('') : '') +
+      (j.length ? j.map(t => "<div class='it' data-a='open'>🕘 Opened " + esc(new Date(t).toLocaleString()) + '</div>').join('') : (docs.length ? '' : "<div class='it' style='opacity:.6'>Nothing yet</div>")) +
+      '<h5>Tasks</h5>' +
+      "<div class='it' data-a='open'>" + ico(k) + ' ' + esc(appT(k)) + '</div>' +
+      "<div class='it' data-a='pin'>📌 " + (pinned ? 'Unpin from taskbar' : 'Pin to taskbar') + '</div>' +
+      (k === curApp && xwOpen() ? "<div class='it' data-a='close'>✕ Close window</div>" : '') +
+      "<div class='it' data-a='clear'>🧹 Clear this list</div>";
+    d.querySelectorAll('.it[data-a]').forEach(it => it.onclick = () => {
+      const a = it.getAttribute('data-a');
+      if (a === 'open') openApp(k);
+      else if (a === 'pin') nxEraTogglePin(k);
+      else if (a === 'close') cls();
+      else if (a === 'clear') { const all = lsGet('nx_era_jl', {}); delete all[k]; lsSet('nx_era_jl', all); }
+      nxEraCloseFly();
+    });
+    document.body.appendChild(d);
+    const r = el.getBoundingClientRect();
+    d.style.left = Math.max(4, Math.min(window.innerWidth - 248, r.left)) + 'px';
+    d.style.bottom = (window.innerHeight - r.top + 4) + 'px';
+  };
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#nx-jl,#nx-ac-pop,#nx-setfly,#nx-flag,#nx-charms')) { ['nx-jl', 'nx-ac-pop', 'nx-setfly'].forEach(id => { const x = g$(id); if (x) x.remove(); }); } }, true);
+
+  /* ------------------------------------------------------------------
+     Aura Peek / show desktop / Shake
+  ------------------------------------------------------------------ */
+  let peekT = 0, hiddenApp = null;
+  window.nxEraPeek = function (on) { clearTimeout(peekT); if (on) peekT = setTimeout(() => document.body.classList.add('nx-peeking'), 450); else document.body.classList.remove('nx-peeking'); };
+  window.nxEraShowDesktop = function () {
+    document.body.classList.remove('nx-peeking');
+    if (xwOpen()) { hiddenApp = curApp; cls(); say('Showing desktop'); }
+    else if (hiddenApp) { const k = hiddenApp; hiddenApp = null; openApp(k); }
+  };
+
+  /* ------------------------------------------------------------------
+     Drag, Aura Snap, Aura Shake (#xw, desktop eras, not mobile)
+  ------------------------------------------------------------------ */
+  let drag = null;
+  window.nxEraSnap = function (where) {
+    const w = g$('xw'); if (!w) return;
+    w.classList.remove('nx-snap-l', 'nx-snap-r', 'nx-snap-max');
+    if (where === 'l') w.classList.add('nx-snap-l');
+    else if (where === 'r') w.classList.add('nx-snap-r');
+    else if (where === 'max') w.classList.add('nx-snap-max');
+    if (where && where !== 'none') { w.style.left = ''; w.style.top = ''; }
+    const b = g$('nx-snapbtn'); if (b) b.textContent = where === 'max' ? '❐' : '▢';
+  };
+  window.nxEraSnapCycle = function () {
+    if (isMobile()) return;
+    const w = g$('xw'); if (!w) return;
+    const order = ['none', 'max', 'l', 'r'];
+    const cur = w.classList.contains('nx-snap-max') ? 'max' : w.classList.contains('nx-snap-l') ? 'l' : w.classList.contains('nx-snap-r') ? 'r' : 'none';
+    nxEraSnap(order[(order.indexOf(cur) + 1) % order.length]);
+  };
+  function nxDragStart(e) {
+    if (era === 'xp' || isMobile() || e.button !== 0 || (e.target.closest && e.target.closest('button'))) return;
+    const w = g$('xw'); if (!w || w.classList.contains('nx-full')) return;
+    if (w.classList.contains('nx-snap-l') || w.classList.contains('nx-snap-r') || w.classList.contains('nx-snap-max')) nxEraSnap('none');
+    const r = w.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, lastX: e.clientX, dir: 0, flips: [], zone: null };
+    window.addEventListener('pointermove', nxDragMove); window.addEventListener('pointerup', nxDragEnd, { once: true });
+  }
+  function nxDragMove(e) {
+    if (!drag) return;
+    const w = g$('xw');
+    w.style.left = Math.max(-200, Math.min(window.innerWidth - 80, e.clientX - drag.dx)) + 'px';
+    w.style.top = Math.max(0, Math.min(window.innerHeight - 60, e.clientY - drag.dy)) + 'px';
+    const dx = e.clientX - drag.lastX;
+    if (Math.abs(dx) > 18) { const d = dx > 0 ? 1 : -1; if (drag.dir && d !== drag.dir) drag.flips.push(Date.now()); drag.dir = d; drag.lastX = e.clientX; }
+    drag.flips = drag.flips.filter(t => Date.now() - t < 700);
+    if (drag.flips.length >= 4) { drag.flips = []; nxEraShake(); }
+    const z = e.clientX <= 6 ? 'l' : e.clientX >= window.innerWidth - 6 ? 'r' : e.clientY <= 4 ? 'max' : null;
+    drag.zone = z;
+    const gh = g$('nx-snapghost');
+    if (gh) {
+      if (!z) gh.style.display = 'none';
+      else { const half = era === '81' ? 0.66 : 0.5; gh.style.display = 'block'; gh.style.top = '0'; gh.style.bottom = '32px'; gh.style.left = z === 'r' ? (100 - half * 100) + 'vw' : '0'; gh.style.width = z === 'max' ? '100vw' : (half * 100) + 'vw'; }
+    }
+  }
+  function nxDragEnd() {
+    window.removeEventListener('pointermove', nxDragMove);
+    const gh = g$('nx-snapghost'); if (gh) gh.style.display = 'none';
+    if (drag && drag.zone) nxEraSnap(drag.zone);
+    drag = null;
+  }
+  window.nxEraShake = function () {
+    const on = document.body.classList.toggle('nx-shaken');
+    const xm = g$('xm'); if (xm) xm.style.display = 'none';
+    nxEraCloseFly();
+    say(on ? 'Shake: everything else minimized' : 'Shake: everything restored');
+    beep(on ? [660, 440] : [440, 660]);
+  };
+
+  /* ------------------------------------------------------------------
+     Start menu search (Vista / 7): filters APPS live
+  ------------------------------------------------------------------ */
+  window.nxEraSmFilter = function (q) {
+    const xm = g$('xm'), res = g$('nx-sm-res'); if (!xm || !res) return;
+    q = String(q || '').trim().toLowerCase();
+    xm.classList.toggle('nx-searching', !!q);
+    if (!q || !hasApps()) { res.innerHTML = ''; return; }
+    const hits = Object.keys(APPS).filter(k => (k + ' ' + appT(k) + ' ' + appL(k)).toLowerCase().indexOf(q) >= 0).slice(0, 14);
+    res.innerHTML = '<div style="font-size:10px;color:#555;padding:2px 4px">Programs (' + hits.length + ')</div>' +
+      (hits.length ? hits.map((k, i) => "<div class='menu-item' role='option' data-k='" + esc(k) + "'" + (i === 0 ? " style='background:#dcebfc'" : '') + " onclick='openApp(\"" + esc(k) + "\")'>" + ico(k) + ' ' + esc(appT(k)) + '</div>').join('') : "<div style='padding:6px;color:#666'>No programs match.</div>");
+  };
+  window.nxEraSmKey = function (e) {
+    if (e.key === 'Enter') { const f = document.querySelector('#nx-sm-res [data-k]'); if (f) openApp(f.getAttribute('data-k')); }
+    if (e.key === 'Escape') { e.stopPropagation(); const i = g$('nx-sm-q'); if (i && i.value) { i.value = ''; nxEraSmFilter(''); } else { const xm = g$('xm'); if (xm) xm.style.display = 'none'; } }
+  };
+
+  /* ------------------------------------------------------------------
+     Era-aware Start (Ctrl+Esc, Start buttons)
+  ------------------------------------------------------------------ */
+  window.nxEraStart = function () {
+    if (era === '81') { nxEraStartScreen(); return; }
+    const xm = g$('xm'); if (!xm) return;
+    xm.style.display = (xm.style.display === 'none' || !xm.style.display) ? 'block' : 'none';
+    if (xm.style.display === 'block' && (era === 'vista' || era === '7')) setTimeout(() => { const i = g$('nx-sm-q'); if (i) { i.value = ''; nxEraSmFilter(''); try { i.focus(); } catch (_) {} } }, 30);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || era === 'xp') return;
+    const oc = b.getAttribute('onclick') || '';
+    if (!/^\s*tgM\(\)\s*;?\s*$/.test(oc) || b.closest('#xm')) return;
+    if (era === '81') { e.preventDefault(); e.stopPropagation(); nxEraStartScreen(); }
+    else setTimeout(() => { const xm = g$('xm'); if (xm && xm.style.display === 'block') { const i = g$('nx-sm-q'); if (i) { i.value = ''; nxEraSmFilter(''); try { i.focus(); } catch (_) {} } } }, 30);
+  }, true);
+
+  /* ------------------------------------------------------------------
+     Nexus Account Control (dim confirm) for destructive actions
+  ------------------------------------------------------------------ */
+  const DESTRUCT = /\b(clear|delete|erase|reset|format|wipe|uninstall|discard|purge|remove all)\b/i;
+  window.nxEraConfirm = function (what, onOk) {
+    const old = g$('nx-uac'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'nx-uac'; d.className = 'nx-ov'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = "<div class='bx'><div class='hd'>🛡 Nexus Account Control</div><div class='bd'><b>A program needs your permission to continue.</b><p style='margin:8px 0 0'>Action: <b>" + esc(what) + "</b></p><p style='margin:6px 0 0;color:#555'>This may remove data saved in this browser. If you started this action, continue.</p></div><div class='ft'><button type='button' data-r='1'>Continue</button><button type='button' data-r='0'>Cancel</button></div></div>";
+    const done = (ok) => { d.remove(); if (ok) { try { onOk(); } catch (_) {} } else say('Cancelled'); };
+    d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => done(b.getAttribute('data-r') === '1'));
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } });
+    document.body.appendChild(d);
+    beep([880, 660], 0.08);
+    try { d.querySelector('[data-r="0"]').focus(); } catch (_) {}
+  };
+  document.addEventListener('click', (e) => {
+    if (era === 'xp') return;
+    const el = e.target.closest ? e.target.closest('button,.menu-item,[role=button],input[type=button],input[type=submit]') : null;
+    if (!el || el.closest('#nx-uac') || el.dataset.nxUacOk === '1' || el.dataset.nxSafe === '1') return;
+    const label = ((el.innerText || el.textContent || el.value || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).trim();
+    if (!DESTRUCT.test(label) || label.length > 80) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    nxEraConfirm(label.replace(/\s+/g, ' '), () => { el.dataset.nxUacOk = '1'; try { el.click(); } finally { delete el.dataset.nxUacOk; } });
+  }, true);
+
+  /* ------------------------------------------------------------------
+     Dialogs: alert() restyled in non-XP eras (restored in XP)
+  ------------------------------------------------------------------ */
+  window.nxEraDialog = function (msg, title) {
+    const old = g$('nx-dlg'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'nx-dlg'; d.className = 'nx-ov'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = "<div class='bx'><div class='hd'>" + esc(title || ERAS[era] || 'Nexus') + "</div><div class='bd'>ℹ️ " + esc(msg) + "</div><div class='ft'><button type='button'>OK</button></div></div>";
+    const close = () => d.remove();
+    d.querySelector('button').onclick = close;
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } });
+    document.body.appendChild(d);
+    say(String(msg));
+    try { d.querySelector('button').focus(); } catch (_) {}
+  };
+
+  /* ------------------------------------------------------------------
+     Action Center (real checks)
+  ------------------------------------------------------------------ */
+  window.nxEraChecks = async function () {
+    const c = [];
+    c.push({ ok: navigator.onLine !== false, t: navigator.onLine !== false ? 'Online: network connection available' : 'Offline: live tiles and weather will wait' });
+    c.push({ ok: location.protocol === 'https:', t: location.protocol === 'https:' ? 'Secure connection (HTTPS)' : 'Not HTTPS: page loaded over ' + location.protocol.replace(':', '') });
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const e = await navigator.storage.estimate();
+        const pct = e.quota ? Math.round(e.usage / e.quota * 1000) / 10 : 0;
+        c.push({ ok: pct < 80, t: 'Storage: ' + (e.usage / 1048576).toFixed(1) + ' MB used of ' + (e.quota / 1073741824).toFixed(1) + ' GB (' + pct + '%)' });
+        if (navigator.storage.persisted) { const p = await navigator.storage.persisted(); c.push({ ok: true, info: 1, t: p ? 'Storage is persistent' : 'Storage may be cleared by the browser under pressure' }); }
+      } else c.push({ ok: true, info: 1, t: 'Storage estimate not available in this browser' });
+    } catch (_) { c.push({ ok: true, info: 1, t: 'Storage estimate unavailable' }); }
+    const cores = navigator.hardwareConcurrency || 0;
+    c.push({ ok: true, info: 1, t: 'Performance: ' + (cores ? cores + ' CPU threads' : 'unknown CPU') + (document.body.classList.contains('nx-aura-off') ? ' · Aura off' : ' · Aura on') });
+    if (reduced()) c.push({ ok: true, info: 1, t: 'Reduced motion is on: animations are calmed' });
+    return c;
+  };
+  window.nxEraFlagUpdate = async function () {
+    const f = g$('nx-flag'); if (!f || era === 'xp') return;
+    try { const c = await nxEraChecks(); const bad = c.filter(x => !x.ok); f.classList.toggle('nx-warn', bad.length > 0); f.title = 'Action Center: ' + (bad.length ? bad.length + ' message(s)' : 'no issues'); } catch (_) {}
+  };
+  window.nxEraActionCenter = async function (ev) {
+    if (ev) ev.stopPropagation();
+    const ex = g$('nx-ac-pop'); if (ex) { ex.remove(); return; }
+    nxEraCloseFly();
+    const d = document.createElement('div'); d.id = 'nx-ac-pop'; d.innerHTML = '<h5>Action Center</h5><div class="it">Checking…</div>';
+    d.style.right = '8px'; d.style.bottom = '38px';
+    document.body.appendChild(d);
+    const c = await nxEraChecks();
+    d.innerHTML = '<h5>Action Center</h5>' + c.map(x => "<div class='it'>" + (x.ok ? (x.info ? 'ℹ️' : '✅') : '⚠️') + ' ' + esc(x.t) + '</div>').join('') +
+      "<div style='text-align:right;margin-top:4px'><button class='xo px-2' type='button' onclick='openApp(\"nxpersonalize\")'>Open Personalize</button></div>";
+    nxEraFlagUpdate();
+  };
+  window.addEventListener('online', () => { try { nxEraFlagUpdate(); } catch (_) {} });
+  window.addEventListener('offline', () => { try { nxEraFlagUpdate(); } catch (_) {} });
+
+  /* ------------------------------------------------------------------
+     Shared live data: weather (Open-Meteo), Wikipedia featured feed
+  ------------------------------------------------------------------ */
+  const WMO = (c) => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['🌤', 'Partly cloudy'] : c === 3 ? ['☁️', 'Overcast'] : c <= 48 ? ['🌫', 'Fog'] : c <= 57 ? ['🌦', 'Drizzle'] : c <= 67 ? ['🌧', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] : c <= 82 ? ['🌧', 'Showers'] : c <= 86 ? ['🌨', 'Snow showers'] : ['⛈', 'Thunderstorm'];
+  let wxCache = null, wikiCache = null;
+  window.nxEraGeo = function () {
+    if (!navigator.geolocation) { nxEraDialog('Location is not available in this browser.'); return; }
+    navigator.geolocation.getCurrentPosition((p) => { lsSet('nx_era_geo', { lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3), n: 'My location' }); wxCache = null; nxEraWeather(true); }, () => nxEraDialog('Location permission was not given. Weather stays on the default city.'), { timeout: 10000 });
+  };
+  window.nxEraWeather = async function (force) {
+    const geo = lsGet('nx_era_geo', { lat: 36.166, lon: -86.784, n: 'Nashville' });
+    if (!force && wxCache && Date.now() - wxCache.at < 20 * 60000) { nxEraPaintWx(); return wxCache; }
+    try {
+      const j = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + geo.lat + '&longitude=' + geo.lon + '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1');
+      const cur = j && j.current;
+      if (!cur) throw new Error('no data');
+      const w = WMO(cur.weather_code);
+      wxCache = { at: Date.now(), n: geo.n, t: Math.round(cur.temperature_2m), i: w[0], c: w[1], hi: j.daily ? Math.round(j.daily.temperature_2m_max[0]) : null, lo: j.daily ? Math.round(j.daily.temperature_2m_min[0]) : null, wind: Math.round(cur.wind_speed_10m), hum: cur.relative_humidity_2m };
+    } catch (_) { wxCache = { at: Date.now() - 18 * 60000, n: geo.n, err: 1 }; }
+    nxEraPaintWx();
+    return wxCache;
+  };
+  window.nxEraPaintWx = function () {
+    const w = wxCache; if (!w) return;
+    const html = w.err ? "<div style='opacity:.8'>Weather unavailable (offline or blocked). " + esc(w.n) + '</div>' :
+      "<div style='font-size:26px;line-height:1'>" + w.i + ' ' + w.t + "°F</div><div>" + esc(w.c) + ' · ' + esc(w.n) + '</div>' + (w.hi != null ? '<div>H ' + w.hi + '° L ' + w.lo + '° · 💨 ' + w.wind + ' mph</div>' : '');
+    document.querySelectorAll('.nx-wx-live').forEach(n => { n.innerHTML = html; });
+  };
+  window.nxEraWiki = async function () {
+    if (wikiCache) return wikiCache;
+    const d = new Date(), y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    try {
+      const ss = sessionStorage.getItem('nx_era_wiki_' + y + m + dd);
+      if (ss) { wikiCache = JSON.parse(ss); return wikiCache; }
+    } catch (_) {}
+    const out = { tfa: null, otd: [], imgs: [] };
+    try {
+      const j = await getJSON('https://en.wikipedia.org/api/rest_v1/feed/featured/' + y + '/' + m + '/' + dd);
+      if (j.tfa) out.tfa = { t: j.tfa.normalizedtitle || j.tfa.title, x: j.tfa.extract || '', img: j.tfa.thumbnail ? j.tfa.thumbnail.source : '', url: j.tfa.content_urls ? j.tfa.content_urls.desktop.page : '' };
+      if (Array.isArray(j.onthisday)) out.otd = j.onthisday.slice(0, 8).map(e => ({ y: e.year, t: e.text }));
+      if (j.image && j.image.thumbnail) out.imgs.push({ src: j.image.thumbnail.source, t: (j.image.description && j.image.description.text ? j.image.description.text.replace(/<[^>]*>/g, '') : 'Picture of the day') });
+      if (out.tfa && out.tfa.img) out.imgs.push({ src: out.tfa.img, t: out.tfa.t });
+      if (j.mostread && Array.isArray(j.mostread.articles)) j.mostread.articles.filter(a => a.thumbnail).slice(0, 5).forEach(a => out.imgs.push({ src: a.thumbnail.source, t: a.normalizedtitle || a.title }));
+    } catch (_) {}
+    if (!out.otd.length) {
+      try { const j2 = await getJSON('https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/' + m + '/' + dd); if (j2 && Array.isArray(j2.events)) out.otd = j2.events.slice(0, 8).map(e => ({ y: e.year, t: e.text })); } catch (_) {}
+    }
+    if (out.tfa || out.otd.length) { wikiCache = out; try { sessionStorage.setItem('nx_era_wiki_' + y + m + dd, JSON.stringify(out)); } catch (_) {} }
+    return out;
+  };
+
+  /* ------------------------------------------------------------------
+     Vista Sidebar + gadgets (desktop only)
+  ------------------------------------------------------------------ */
+  let slideI = 0, frames = [], lastF = 0;
+  window.nxEraSidebar = function (on) {
+    if (typeof on === 'boolean') lsSet('nx_era_sidebar', on ? 1 : 0);
+    const want = era === 'vista' && !isMobile() && lsGet('nx_era_sidebar', 1) !== 0;
+    document.body.classList.toggle('nx-sb-on', want);
+    let sb = g$('nx-sidebar');
+    if (!want) { if (sb) sb.remove(); return; }
+    if (sb) return;
+    sb = document.createElement('aside'); sb.id = 'nx-sidebar'; sb.setAttribute('aria-label', 'Nexus Sidebar');
+    sb.innerHTML =
+      "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><b style='font-size:11px'>Sidebar</b><button class='nx-gbtn' style='background:none;border:0;color:#fff;cursor:pointer' title='Close sidebar' onclick='nxEraSidebar(false)'>✕</button></div>" +
+      "<div class='nx-gad'><h4><span>CLOCK</span></h4><div class='nx-clock' id='nx-clk'><div class='nx-hand' id='nx-hh' style='width:4px;height:28px;margin-left:-2px'></div><div class='nx-hand' id='nx-mh' style='width:3px;height:42px;margin-left:-1.5px'></div><div class='nx-hand' id='nx-sh' style='width:1px;height:46px;background:#d00'></div></div><div id='nx-clkd' style='text-align:center;margin-top:3px'></div></div>" +
+      "<div class='nx-gad'><h4><span>CPU METER</span><span title='Frame load from performance.now timing'>ⓘ</span></h4><div class='nx-meter'>" + meterSvg('nx-m1', 'Load') + meterSvg('nx-m2', 'Mem') + "</div><div id='nx-mtxt' style='text-align:center;font-size:9px;opacity:.85'></div></div>" +
+      "<div class='nx-gad'><h4><span>WEATHER</span><span><button onclick='nxEraGeo()' title='Use my location'>📍</button> <button onclick='nxEraWeather(true)' title='Refresh'>↻</button></span></h4><div class='nx-wx-live'>Loading…</div></div>" +
+      "<div class='nx-gad'><h4><span>SLIDE SHOW</span><span><button onclick='nxEraSlide(-1)'>◀</button> <button onclick='nxEraSlide(1)'>▶</button></span></h4><div id='nx-slide'><span>Loading pictures…</span></div></div>" +
+      "<div class='nx-gad'><h4><span>NOTES</span><span id='nx-notes-st'></span></h4><textarea id='nx-notes' aria-label='Notes' placeholder='Type a note… saved in this browser'></textarea></div>";
+    document.body.appendChild(sb);
+    const n = g$('nx-notes'); n.value = lsGet('nx_era_notes', ''); let nt = 0;
+    n.oninput = () => { clearTimeout(nt); nt = setTimeout(() => { lsSet('nx_era_notes', n.value); const s = g$('nx-notes-st'); if (s) s.textContent = 'saved'; }, 400); };
+    nxEraClockTick(); every(nxEraClockTick, 1000);
+    nxEraWeather(); every(() => nxEraWeather(), 20 * 60000);
+    nxEraWiki().then(() => nxEraSlide(0)); every(() => nxEraSlide(1), reduced() ? 30000 : 9000);
+    nxEraMeterStart();
+  };
+  function meterSvg(id, lbl) {
+    return "<svg viewBox='0 0 70 48' aria-label='" + lbl + "'><path d='M8 42 A27 27 0 0 1 62 42' fill='none' stroke='rgba(255,255,255,.25)' stroke-width='7'/><path id='" + id + "a' d='M8 42 A27 27 0 0 1 62 42' fill='none' stroke='#7CFC9A' stroke-width='7' stroke-dasharray='0 200'/><line id='" + id + "n' x1='35' y1='42' x2='35' y2='18' stroke='#fff' stroke-width='2'/><text x='35' y='47' fill='#fff' font-size='7' text-anchor='middle'>" + lbl + "</text><text id='" + id + "t' x='35' y='36' fill='#fff' font-size='9' text-anchor='middle'>0%</text></svg>";
+  }
+  window.nxEraClockTick = function () {
+    const d = new Date(), s = d.getSeconds(), m = d.getMinutes(), h = d.getHours() % 12;
+    const set = (id, deg) => { const e = g$(id); if (e) e.style.transform = 'rotate(' + deg + 'deg)'; };
+    set('nx-sh', s * 6); set('nx-mh', m * 6 + s / 10); set('nx-hh', h * 30 + m / 2);
+    const t = g$('nx-clkd'); if (t) t.textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+  window.nxEraMeterSet = function (id, pct) {
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    const a = g$(id + 'a'), n = g$(id + 'n'), t = g$(id + 't'); if (!a) return;
+    const len = 84.8;
+    a.setAttribute('stroke-dasharray', (len * pct / 100).toFixed(1) + ' 200');
+    a.setAttribute('stroke', pct > 75 ? '#f87171' : pct > 45 ? '#fbbf24' : '#7CFC9A');
+    if (n) n.setAttribute('transform', 'rotate(' + (-90 + pct * 1.8) + ' 35 42)');
+    if (t) t.textContent = pct + '%';
+  };
+  window.nxEraMeterStart = function () {
+    frames = []; lastF = 0;
+    const raf = window.requestAnimationFrame;
+    if (raf) {
+      const loop = (ts) => { const now = (window.performance && performance.now) ? performance.now() : ts; if (lastF && !document.hidden) { frames.push(now - lastF); if (frames.length > 120) frames.shift(); } lastF = now; rafId = raf(loop); };
+      rafId = raf(loop);
+    }
+    every(() => {
+      if (!g$('nx-sidebar')) return;
+      const avg = frames.length ? frames.reduce((a, b) => a + b, 0) / frames.length : 16.7;
+      const load = frames.length ? Math.max(0, 1 - 16.67 / avg) * 100 : 0;
+      nxEraMeterSet('nx-m1', load);
+      let mem = 0, mt = '';
+      try { if (performance.memory && performance.memory.jsHeapSizeLimit) { mem = performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit * 100; mt = 'heap ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + ' MB'; } } catch (_) {}
+      if (!mt) { mem = Math.min(100, document.getElementsByTagName('*').length / 60); mt = document.getElementsByTagName('*').length + ' DOM nodes'; }
+      nxEraMeterSet('nx-m2', mem);
+      const tx = g$('nx-mtxt'); if (tx) tx.textContent = (frames.length ? (1000 / avg).toFixed(0) + ' fps · ' : '') + mt;
+    }, 1000);
+  };
+  window.nxEraSlide = function (step) {
+    const el = g$('nx-slide'); if (!el) return;
+    const imgs = (wikiCache && wikiCache.imgs.length) ? wikiCache.imgs : null;
+    if (!imgs) { const grads = ['linear-gradient(135deg,#0ea5e9,#065f46)', 'linear-gradient(135deg,#7c3aed,#0ea5e9)', 'linear-gradient(135deg,#f59e0b,#be123c)']; slideI = (slideI + (step || 0) + 3) % 3; el.style.backgroundImage = grads[slideI]; el.innerHTML = '<span>Offline slide ' + (slideI + 1) + '/3</span>'; return; }
+    slideI = (slideI + (step || 0) + imgs.length) % imgs.length;
+    el.style.backgroundImage = 'url("' + imgs[slideI].src.replace(/"/g, '') + '")';
+    el.innerHTML = '<span>' + esc(imgs[slideI].t).slice(0, 90) + ' · Wikipedia</span>';
+  };
+
+  /* ------------------------------------------------------------------
+     Flip 3D switcher
+  ------------------------------------------------------------------ */
+  let flipList = [], flipI = 0;
+  window.nxEraFlip = function () {
+    if (g$('nx-flip')) { nxEraFlipClose(); return; }
+    flipList = [];
+    if (curApp && xwOpen()) flipList.push(curApp);
+    nxEraRecent().forEach(k => { if (flipList.indexOf(k) < 0) flipList.push(k); });
+    flipList = flipList.slice(0, 8); flipList.push('__desktop');
+    flipI = 0;
+    const d = document.createElement('div'); d.id = 'nx-flip'; d.className = 'nx-ov'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Flip 3D window switcher'); d.tabIndex = -1;
+    d.innerHTML = "<div class='st'></div><div class='cap'></div><div style='position:absolute;top:12px;left:0;right:0;text-align:center;color:#cde;font-size:12px'>Flip 3D · Tab / arrows / wheel to cycle · Enter to open · Esc to close</div>";
+    const st = d.querySelector('.st');
+    flipList.forEach((k, i) => {
+      const c = document.createElement('div'); c.className = 'cd'; c.dataset.i = i;
+      if (k === '__desktop') c.innerHTML = "<div class='tt'>🖥 Desktop</div><div style='height:294px;background:linear-gradient(135deg,#0b2545,#0e7490);display:flex;align-items:center;justify-content:center;font-size:60px'>🖥</div>";
+      else { c.innerHTML = "<div class='tt'>" + ico(k) + ' ' + esc(appT(k)) + '</div>'; c.appendChild(nxEraPreview(k)); }
+      c.onclick = () => { flipI = i; nxEraFlipPick(); };
+      st.appendChild(c);
+    });
+    d.addEventListener('wheel', (e) => { e.preventDefault(); nxEraFlipStep(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+    d.addEventListener('click', (e) => { if (e.target === d) nxEraFlipClose(); });
+    document.body.appendChild(d);
+    nxEraFlipLayout();
+    try { d.focus(); } catch (_) {}
+  };
+  window.nxEraFlipLayout = function () {
+    const d = g$('nx-flip'); if (!d) return;
+    const n = flipList.length;
+    d.querySelectorAll('.cd').forEach(c => {
+      const pos = (+c.dataset.i - flipI + n) % n;
+      c.style.zIndex = String(100 - pos);
+      c.style.opacity = pos > 6 ? '0' : String(1 - pos * 0.1);
+      c.style.transform = 'translate3d(' + (-pos * 48) + 'px,' + (-pos * 36) + 'px,' + (-pos * 140) + 'px) rotateY(32deg)';
+    });
+    const cap = d.querySelector('.cap'); const k = flipList[flipI];
+    if (cap) cap.textContent = k === '__desktop' ? 'Desktop' : appT(k);
+    say(k === '__desktop' ? 'Desktop' : appT(k));
+  };
+  window.nxEraFlipStep = function (s) { if (!flipList.length) return; flipI = (flipI + s + flipList.length) % flipList.length; nxEraFlipLayout(); };
+  window.nxEraFlipPick = function () { const k = flipList[flipI]; nxEraFlipClose(); if (k === '__desktop') { if (xwOpen()) cls(); } else openApp(k); };
+  window.nxEraFlipClose = function () { const d = g$('nx-flip'); if (d) d.remove(); };
+
+  /* ------------------------------------------------------------------
+     Nexus 8.1: Start screen with live tiles
+  ------------------------------------------------------------------ */
+  const TILE_DEF = [['@clock', 'm'], ['@weather', 'w'], ['@wiki', 'w'], ['@otd', 'm'], ['@navi', 'm'], ['@desktop', 'm'], ['moarzilla', 'm'], ['nxlib', 's'], ['notepad', 's'], ['calc', 's'], ['paint', 's'], ['cpanel', 's'], ['nxpcsettings', 's'], ['solitaire', 's'], ['@lock', 's']];
+  const TCOL = ['#00a300', '#1e7145', '#2d89ef', '#2b5797', '#603cba', '#9f00a7', '#b91d47', '#da532c', '#e3a21a', '#00aba9', '#7e3878', '#1d1d1d'];
+  window.nxEraTiles = function () {
+    let t = lsGet('nx_era_tiles', null);
+    if (!Array.isArray(t) || !t.length) t = TILE_DEF.slice();
+    return t.filter(x => Array.isArray(x) && (x[0].charAt(0) === '@' || (hasApps() && APPS[x[0]])));
+  };
+  window.nxEraTileSize = function (i, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const t = nxEraTiles(); if (!t[i]) return;
+    const nx = { s: 'm', m: 'w', w: 's' };
+    t[i] = [t[i][0], nx[t[i][1]] || 'm']; lsSet('nx_era_tiles', t); nxEraRenderTiles(); say('Tile resized to ' + ({ s: 'small', m: 'medium', w: 'wide' })[t[i][1]]);
+  };
+  window.nxEraTileUnpin = function (i) { const t = nxEraTiles(); t.splice(i, 1); lsSet('nx_era_tiles', t); nxEraRenderTiles(); };
+  window.nxEraTilePin = function (k) { const t = nxEraTiles(); if (!t.some(x => x[0] === k)) { t.push([k, 'm']); lsSet('nx_era_tiles', t); } nxEraRenderTiles(); };
+  window.nxEraTileReset = function () { try { localStorage.removeItem('nx_era_tiles'); } catch (_) {} nxEraRenderTiles(); };
+  window.nxEraTileGo = function (k) {
+    if (k === '@desktop') { nxEraStartScreen(false); return; }
+    if (k === '@lock') { nxEraStartScreen(false); nxEraLock(); return; }
+    if (k === '@navi') k = 'pet';
+    if (k === '@weather') k = (hasApps() && APPS.weather) ? 'weather' : null;
+    if (k === '@wiki' || k === '@otd') { const u = wikiCache && wikiCache.tfa && wikiCache.tfa.url; nxEraStartScreen(false); if (hasApps() && APPS.moarzilla) openApp('moarzilla'); else if (u) window.open(u, '_blank', 'noopener'); return; }
+    if (k === '@clock') { nxEraStartScreen(false); nxEraCharms(true); return; }
+    nxEraStartScreen(false);
+    if (k && hasApps() && APPS[k]) openApp(k);
+  };
+  const tileLive = (k) => {
+    if (k === '@clock') { const d = new Date(); return "<div class='lv' style='font-size:26px;font-weight:300'>" + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + "</div><div class='lv'>" + d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + '</div>'; }
+    if (k === '@weather') return "<div class='lv nx-wx-live'>Loading weather…</div>";
+    if (k === '@wiki') { const w = wikiCache && wikiCache.tfa; return w ? "<div class='bg' style=\"background-image:url('" + esc(w.img) + "')\"></div><div class='lv'><b>Featured article</b><br>" + esc(w.t) + '<br><span style="opacity:.85">' + esc(w.x.slice(0, 140)) + '…</span></div>' : "<div class='lv'><b>Featured article</b><br>Loading from Wikipedia…</div>"; }
+    if (k === '@otd') { const o = wikiCache && wikiCache.otd && wikiCache.otd.length ? wikiCache.otd[Math.floor(Date.now() / 10000) % wikiCache.otd.length] : null; return o ? "<div class='lv'><b>On this day · " + esc(o.y) + '</b><br>' + esc(o.t.slice(0, 150)) + '</div>' : "<div class='lv'><b>On this day</b><br>Loading…</div>"; }
+    if (k === '@navi') { const s = lsGet('nx_navi_v1', {}) || {}; return "<div class='lv'><b>NetNavi</b><br>" + (s.battles ? 'Wins ' + (s.wins || 0) + ' / ' + s.battles + ' battles' + (s.best ? '<br>Best: ' + esc(s.best) : '') : 'Jack in and battle!') + '</div>'; }
+    return '';
+  };
+  const tileName = (k) => ({ '@clock': 'Clock', '@weather': 'Weather', '@wiki': 'Wikipedia', '@otd': 'On this day', '@navi': 'Navi', '@desktop': 'Desktop', '@lock': 'Lock' })[k] || appL(k);
+  const tileIco = (k) => ({ '@clock': '🕒', '@weather': '🌦', '@wiki': '📰', '@otd': '📅', '@navi': '⚡', '@desktop': '🖥', '@lock': '🔒' })[k] || ico(k);
+  window.nxEraRenderTiles = function () {
+    const box = g$('nx-tiles'); if (!box) return;
+    const q = ((g$('nx-s8q') || {}).value || '').trim().toLowerCase();
+    let list = nxEraTiles();
+    let html = list.map((t, i) => {
+      const k = t[0]; if (q && (tileName(k) + ' ' + k).toLowerCase().indexOf(q) < 0) return '';
+      const col = TCOL[(k.length * 7 + k.charCodeAt(1)) % TCOL.length];
+      return "<div class='nx-ti " + t[1] + "' role='button' tabindex='0' style='background:" + col + "' data-k='" + esc(k) + "' data-i='" + i + "' aria-label='" + esc(tileName(k)) + "'>" + "<span class='ic'>" + tileIco(k) + '</span>' + (t[1] !== 's' ? tileLive(k) : '') + "<span class='nm'>" + esc(tileName(k)) + "</span><button class='rs' type='button' title='Resize (small / medium / wide)' aria-label='Resize tile'>⤢</button></div>";
+    }).join('');
+    if (q && hasApps()) {
+      const hits = Object.keys(APPS).filter(k => !list.some(t => t[0] === k) && (k + ' ' + appT(k)).toLowerCase().indexOf(q) >= 0).slice(0, 12);
+      html += hits.map(k => "<div class='nx-ti s' role='button' tabindex='0' style='background:#333' data-k='" + esc(k) + "' data-i='-1' title='" + esc(appT(k)) + "'><span class='ic'>" + ico(k) + "</span><span class='nm'>" + esc(appL(k)) + '</span></div>').join('');
+    }
+    box.innerHTML = html || "<div style='grid-column:span 4'>No matches.</div>";
+    box.querySelectorAll('.nx-ti').forEach(el => {
+      const k = el.getAttribute('data-k'), i = +el.getAttribute('data-i');
+      el.onclick = (e) => { if (e.target.closest('.rs')) return; nxEraTileGo(k); };
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nxEraTileGo(k); } };
+      el.oncontextmenu = (e) => { if (i >= 0) nxEraTileSize(i, e); };
+      const rs = el.querySelector('.rs'); if (rs) rs.onclick = (e) => nxEraTileSize(i, e);
+    });
+    nxEraPaintWx();
+  };
+  window.nxEraStartScreen = function (show) {
+    let s = g$('nx-s8');
+    const want = typeof show === 'boolean' ? show : !(s && s.classList.contains('on'));
+    if (!want) { if (s) s.classList.remove('on'); return; }
+    const xm = g$('xm'); if (xm) xm.style.display = 'none';
+    if (!s) {
+      s = document.createElement('div'); s.id = 'nx-s8'; s.className = 'nx-ov'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Start');
+      s.innerHTML = "<div class='top'><h1>Start</h1><div style='display:flex;gap:8px;align-items:center'><input id='nx-s8q' type='search' placeholder='Search apps' aria-label='Search apps' oninput='nxEraRenderTiles()'><span style='font-size:22px'>🦆</span><button type='button' class='rs' style='background:none;border:0;color:#fff;font-size:20px;cursor:pointer' title='Close Start' onclick='nxEraStartScreen(false)'>✕</button></div></div><div id='nx-tiles'></div><div style='margin-top:14px;font-size:11px;opacity:.8'>Tip: ⤢ or right-click resizes a tile · Ctrl+Esc toggles Start · All apps: type to search</div>";
+      s.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); nxEraStartScreen(false); } });
+      document.body.appendChild(s);
+    }
+    s.classList.add('on');
+    const q = g$('nx-s8q'); if (q) q.value = '';
+    nxEraRenderTiles();
+    nxEraWeather();
+    nxEraWiki().then(() => { if (g$('nx-s8') && g$('nx-s8').classList.contains('on')) nxEraRenderTiles(); });
+    try { if (q && !isMobile()) q.focus(); } catch (_) {}
+  };
+
+  /* ------------------------------------------------------------------
+     Nexus 8.1: Charms, hot corners, lock screen
+  ------------------------------------------------------------------ */
+  let charmT = 0;
+  window.nxEraCharms = function (on) {
+    let c = g$('nx-charms');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'nx-charms'; c.setAttribute('role', 'menu'); c.setAttribute('aria-label', 'Charms');
+      c.innerHTML = [['search', '🔍', 'Search'], ['share', '↗', 'Share'], ['start', '⊞', 'Start'], ['devices', '🖨', 'Devices'], ['settings', '⚙', 'Settings']].map(x => "<button type='button' role='menuitem' onclick='nxEraCharm(\"" + x[0] + "\")'><span>" + x[1] + '</span>' + x[2] + '</button>').join('');
+      c.onmouseleave = () => { clearTimeout(charmT); charmT = setTimeout(() => { if (!g$('nx-setfly')) nxEraCharms(false); }, 700); };
+      c.onmouseenter = () => clearTimeout(charmT);
+      document.body.appendChild(c);
+      const k = document.createElement('div'); k.id = 'nx-chclock'; document.body.appendChild(k);
+    }
+    const want = typeof on === 'boolean' ? on : !c.classList.contains('on');
+    c.classList.toggle('on', want);
+    const ck = g$('nx-chclock');
+    if (ck) { const d = new Date(); ck.innerHTML = '<b>' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</b>' + d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + (navigator.onLine === false ? ' · offline' : ' · online'); ck.classList.toggle('on', want); }
+    if (!want) { const f = g$('nx-setfly'); if (f) f.remove(); }
+  };
+  window.nxEraCharm = async function (w) {
+    if (w === 'search') { nxEraCharms(false); nxEraStartScreen(true); return; }
+    if (w === 'start') { nxEraCharms(false); nxEraStartScreen(); return; }
+    if (w === 'share') {
+      const data = { title: document.title || 'Nexus Logistics', text: xwOpen() ? ((g$('wt') || {}).innerText || '') : 'Nexus Logistics desktop', url: location.href };
+      try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(data.url); nxEraDialog('Sharing is not available here, so the link was copied:\n' + data.url, 'Share'); } catch (_) { nxEraDialog('Share this link:\n' + data.url, 'Share'); }
+      return;
+    }
+    if (w === 'devices') {
+      const L = ['Screen: ' + screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1) + 'x', 'Window: ' + window.innerWidth + '×' + window.innerHeight, 'Input: ' + (mq('(pointer:coarse)') ? 'touch' : 'mouse / pen') + (navigator.maxTouchPoints ? ' (' + navigator.maxTouchPoints + ' touch points)' : '')];
+      try { if (navigator.getBattery) { const b = await navigator.getBattery(); L.push('Battery: ' + Math.round(b.level * 100) + '%' + (b.charging ? ' (charging)' : '')); } } catch (_) {}
+      try { const gp = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : []; L.push('Gamepads: ' + (gp.length ? gp.map(x => x.id).join(', ') : 'none connected')); } catch (_) {}
+      try { if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) { const ds = await navigator.mediaDevices.enumerateDevices(); const c = (t) => ds.filter(d => d.kind === t).length; L.push('Audio in ' + c('audioinput') + ' · Audio out ' + c('audiooutput') + ' · Cameras ' + c('videoinput')); } } catch (_) {}
+      L.push('Print: use your browser print (Ctrl+P)');
+      nxEraDialog(L.join('\n'), 'Devices'); return;
+    }
+    if (w === 'settings') {
+      const ex = g$('nx-setfly'); if (ex) { ex.remove(); return; }
+      const d = document.createElement('div'); d.id = 'nx-setfly';
+      d.style.right = '92px'; d.style.top = '20vh';
+      d.innerHTML = "<div style='font-size:16px;font-weight:300;margin:2px 4px 6px'>Settings</div>" +
+        "<div class='it' onclick='openApp(\"nxpcsettings\")'>🛠 Change PC settings</div>" +
+        "<div class='it' onclick='openApp(\"nxpersonalize\")'>🎨 Personalize</div>" +
+        "<div class='it' onclick='nxEraAura()'>✨ Aura effects: " + (document.body.classList.contains('nx-aura-off') ? 'off' : 'on') + '</div>' +
+        "<div class='it' onclick='nxEraLock()'>🔒 Lock</div>" +
+        "<div class='it' onclick='NXERA.set(\"xp\")'>↩ Back to Nexus XP</div>";
+      d.querySelectorAll('.it').forEach(i => i.addEventListener('click', () => { d.remove(); nxEraCharms(false); }));
+      document.body.appendChild(d);
+    }
+  };
+  window.nxEraHot = function (where) {
+    if (era !== '81' || isMobile()) return;
+    if (where === 'tr' || where === 'br') { clearTimeout(charmT); nxEraCharms(true); }
+    else if (where === 'bl') nxEraStartScreen();
+    else if (where === 'tl') { const r = nxEraRecent().filter(k => k !== curApp || !xwOpen()); if (r[0]) { nxEraStartScreen(false); openApp(r[0]); } }
+  };
+  window.nxEraLock = function () {
+    if (g$('nx-lock')) return;
+    nxEraCloseFly(); nxEraCharms(false); nxEraStartScreen(false);
+    const d = document.createElement('div'); d.id = 'nx-lock'; d.className = 'nx-ov'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Lock screen. Swipe up or press any key to unlock'); d.tabIndex = 0;
+    d.innerHTML = "<div class='t'></div><div class='d'></div><div class='h'>⌃ Swipe up, click, or press any key to unlock</div>";
+    const paint = () => { const n = new Date(); d.querySelector('.t').textContent = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); d.querySelector('.d').textContent = n.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); };
+    paint(); const iv = setInterval(paint, 1000);
+    let y0 = null, moved = 0;
+    const unlock = () => { clearInterval(iv); d.style.transform = 'translateY(-100%)'; setTimeout(() => d.remove(), reduced() ? 0 : 360); say('Unlocked'); };
+    d.addEventListener('pointerdown', (e) => { y0 = e.clientY; moved = 0; d.style.transition = 'none'; try { d.setPointerCapture(e.pointerId); } catch (_) {} });
+    d.addEventListener('pointermove', (e) => { if (y0 == null) return; moved = Math.min(0, e.clientY - y0); d.style.transform = 'translateY(' + moved + 'px)'; });
+    d.addEventListener('pointerup', () => { d.style.transition = ''; if (y0 == null) return; y0 = null; if (moved < -window.innerHeight * 0.2 || Math.abs(moved) < 6) unlock(); else d.style.transform = ''; });
+    d.addEventListener('keydown', (e) => { e.preventDefault(); e.stopPropagation(); unlock(); });
+    document.body.appendChild(d);
+    try { d.focus(); } catch (_) {}
+    say('Locked. Swipe up or press any key to unlock.');
+  };
+  window.nxEraHotZones = function () {
+    ['tl', 'bl', 'tr', 'br'].forEach(w => {
+      if (g$('nx-hot-' + w)) return;
+      const z = document.createElement('div'); z.id = 'nx-hot-' + w; z.className = 'nx-hot'; z.setAttribute('aria-hidden', 'true');
+      z.onmouseenter = () => nxEraHot(w);
+      document.body.appendChild(z);
+    });
+  };
+
+  /* ------------------------------------------------------------------
+     Aura on/off, accent
+  ------------------------------------------------------------------ */
+  window.nxEraAura = function (on) {
+    const cur = !document.body.classList.contains('nx-aura-off');
+    const want = typeof on === 'boolean' ? on : !cur;
+    document.body.classList.toggle('nx-aura-off', !want);
+    lsSet('nx_aura', want ? 1 : 0);
+    say(want ? 'Aura glass effects on' : 'Aura glass effects off');
+    const b = g$('nx-pz-aura'); if (b) b.checked = want;
+  };
+  window.nxEraAccent = function (c) {
+    if (c && /^#[0-9a-f]{6}$/i.test(c)) lsSet('nx_era_accent', c);
+    document.body.style.setProperty('--nx-ac', accent());
+    document.querySelectorAll('.nx-acc-in').forEach(i => { i.value = accent(); });
+  };
+
+  /* ------------------------------------------------------------------
+     Apps: Personalize, PC settings, Libraries
+  ------------------------------------------------------------------ */
+  const eraCard = (k) => {
+    const pv = { xp: 'linear-gradient(180deg,#245edb 0 18%,#3a8ee6 18% 70%,#4c9a2a 70%)', vista: 'radial-gradient(ellipse at 30% 80%,#10b981,transparent 60%),linear-gradient(160deg,#020617,#0b2545)', '7': 'radial-gradient(circle at 50% 45%,#fff6,transparent 30%),linear-gradient(170deg,#0c6bc4,#062a52)', '81': 'linear-gradient(135deg,' + accent() + ',#111)' }[k];
+    return "<div class='card" + (era === k ? ' on' : '') + "' role='button' tabindex='0' onclick='NXERA.set(\"" + k + "\")' onkeydown='if(event.key===\"Enter\")NXERA.set(\"" + k + "\")'><div class='pv' style='background:" + pv + "'></div><div class='l'>" + ERAS[k] + (era === k ? ' ✓' : '') + '</div></div>';
+  };
+  const swatches = () => SWATCH.map(c => "<span class='sw' role='button' tabindex='0' title='" + c + "' style='background:" + c + "' onclick='nxEraAccent(\"" + c + "\")'></span>").join('') + " <input class='nx-acc-in' type='color' aria-label='Custom accent color' value='" + accent() + "' oninput='nxEraAccent(this.value)'>";
+  window.nxEraPzRender = function () {
+    const w = g$('nx-pz'); if (!w) return;
+    const modern = document.body.classList.contains('nx-modern');
+    w.innerHTML = "<div class='nx-pz'>" +
+      "<div style='font-size:15px;font-weight:700;color:#1e3a8a;margin-bottom:6px'>Personalize your desktop</div>" +
+      "<div style='margin-bottom:6px;color:#444'>Pick a desktop era. Every window, the Start menu, the taskbar and dialogs follow it. Switch back to Nexus XP at any time.</div>" +
+      "<div class='cards'>" + Object.keys(ERAS).map(eraCard).join('') + '</div>' +
+      "<div class='row'><b>Accent color:</b> " + swatches() + '</div>' +
+      "<div class='row'><label><input id='nx-pz-aura' type='checkbox' " + (document.body.classList.contains('nx-aura-off') ? '' : 'checked') + " onchange='nxEraAura(this.checked)'> Aura glass effects (turn off on slower PCs)</label></div>" +
+      "<div class='row'><label><input type='checkbox' " + (lsGet('nx_era_sidebar', 1) !== 0 ? 'checked' : '') + " onchange='nxEraSidebar(this.checked)'> Show Sidebar gadgets (Nexus Vista, desktop screens)</label></div>" +
+      "<div class='row'><label><input type='checkbox' " + (modern ? 'checked' : '') + " onchange='if(typeof toggleWin11===\"function\"){toggleWin11(this.checked)}'> Modern rounded corners (works with any era)</label></div>" +
+      "<div class='row'><button class='xo px-2 py-0.5' type='button' onclick='nxEraFlip()'>Flip 3D</button><button class='xo px-2 py-0.5' type='button' onclick='nxEraLock()'>Lock screen</button><button class='xo px-2 py-0.5' type='button' onclick='nxEraStartScreen(true)'>8.1 Start screen</button><button class='xo px-2 py-0.5' type='button' onclick='nxEraActionCenter()'>Action Center</button></div>" +
+      "<details><summary style='cursor:pointer;font-weight:700'>Keyboard shortcuts</summary><div style='line-height:1.7;margin-top:4px'>Ctrl+Esc: Start (Start screen in 8.1)<br>Alt+` or Ctrl+Alt+Tab: Flip 3D (Tab/arrows cycle, Enter opens)<br>Ctrl+Alt+← / → / ↑ / ↓: Snap left / right / maximize / restore<br>Ctrl+Alt+D: show desktop<br>Ctrl+Alt+C: Charms (8.1)<br>Ctrl+Alt+L: lock screen<br>Ctrl+Alt+S: search apps</div></details>" +
+      '</div>';
+  };
+  window.nxEraPcRender = function (sec) {
+    const w = g$('nx-pc'); if (!w) return;
+    sec = sec || 'pz';
+    const nav = [['pz', 'Personalize'], ['era', 'Desktop era'], ['start', 'Start screen'], ['dev', 'PC and devices'], ['priv', 'Privacy']];
+    let body = '';
+    if (sec === 'pz') body = "<h3 style='font-weight:300;font-size:20px;margin:0 0 6px'>Personalize</h3><div style='height:110px;background:linear-gradient(135deg," + accent() + ",#000 160%);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:flex-end'><div style='font-size:34px;font-weight:200'>" + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + "</div>Lock screen preview</div><div class='row'><b>Accent / Start background:</b> " + swatches() + "</div><div class='row'><button class='xo px-2' type='button' onclick='nxEraLock()'>Lock now</button></div>";
+    else if (sec === 'era') body = "<h3 style='font-weight:300;font-size:20px;margin:0 0 6px'>Desktop era</h3><div class='cards'>" + Object.keys(ERAS).map(eraCard).join('') + "</div><div class='row'><label><input type='checkbox' " + (document.body.classList.contains('nx-aura-off') ? '' : 'checked') + " onchange='nxEraAura(this.checked)'> Aura effects</label></div>";
+    else if (sec === 'start') body = "<h3 style='font-weight:300;font-size:20px;margin:0 0 6px'>Start screen</h3><div>" + nxEraTiles().length + " tiles pinned. Resize tiles with ⤢ or right-click on the Start screen.</div><div class='row'><button class='xo px-2' type='button' onclick='nxEraStartScreen(true)'>Open Start</button><button class='xo px-2' type='button' data-nx-safe='1' onclick='nxEraConfirm(\"Reset tiles to default\",function(){nxEraTileReset();nxEraPcRender(\"start\")})'>Reset tiles</button></div><div class='row'><b>Pin an app:</b> <select id='nx-pc-pin' class='xi'>" + (hasApps() ? Object.keys(APPS).map(k => "<option value='" + esc(k) + "'>" + esc(appT(k)) + '</option>').join('') : '') + "</select><button class='xo px-2' type='button' onclick='nxEraTilePin(document.getElementById(\"nx-pc-pin\").value);nxEraPcRender(\"start\")'>Pin to Start</button></div>";
+    else if (sec === 'dev') body = "<h3 style='font-weight:300;font-size:20px;margin:0 0 6px'>PC and devices</h3><div class='row'><button class='xo px-2' type='button' onclick='nxEraCharm(\"devices\")'>Show devices</button><button class='xo px-2' type='button' onclick='nxEraActionCenter()'>Action Center checks</button></div><div>CPU threads: " + (navigator.hardwareConcurrency || 'unknown') + ' · Screen ' + screen.width + '×' + screen.height + ' · ' + (navigator.onLine === false ? 'offline' : 'online') + '</div>';
+    else if (sec === 'priv') body = "<h3 style='font-weight:300;font-size:20px;margin:0 0 6px'>Privacy</h3><div>Era settings, pins, jump lists, notes and tiles live only in this browser (localStorage keys starting with nx_era).</div><div class='row'><button class='xo px-2' type='button' onclick='nxEraForget()'>Erase era data</button></div>";
+    w.innerHTML = "<div class='nx-pz' style='display:flex;gap:10px;min-height:320px'><div style='width:150px;flex:0 0 auto;background:" + accent() + ";color:#fff;padding:8px'><div style='font-size:16px;font-weight:300;margin-bottom:8px'>PC settings</div>" + nav.map(n => "<div role='button' tabindex='0' style='padding:5px 4px;cursor:pointer;" + (n[0] === sec ? 'background:rgba(255,255,255,.2)' : '') + "' onclick='nxEraPcRender(\"" + n[0] + "\")'>" + n[1] + '</div>').join('') + "</div><div style='flex:1;min-width:0'>" + body + '</div></div>';
+  };
+  window.nxEraForget = function () {
+    try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.indexOf('nx_era') === 0 || k === 'nx_aura')) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    try { localStorage.setItem('nx_era', era); } catch (_) {}
+    nxEraAccent(); nxEraSuperbar(); nxEraPcRender('priv'); say('Era data erased');
+  };
+  /* Libraries over VFS (C:) + saved app data */
+  let libSec = 'docs', libSel = null;
+  window.nxEraLibRender = function (sec) {
+    const w = g$('nx-lib'); if (!w) return;
+    if (sec) { libSec = sec; libSel = null; }
+    const q = ((g$('nx-lib-q') || {}).value || '').toLowerCase();
+    let files = [];
+    try { if (typeof VFS !== 'undefined' && VFS.d && VFS.d['C:']) files = Object.keys(VFS.d['C:']).map(n => ({ n, f: VFS.d['C:'][n] })); } catch (_) {}
+    const ext = (n) => (n.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
+    const groups = { docs: ['txt', 'rtf', 'doc', 'md', 'json', 'csv', 'c', 'cpp', 'py', 'sql', 'html'], pics: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg'], music: ['mp3', 'wav', 'mid', 'ogg'], video: ['mp4', 'webm', 'avi'] };
+    let rows = [];
+    if (libSec === 'data') {
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nx_') === 0) rows.push({ n: k, size: (localStorage.getItem(k) || '').length, kind: 'App data' }); } } catch (_) {}
+    } else if (libSec === 'pc') rows = files.map(x => ({ n: x.n, size: x.f && x.f.type === 'dir' ? '' : (x.f && x.f.len) || 0, kind: x.f && x.f.type === 'dir' ? 'Folder' : (ext(x.n) || 'File').toUpperCase() }));
+    else rows = files.filter(x => x.f && x.f.type !== 'dir' && (groups[libSec] || []).indexOf(ext(x.n)) >= 0 || (libSec === 'docs' && x.f && x.f.type !== 'dir' && !ext(x.n))).map(x => ({ n: x.n, size: x.f.len || 0, kind: (ext(x.n) || 'File').toUpperCase() }));
+    if (q) rows = rows.filter(r => r.n.toLowerCase().indexOf(q) >= 0);
+    const navs = [['docs', '📄 Documents'], ['pics', '🖼 Pictures'], ['music', '🎵 Music'], ['video', '🎬 Videos'], ['pc', '💻 Computer (C:)'], ['data', '🗂 Saved app data']];
+    let prev = '';
+    if (libSel) {
+      let c = '';
+      try { c = libSec === 'data' ? String(localStorage.getItem(libSel) || '') : (typeof VFS !== 'undefined' ? String(VFS.read('C:', libSel) || '') : ''); } catch (_) {}
+      prev = "<div style='display:flex;justify-content:space-between;align-items:center'><b>" + esc(libSel) + "</b><span><button class='xo px-2' type='button' onclick='nxEraLibOpen()'>Open</button> <button class='xo px-2' type='button' onclick='nxEraLibDelete()'>Delete</button></span></div><pre>" + esc(c.slice(0, 3000) || '(empty)') + '</pre>';
+    }
+    w.innerHTML = "<div class='nx-lib'><div class='nav'>" + navs.map(n => "<div class='" + (n[0] === libSec ? 'on' : '') + "' role='button' tabindex='0' onclick='nxEraLibRender(\"" + n[0] + "\")'>" + n[1] + '</div>').join('') + "</div><div class='main'><div style='display:flex;gap:6px;align-items:center'><b style='font-size:14px;color:#1e3a8a'>" + navs.find(n => n[0] === libSec)[1] + " library</b><input id='nx-lib-q' class='xi' style='margin-left:auto;padding:2px 4px' placeholder='Search' value='" + esc(q) + "' oninput='nxEraLibRender()'></div>" +
+      '<table><thead><tr><th>Name</th><th>Type</th><th>Size</th></tr></thead><tbody>' + (rows.length ? rows.map(r => "<tr class='f' data-n='" + esc(r.n) + "'><td>" + esc(r.n) + '</td><td>' + esc(r.kind) + '</td><td>' + (r.size === '' ? '' : r.size + ' B') + '</td></tr>').join('') : "<tr><td colspan='3' style='color:#666'>No items here yet. Files saved by Nexus Notepad, Nexus WordPad, Gero, Dewey and other apps appear here.</td></tr>") + '</tbody></table>' + prev + '</div></div>';
+    w.querySelectorAll('tr.f').forEach(tr => tr.onclick = () => { libSel = tr.getAttribute('data-n'); nxEraLibRender(); });
+    const qi = g$('nx-lib-q'); if (qi && q) { try { qi.focus(); qi.setSelectionRange(q.length, q.length); } catch (_) {} }
+  };
+  window.nxEraLibOpen = function () {
+    if (!libSel) return;
+    const n = libSel.toLowerCase();
+    const k = /\.rtf$/.test(n) ? 'wordpad' : /\.(c|cpp)$/.test(n) ? 'ide' : /\.sql$/.test(n) ? 'sqlstudio' : /^gero/.test(n) ? 'gero' : 'notepad';
+    if (hasApps() && APPS[k]) openApp(k); else nxEraDialog('No app is registered to open this file type.');
+  };
+  window.nxEraLibDelete = function () {
+    if (!libSel) return;
+    try { if (libSec === 'data') localStorage.removeItem(libSel); else if (typeof VFS !== 'undefined') VFS.del('C:', libSel); } catch (_) {}
+    say('Deleted ' + libSel); libSel = null; nxEraLibRender();
+  };
+  window.nxEraRegisterApps = function () {
+    if (!hasApps()) return;
+    APPS.nxpersonalize = { l: 'Personalize', t: 'Personalize · Desktop Eras', h: "<div id='nx-pz'></div>", mount: function () { nxEraPzRender(); } };
+    APPS.nxpcsettings = { l: 'PC settings', t: 'PC settings', h: "<div id='nx-pc'></div>", mount: function () { nxEraPcRender('pz'); } };
+    APPS.nxlib = { l: 'Libraries', t: 'Libraries · Nexus Explorer', h: "<div id='nx-lib'></div>", mount: function () { libSel = null; nxEraLibRender('docs'); } };
+  };
+
+  /* ------------------------------------------------------------------
+     openApp / cls wrappers (global function declarations)
+  ------------------------------------------------------------------ */
+  window.nxEraWrap = function () {
+    if (typeof window.openApp === 'function' && !window.openApp.__nxEra) {
+      const o = window.openApp;
+      const w = function (id) {
+        nxEraStartScreen(false); nxEraFlipClose(); nxEraCloseFly();
+        const r = o.apply(this, arguments);
+        try {
+          if (hasApps() && APPS[id]) {
+            curApp = id; hiddenApp = null; nxEraLog(id);
+            const xw = g$('xw');
+            if (xw) xw.classList.toggle('nx-full', era === '81' && !isMobile() && lsGet('nx_era_modern_full', 1) !== 0 && !xw.classList.contains('nx-snap-l') && !xw.classList.contains('nx-snap-r'));
+            if (id === 'cpanel' && g$('wc') && !g$('nx-cp-pz')) g$('wc').insertAdjacentHTML('afterbegin', "<div id='nx-cp-pz' class='p-2 mb-2 border rounded bg-white flex items-center justify-between gap-2'><span><b>🎨 Personalize</b>: desktop eras (Nexus XP, Nexus Vista, Nexus 7, Nexus 8.1), accent color, Aura effects</span><button class='xo px-2 py-0.5 font-bold' onclick='openApp(\"nxpersonalize\")'>Open</button></div>");
+            nxEraSuperbar();
+          }
+        } catch (_) {}
+        return r;
+      };
+      w.__nxEra = 1; window.openApp = w;
+    }
+    if (typeof window.cls === 'function' && !window.cls.__nxEra) {
+      const c = window.cls;
+      const w2 = function () { const r = c.apply(this, arguments); try { const xw = g$('xw'); if (xw) xw.classList.remove('nx-full'); nxEraSuperbar(); } catch (_) {} return r; };
+      w2.__nxEra = 1; window.cls = w2;
+    }
+  };
+
+  /* ------------------------------------------------------------------
+     Keyboard (capture phase so the desktop's Esc=close does not fire)
+  ------------------------------------------------------------------ */
+  let metaAlone = false;
+  document.addEventListener('keydown', (e) => {
+    const k = e.key;
+    metaAlone = (k === 'Meta' || k === 'OS');
+    const ov = g$('nx-flip');
+    if (ov) {
+      if (k === 'Tab' || k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); nxEraFlipStep(e.shiftKey ? -1 : 1); return; }
+      if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); nxEraFlipStep(-1); return; }
+      if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); nxEraFlipPick(); return; }
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); nxEraFlipClose(); return; }
+    }
+    if (k === 'Escape' && !e.ctrlKey) {
+      if (g$('nx-dlg')) { e.stopPropagation(); g$('nx-dlg').remove(); return; }
+      if (g$('nx-uac')) { e.stopPropagation(); return; }
+      const s8 = g$('nx-s8'); if (s8 && s8.classList.contains('on')) { e.stopPropagation(); nxEraStartScreen(false); return; }
+      const ch = g$('nx-charms'); if (ch && ch.classList.contains('on')) { e.stopPropagation(); nxEraCharms(false); return; }
+    }
+    if (k === 'Escape' && e.ctrlKey) { e.preventDefault(); e.stopPropagation(); nxEraStart(); return; }
+    if ((e.altKey && !e.ctrlKey && (k === '`' || e.code === 'Backquote')) || (e.ctrlKey && e.altKey && k === 'Tab') || (e.metaKey && k === 'Tab')) { if (era === 'xp') return; e.preventDefault(); e.stopPropagation(); nxEraFlip(); return; }
+    if (e.ctrlKey && e.altKey && !e.shiftKey) {
+      const lk = String(k).toLowerCase();
+      if (lk === 'l') { e.preventDefault(); nxEraLock(); return; }
+      if (era === 'xp') return;
+      if (lk === 'd') { e.preventDefault(); nxEraShowDesktop(); return; }
+      if (lk === 'c' && era === '81') { e.preventDefault(); nxEraCharms(); return; }
+      if (lk === 's') { e.preventDefault(); if (era === '81') nxEraStartScreen(true); else { const xm = g$('xm'); if (xm && xm.style.display !== 'block') nxEraStart(); } return; }
+      if (!isMobile() && xwOpen()) {
+        if (k === 'ArrowLeft') { e.preventDefault(); nxEraSnap('l'); }
+        else if (k === 'ArrowRight') { e.preventDefault(); nxEraSnap('r'); }
+        else if (k === 'ArrowUp') { e.preventDefault(); nxEraSnap('max'); }
+        else if (k === 'ArrowDown') { e.preventDefault(); nxEraSnap('none'); }
+      }
+    }
+  }, true);
+  document.addEventListener('keyup', (e) => { if ((e.key === 'Meta' || e.key === 'OS') && metaAlone && era !== 'xp') nxEraStart(); metaAlone = false; }, true);
+
+  /* ------------------------------------------------------------------
+     Apply era
+  ------------------------------------------------------------------ */
+  window.nxEraApply = function (name) {
+    const body = document.body; if (!body) return;
+    nxEraCss(); nxEraHook(); nxEraWrap();
+    stopTimers();
+    ['xp', 'vista', '7', '81'].forEach(x => body.classList.remove('nx-era-' + x));
+    body.classList.remove('nx-peeking', 'nx-shaken', 'nx-sb-on');
+    body.classList.add('nx-era-' + name);
+    body.classList.toggle('nx-mob', isMobile());
+    era = name;
+    nxEraAccent();
+    nxEraCloseFly(); nxEraFlipClose(); nxEraStartScreen(false); nxEraCharms(false);
+    const xw = g$('xw');
+    if (xw) {
+      xw.classList.remove('nx-snap-l', 'nx-snap-r', 'nx-snap-max', 'nx-full');
+      xw.style.left = ''; xw.style.top = '';
+      if (name === '81' && xwOpen() && !isMobile()) xw.classList.add('nx-full');
+    }
+    const xm = g$('xm'); if (xm) xm.classList.remove('nx-searching');
+    const q = g$('nx-sm-q'); if (q) q.value = '';
+    const res = g$('nx-sm-res'); if (res) res.innerHTML = '';
+    document.querySelectorAll('#nx-era-row button[data-era]').forEach(b => b.classList.toggle('on', b.getAttribute('data-era') === name));
+    window.alert = name === 'xp' ? origAlert : function (m) { nxEraDialog(m); };
+    nxEraSidebar();
+    nxEraSuperbar();
+    if (name === '81') nxEraHotZones();
+    if (name !== 'xp') { nxEraFlagUpdate(); every(nxEraFlagUpdate, 60000); }
+    if (name === '81') every(() => { const s = g$('nx-s8'); if (s && s.classList.contains('on') && !document.hidden) nxEraRenderTiles(); }, 10000);
+    nxEraPzRender(); if (g$('nx-pc')) nxEraPcRender('era');
+  };
+  window.NXERA = {
+    __v: 1,
+    list: Object.keys(ERAS),
+    names: ERAS,
+    get: function () { return era; },
+    set: function (name) {
+      const k = ALIAS[String(name == null ? 'xp' : name).toLowerCase().trim()] || 'xp';
+      const prev = era;
+      try { nxEraApply(k); } catch (e) { try { console.warn('era apply failed', e); nxEraApply('xp'); } catch (_) {} return era; }
+      try { localStorage.setItem('nx_era', k); } catch (_) {}
+      if (prev !== k) { say('Desktop era: ' + ERAS[k]); beep(k === 'xp' ? [523, 659, 784] : [392, 523, 659, 880], 0.1); }
+      return era;
+    }
+  };
+
+  /* ------------------------------------------------------------------
+     Boot
+  ------------------------------------------------------------------ */
+  window.nxEraBoot = function () {
+    try {
+      nxEraCss(); nxEraRegisterApps(); nxEraHook(); nxEraWrap();
+      let aura = lsGet('nx_aura', null);
+      if (aura === null) aura = !((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2));
+      document.body.classList.toggle('nx-aura-off', !aura);
+      let saved = 'xp';
+      try { saved = String(localStorage.getItem('nx_era') || 'xp').replace(/"/g, ''); } catch (_) {}
+      nxEraApply(ALIAS[String(saved).toLowerCase()] || 'xp');
+      let rt = 0;
+      window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const m = isMobile(); if (m !== document.body.classList.contains('nx-mob')) nxEraApply(era); }, 250); });
+    } catch (e) { try { console.warn('eras boot', e); } catch (_) {} }
+  };
+  if (document.body) nxEraBoot(); else window.addEventListener('DOMContentLoaded', nxEraBoot);
+})();
+
+    } catch (e) { console.warn("module eras failed", e); }
+
+    /* ===== MODULE: enhance ===== */
+    try {
+// ===== Nexus ENHANCE module (Dec 2 2026) =====
+// Luna look, window manager polish, error boundary, search, toasts/balloons,
+// offline banner, a11y, mobile Explorer shell, Daily Post reader.
+// Load LAST in the bundle (after every other module) so it can wrap openApp/cls.
+(function () {
+  'use strict';
+  const W = window, D = document;
+  if (W.NX_ENH) return;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const ESC = { '&': '&#38;', '<': '&#60;', '>': '&#62;', '"': '&#34;', "'": '&#39;' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]);
+  const say = (t) => { try { A11Y.say(t); } catch (e) {} };
+  const beep = (f, d) => { try { M_.t(f, d || 0.08, 'sine', 0.03); } catch (e) {} };
+  const byId = (id) => D.getElementById(id);
+  const hasApps = () => { try { return typeof APPS === 'object' && !!APPS; } catch (e) { return false; } };
+  const appsObj = () => (hasApps() ? APPS : {});
+  const E = W.NX_ENH = { cur: null, mru: [], minimized: false, issues: [] };
+
+  /* ---------------- branding pass (visible text only) ---------------- */
+  const BRAND = [
+    [/\bWindows Installer\b/g, 'Nexus Installer'], [/\bMicrosoft\b/g, 'Nexus'], [/\bWINDOWS\b/g, 'NEXUS'], [/\bWindows\b/g, 'Nexus'],
+    [/\bOutlook Express\b/g, 'Nexus Mail'], [/\bOutlook\b/g, 'Nexus Mail'], [/\bExcel\b/g, 'Nexus Sheets'], [/\bPowerShell\b/gi, 'Nexus Shell'],
+    [/\bVisual Studio\b/g, 'Nexus Studio'], [/\bGoogle AdSense\b/g, 'Nexus Ads'], [/\bAdSense\b/gi, 'Nexus Ads'], [/\bGoogle\b/gi, 'Nexus'],
+    [/\bYouTube\b/gi, 'NexTube'], [/\bFirefox\b/g, 'Firafox'], [/\bChromium\b/g, 'Chromite'], [/\bChrome\b/g, 'Chromite'],
+    [/\bYandex\b/gi, 'Nexus Search'], [/\bBing\b/g, 'Nexus Search'], [/\bBING\b/g, 'NEXUS SEARCH'], [/\bGemini\b/gi, 'Gem AI'],
+    [/\bAndroid\b/gi, 'Droid'], [/\bPlayStation\b/gi, 'PlayStatic'], [/\bPS3\b/g, 'PX3'], [/\bNexus\b/g, 'Nexus']
+  ];
+  const brand = (s) => { let o = String(s); BRAND.forEach(([r, v]) => { o = o.replace(r, v); }); return o; };
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|PRE|CODE|INPUT|SELECT|OPTION|NOSCRIPT)$/;
+  const brandTree = (root) => {
+    if (!root || !D.createTreeWalker) return;
+    try {
+      const tw = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode(n) { let p = n.parentNode; while (p && p !== root.parentNode) { if (p.nodeName && SKIP.test(p.nodeName)) return NodeFilter.FILTER_REJECT; if (p.isContentEditable) return NodeFilter.FILTER_REJECT; p = p.parentNode; } return /[A-Za-z]{3}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+      const list = []; let n; while ((n = tw.nextNode())) list.push(n);
+      list.forEach((t) => { const v = brand(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; });
+      if (root.querySelectorAll) root.querySelectorAll('[title],[aria-label],[placeholder]').forEach((el) => ['title', 'aria-label', 'placeholder'].forEach((a) => { const v = el.getAttribute(a); if (v) { const b = brand(v); if (b !== v) el.setAttribute(a, b); } }));
+    } catch (e) {}
+  };
+  const brandApps = () => { const A = appsObj(); Object.keys(A).forEach((k) => { try { if (A[k].t) A[k].t = brand(A[k].t); if (A[k].l) A[k].l = brand(A[k].l); } catch (e) {} }); };
+
+  /* ---------------- CSS ---------------- */
+  const CSS = `
+body.nx-luna{font-family:Tahoma,Verdana,'Segoe UI',sans-serif;font-size:11px;background:transparent!important}
+#nx-bliss{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(ellipse 16% 5% at 72% 18%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
+ radial-gradient(ellipse 22% 6% at 78% 21%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),
+ radial-gradient(ellipse 14% 4% at 22% 14%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
+ radial-gradient(ellipse 25% 5% at 30% 17%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
+ radial-gradient(ellipse 85% 42% at 28% 104%,#3f8f1f 0,#56a72c 45%,#6dbd3c 68%,rgba(109,189,60,0) 69.5%),
+ radial-gradient(ellipse 95% 38% at 90% 110%,#357c18 0,#4f9c27 55%,#64b232 70%,rgba(100,178,50,0) 71.5%),
+ radial-gradient(ellipse 140% 34% at 50% 112%,#2f7414 0,#47912a 60%,rgba(71,145,42,0) 61%),
+ linear-gradient(180deg,#2a63c9 0%,#3d80df 28%,#6ea9ef 52%,#a9d0f5 66%,#cfe6fb 72%)}
+body:not(.nx-luna) #nx-bliss{display:none}
+body.nx-luna .xw{border:3px solid #0831d9;border-top:0;border-radius:8px 8px 0 0;background:#ece9d8;box-shadow:2px 4px 14px rgba(0,0,0,.5)}
+body.nx-luna #xw>.xb,body.nx-luna .nx-xb{background:linear-gradient(180deg,#0997ff 0%,#0053ee 8%,#0050ee 40%,#06f 88%,#0055dd 93%,#0144c8 100%);border-radius:7px 7px 0 0;min-height:28px;font:bold 13px 'Trebuchet MS',Tahoma,sans-serif;color:#fff;text-shadow:1px 1px #0f1089;margin:0 -3px;padding:3px 6px 3px 8px}
+body.nx-luna .xw:not(.nx-active-w)>.xb{filter:saturate(.45) brightness(1.15)}
+.nx-tb{width:21px;height:21px;border:1px solid #fff;border-radius:3px;color:#fff;font:bold 12px Tahoma,sans-serif;line-height:18px;text-align:center;padding:0;cursor:pointer;background:linear-gradient(180deg,#3c8cf3 0%,#2667e5 50%,#1d55cf 100%);box-shadow:inset 0 0 2px rgba(255,255,255,.6)}
+.nx-tb:hover{filter:brightness(1.15)}
+.nx-tb.nx-x,#w-cls{background:linear-gradient(180deg,#e7623e 0%,#d83d1c 45%,#b22806 55%,#cc3714 100%)!important;width:21px!important;height:21px!important;border:1px solid #fff!important;border-radius:3px!important;font-size:12px!important}
+body.nx-luna footer.xt{height:30px;background:linear-gradient(180deg,#3168d5 0%,#4993e6 3%,#2157d7 8%,#2663e0 40%,#1941a5 100%);border-top:1px solid #0c3aa8;padding:0 0 0 0}
+body.nx-luna footer.xt .xs{height:30px;border-radius:0 12px 12px 0;padding:0 18px 0 8px;font:italic bold 18px 'Trebuchet MS',Tahoma,sans-serif;text-shadow:1px 1px 2px #1a4d1a;background:linear-gradient(180deg,#3c9a3c 0%,#56b956 10%,#3a9b3a 50%,#2f8a2f 85%,#2c7f2c 100%);box-shadow:inset -2px 0 3px rgba(0,0,0,.25),inset 1px 1px 2px rgba(255,255,255,.4);color:#fff;margin-right:6px}
+body.nx-luna footer.xt .nx-ql{background:transparent;border:1px solid transparent;color:#fff;padding:2px 4px;border-radius:3px;font-weight:normal;max-width:30px;overflow:hidden;white-space:nowrap}
+body.nx-luna footer.xt .nx-ql:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12);max-width:180px}
+#nx-tasks{display:flex;gap:3px;margin-left:6px;min-width:0;overflow:hidden}
+.nx-task{display:flex;align-items:center;gap:4px;height:24px;max-width:160px;min-width:0;padding:0 8px;border-radius:3px;color:#fff;font:11px Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#3c81f3 0%,#3a7ef0 50%,#2d6ee6 100%);border:1px solid #1a4ab5;box-shadow:inset 1px 1px 1px rgba(255,255,255,.35);cursor:pointer}
+.nx-task.on{background:linear-gradient(180deg,#1e4fbf 0%,#1b46ad 100%);box-shadow:inset 1px 1px 3px rgba(0,0,0,.45)}
+.nx-task span.t{overflow:hidden;text-overflow:ellipsis}
+body.nx-luna footer.xt>div:last-child{height:30px;background:linear-gradient(180deg,#0c59b9 0%,#139ee9 6%,#18b5f2 10%,#139beb 14%,#1290e8 50%,#0d8dea 85%,#095bc9 100%);border-left:1px solid #092e6b;box-shadow:inset 1px 0 1px #18bbff;font:11px Tahoma,sans-serif;padding:0 10px}
+#nx-tray{display:flex;gap:6px;align-items:center;cursor:default}
+#nx-tray button{background:none;border:0;color:#fff;font-size:13px;padding:0;cursor:pointer}
+#ck{cursor:pointer}
+body.nx-luna #xm{width:380px;border:1px solid #0831d9!important;border-radius:8px 8px 0 0;overflow:visible;box-shadow:3px 3px 10px rgba(0,0,0,.5);font-family:Tahoma,sans-serif}
+body.nx-luna #xm>div:first-child{background:linear-gradient(180deg,#1868ce 0%,#0e60cb 12%,#0e60cb 20%,#1164cf 32%,#1667cf 33%,#1b6cd3 47%,#1e70d9 54%,#2476dc 60%,#297ae0 65%,#3482e3 77%,#3786e5 79%,#428ee9 90%,#4791eb 100%);border-radius:7px 7px 0 0;padding:6px 8px;border-bottom:2px solid #e3984a;box-shadow:0 1px 0 #f9c97a}
+body.nx-luna #xm>div:nth-child(2)>div:first-child{background:#fff}
+body.nx-luna #xm>div:nth-child(2)>div:last-child{background:#d3e5fa;border-left:1px solid #95bdee}
+body.nx-luna #xm>div:last-child{background:linear-gradient(180deg,#4282d6 0%,#3b85e0 3%,#418ae3 5%,#418ae3 17%,#3c87e2 21%,#3786e4 26%,#3482e3 29%,#2e7ee1 39%,#2374df 49%,#2072db 57%,#196edb 62%,#176bd8 72%,#1468d8 75%,#1165d6 83%,#0f61cb 88%);border-top:2px solid #e3984a!important;padding:6px 10px}
+#nx-sm-search{width:100%;margin-top:4px;padding:3px 6px;border:1px solid #7f9db9;font:11px Tahoma,sans-serif}
+.nx-pin-new{background:#fff6d5}
+#nx-balloons{position:fixed;right:8px;bottom:38px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.nx-balloon{pointer-events:auto;position:relative;max-width:300px;background:#ffffe1;border:1px solid #000;border-radius:7px;padding:8px 22px 8px 10px;font:11px Tahoma,sans-serif;color:#000;box-shadow:2px 2px 6px rgba(0,0,0,.35)}
+.nx-balloon b{display:block;margin-bottom:3px}
+.nx-balloon:after{content:'';position:absolute;right:22px;bottom:-10px;border:10px solid transparent;border-top-color:#000;border-bottom:0}
+.nx-balloon:before{content:'';position:absolute;right:23px;bottom:-8px;border:9px solid transparent;border-top-color:#ffffe1;border-bottom:0;z-index:1}
+.nx-balloon .nx-bx{position:absolute;right:4px;top:3px;border:1px solid #999;background:#fff;font-size:9px;line-height:11px;width:14px;height:14px;padding:0;cursor:pointer}
+.nx-balloon.err{background:#fff0f0}
+#nx-offline{position:fixed;left:0;right:0;top:0;z-index:95;background:#ffffe1;border-bottom:1px solid #b9a64f;color:#000;font:11px Tahoma,sans-serif;padding:5px 10px;display:none}
+body.nx-off #nx-offline{display:block}
+.nx-ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.25);display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.nx-dlg{width:min(440px,94vw);background:#ece9d8;border:3px solid #0831d9;border-top:0;border-radius:8px 8px 0 0;box-shadow:3px 6px 20px rgba(0,0,0,.6);font:11px Tahoma,sans-serif;color:#000}
+.nx-dlg .nx-xb{display:flex;justify-content:space-between;align-items:center}
+.nx-dlg .bd{padding:10px}
+.nx-btn{min-width:75px;padding:3px 10px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(180deg,#fff 0%,#ecebe6 86%,#d6d0c5 100%);font:11px Tahoma,sans-serif;color:#000;cursor:pointer}
+.nx-btn:hover{box-shadow:inset 0 0 0 2px #f8b636}
+.nx-res{max-height:50vh;overflow:auto;background:#fff;border:1px solid #7f9db9;margin-top:6px}
+.nx-res button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:5px 8px;border:0;background:#fff;font:11px Tahoma,sans-serif;cursor:pointer}
+.nx-res button:hover,.nx-res button.sel{background:#316ac5;color:#fff}
+#nx-alttab{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:110;background:#fff;border:1px solid #3c6bb5;border-radius:4px;box-shadow:4px 4px 12px rgba(0,0,0,.5);padding:10px;font:11px Tahoma,sans-serif;display:none;min-width:260px}
+#nx-alttab .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#nx-alttab .it{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid transparent;border-radius:3px}
+#nx-alttab .it.sel{border-color:#316ac5;background:#dbe8fb}
+#nx-alttab .cap{margin-top:8px;padding:4px;border:1px solid #7f9db9;text-align:center;background:#f2f2f2}
+#xw.nx-max{left:0!important;top:0!important;width:100vw!important;max-width:none!important;height:calc(100vh - 30px)!important}
+#xw.nx-max #wc{max-height:calc(100vh - 62px)!important;height:calc(100vh - 62px)}
+#xw.nx-dragging{opacity:.92;user-select:none}
+#nx-grip{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:se-resize;background:linear-gradient(135deg,transparent 0 50%,#a5a397 50% 58%,transparent 58% 66%,#a5a397 66% 74%,transparent 74%)}
+body.nx-mobile #nx-grip,#xw.nx-max #nx-grip{display:none}
+.nx-crash{background:#fff;border:1px solid #7f9db9;padding:10px;display:flex;gap:10px}
+.nx-crash .ic{font-size:30px}
+:focus-visible{outline:1px dotted #000!important;outline-offset:1px}
+.xb :focus-visible,footer :focus-visible{outline-color:#fff!important}
+#nx-desk{position:fixed;left:8px;top:8px;z-index:1;display:none;flex-direction:column;gap:6px}
+body.nx-luna.nx-wide:not(.nx-mobile) #nx-desk{display:flex}
+.nx-dicon{width:76px;padding:4px 2px;border:1px solid transparent;background:none;color:#fff;font:11px Tahoma,sans-serif;text-shadow:1px 1px 2px #000;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
+.nx-dicon .e{font-size:30px;line-height:34px;text-shadow:none}
+.nx-dicon:focus,.nx-dicon:hover{background:rgba(49,106,197,.55);border:1px dotted #fff}
+/* ---- Explorer ---- */
+.nx-exp{display:flex;flex-direction:column;background:#ece9d8;font:11px Tahoma,sans-serif;color:#000;min-height:0}
+.nx-exp .mb{display:flex;align-items:center;gap:0;border-bottom:1px solid #d8d2bd;background:#f2f0e4;position:relative}
+.nx-exp .mb>button{border:0;background:none;padding:3px 7px;font:11px Tahoma,sans-serif;cursor:pointer}
+.nx-exp .mb>button:hover{background:#316ac5;color:#fff}
+.nx-exp .mb .hb{display:none;font-size:18px}
+.nx-exp .mdrop{position:absolute;left:0;top:100%;z-index:20;background:#fff;border:1px solid #8c8c8c;box-shadow:2px 2px 4px rgba(0,0,0,.3);min-width:200px;display:none}
+.nx-exp .mdrop.open{display:block}
+.nx-exp .mdrop .h{padding:4px 8px;background:#eeede5;font-weight:bold;color:#555}
+.nx-exp .mdrop button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:4px 20px;font:11px Tahoma,sans-serif;cursor:pointer}
+.nx-exp .mdrop button:hover{background:#316ac5;color:#fff}
+.nx-exp .tb{display:flex;gap:2px;align-items:center;padding:2px 4px;border-bottom:1px solid #d8d2bd;background:linear-gradient(180deg,#fbfbf9,#ece9d8)}
+.nx-exp .tb button{display:flex;align-items:center;gap:3px;border:1px solid transparent;background:none;border-radius:3px;padding:2px 6px;font:11px Tahoma,sans-serif;cursor:pointer}
+.nx-exp .tb button:hover:not(:disabled){border-color:#cec9b8;background:#fff}
+.nx-exp .tb button:disabled{opacity:.4}
+.nx-exp .tb .ic{font-size:16px;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;color:#fff}
+.nx-exp .tb .bk .ic,.nx-exp .tb .fw .ic{background:radial-gradient(circle at 35% 30%,#7de37d,#2a9a2a 70%,#1f7a1f)}
+.nx-exp .tb .up .ic{background:none;color:#000}
+.nx-exp .ad{display:flex;align-items:center;gap:4px;padding:2px 4px;border-bottom:1px solid #d8d2bd}
+.nx-exp .ad label{color:#555}
+.nx-exp .ad input{flex:1;min-width:0;border:1px solid #7f9db9;padding:2px 4px;font:11px Tahoma,sans-serif;background:#fff}
+.nx-exp .ad .go{border:0;background:none;display:flex;gap:2px;align-items:center;cursor:pointer;font:11px Tahoma,sans-serif}
+.nx-exp .ad .go i{font-style:normal;background:#2aa52a;color:#fff;border-radius:2px;padding:0 3px}
+.nx-exp .bd{flex:1;display:flex;min-height:0}
+.nx-exp .tp{width:190px;flex:none;overflow:auto;padding:10px;background:linear-gradient(180deg,#7ba2e7 0%,#6375d6 100%)}
+.nx-exp .tp.col{display:none}
+.nx-exp .pn{margin-bottom:12px;border-radius:3px 3px 0 0;overflow:hidden;background:#d6dff7}
+.nx-exp .pn>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:4px 8px;border:0;font:bold 11px Tahoma,sans-serif;color:#215dc6;background:linear-gradient(90deg,#fff 0%,#c6d3f7 100%);cursor:pointer}
+.nx-exp .pn>button .cv{width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid #9cb6ee;font-size:9px;line-height:14px;text-align:center}
+.nx-exp .pn.first>button{background:linear-gradient(90deg,#0054e3 0%,#2e7af1 100%);color:#fff}
+.nx-exp .pn .pb{padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+.nx-exp .pn.shut .pb{display:none}
+.nx-exp .pn .pb button{border:0;background:none;text-align:left;color:#215dc6;font:11px Tahoma,sans-serif;cursor:pointer;display:flex;gap:5px;align-items:center;padding:1px 0}
+.nx-exp .pn .pb button:hover{text-decoration:underline;color:#428eff}
+.nx-exp .pn .pb .dt{color:#000;line-height:1.5}
+.nx-exp .ct{flex:1;overflow:auto;background:#fff;padding:8px;align-content:flex-start;display:flex;flex-wrap:wrap;gap:4px}
+.nx-exp .ct .grp{width:100%;font-weight:bold;color:#215dc6;border-bottom:1px solid #bcd0f2;margin:6px 0 2px;padding-bottom:2px}
+.nx-exp .ico{width:86px;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;background:none;padding:4px 2px;font:11px Tahoma,sans-serif;cursor:pointer;text-align:center;color:#000}
+.nx-exp .ico .e{font-size:34px;line-height:40px}
+.nx-exp .ico .c{word-break:break-word;line-height:1.2}
+.nx-exp .ico:hover,.nx-exp .ico:focus{background:#c1d2ee;border:1px solid #316ac5}
+.nx-exp .ico:focus .c{background:#316ac5;color:#fff}
+.nx-exp.list .ct{flex-direction:column;flex-wrap:nowrap;gap:0}
+.nx-exp.list .ico{width:100%;min-height:0;flex-direction:row;gap:8px;text-align:left;padding:3px 6px}
+.nx-exp.list .ico .e{font-size:20px;line-height:24px}
+.nx-exp .st{border-top:1px solid #d8d2bd;padding:2px 6px;color:#333;background:#ece9d8}
+#nx-exp{position:fixed;left:0;right:0;top:0;bottom:40px;z-index:35;display:none;flex-direction:column;border:0}
+#nx-exp>.nx-xb{display:flex;justify-content:space-between;align-items:center;margin:0;border-radius:0}
+body.nx-mobile #nx-exp{display:flex}
+#nx-exp .nx-exp{flex:1}
+/* ---- Daily Post ---- */
+.nx-dp{display:flex;gap:8px;min-height:340px}
+.nx-dp .ls{width:210px;flex:none;background:#fff;border:1px solid #7f9db9;overflow:auto;max-height:60vh}
+.nx-dp .ls .h{padding:4px 6px;background:linear-gradient(90deg,#0054e3,#2e7af1);color:#fff;font-weight:bold}
+.nx-dp .ls .m{padding:3px 6px;background:#eef3fc;color:#215dc6;font-weight:bold;border-top:1px solid #d6dff7}
+.nx-dp .ls button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:5px 8px;font:11px Tahoma,sans-serif;cursor:pointer}
+.nx-dp .ls button:hover,.nx-dp .ls button.on{background:#316ac5;color:#fff}
+.nx-dp .rd{flex:1;min-width:0;background:#fff;border:1px solid #7f9db9;padding:12px;overflow:auto;max-height:60vh;font:13px Georgia,serif;line-height:1.55}
+.nx-dp .rd h2{font:bold 18px 'Trebuchet MS',Tahoma,sans-serif;color:#0a246a;margin:0 0 4px}
+.nx-dp .rd .meta{font:11px Tahoma,sans-serif;color:#666;margin-bottom:10px}
+.nx-dp .rd img,.nx-dp .rd iframe,.nx-dp .rd video{max-width:100%;height:auto}
+.nx-dp .rd p{margin:0 0 .8em}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body.nx-rm *,body.nx-rm *:before,body.nx-rm *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+/* ---- mobile ---- */
+body.nx-mobile{overflow:hidden;touch-action:manipulation;padding-bottom:0!important}
+body.nx-mobile footer.xt{height:40px!important}
+body.nx-mobile footer.xt .xs{height:40px!important;min-width:76px;font-size:17px!important}
+body.nx-mobile footer.xt .nx-ql,body.nx-mobile #sw{display:none!important}
+body.nx-mobile footer.xt>div:last-child{height:40px!important}
+body.nx-mobile .nx-task{height:34px;max-width:42vw;min-width:44px}
+body.nx-mobile #nx-tray button{min-width:28px;min-height:34px}
+body.nx-mobile #xw{position:fixed!important;left:0!important;top:0!important;right:0;bottom:40px;width:100vw!important;max-width:none!important;height:auto!important;border-radius:0!important;border-width:0 0 0 0!important;z-index:45!important}
+body.nx-mobile #xw>.xb{border-radius:0!important;margin:0!important;min-height:44px;padding:6px 6px 6px 10px!important}
+body.nx-mobile #xw #wc{max-height:calc(100vh - 84px)!important;height:calc(100vh - 84px);overflow:auto;-webkit-overflow-scrolling:touch}
+body.nx-mobile .nx-tb,body.nx-mobile #w-cls{width:36px!important;height:36px!important;font-size:16px!important;line-height:32px!important}
+body.nx-mobile #wc button,body.nx-mobile #wc select,body.nx-mobile #wc input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px}
+body.nx-mobile #wc button{min-width:44px}
+body.nx-mobile #wc img,body.nx-mobile #wc canvas,body.nx-mobile #wc video,body.nx-mobile #wc iframe,body.nx-mobile #wc table{max-width:100%!important}
+body.nx-mobile #wc canvas{height:auto}
+body.nx-mobile #wc{overflow-x:hidden}
+body.nx-mobile #wc pre{white-space:pre-wrap;word-break:break-word}
+body.nx-mobile #xm{left:0!important;bottom:40px!important;width:100vw!important;max-width:420px;max-height:calc(100vh - 50px);overflow:auto}
+body.nx-mobile #xm .menu-item{min-height:44px}
+body.nx-mobile #all-progs-menu{position:static!important;width:auto!important}
+body.nx-mobile .nx-exp .mb>button:not(.hb){display:none}
+body.nx-mobile .nx-exp .mb .hb{display:block;min-width:44px;min-height:40px}
+body.nx-mobile .nx-exp .tb button{min-width:44px;min-height:44px;justify-content:center}
+body.nx-mobile .nx-exp .tb button .lb{display:none}
+body.nx-mobile .nx-exp .ad input,body.nx-mobile .nx-exp .ad .go{min-height:36px}
+body.nx-mobile .nx-exp .bd{flex-direction:column}
+body.nx-mobile .nx-exp .tp{width:auto;max-height:42vh;padding:6px}
+body.nx-mobile .nx-exp .pn{margin-bottom:6px}
+body.nx-mobile .nx-exp .pn>button{min-height:44px}
+body.nx-mobile .nx-exp .pn .pb button{min-height:44px}
+body.nx-mobile .nx-exp .ico{width:calc(33.3% - 4px);min-height:92px}
+body.nx-mobile .nx-exp.list .ico{width:100%;min-height:48px}
+body.nx-mobile .nx-exp .mdrop button{min-height:44px}
+body.nx-mobile .nx-dp{flex-direction:column}
+body.nx-mobile .nx-dp .ls{width:auto;max-height:30vh}
+body.nx-mobile .nx-dp .rd{max-height:none}
+body.nx-mobile .nx-dp .ls button{min-height:44px}
+body.nx-mobile .nx-balloon{max-width:86vw}
+body.nx-mobile #nx-balloons{bottom:48px}
+@media (max-width:700px){.nx-dlg{width:96vw}.nx-btn{min-height:44px}}
+`;
+  const injectCSS = () => { if (byId('nx-enh-css')) return; const s = D.createElement('style'); s.id = 'nx-enh-css'; s.textContent = CSS; (D.head || D.documentElement).appendChild(s); };
+
+  /* ---------------- toasts & balloons ---------------- */
+  const balloonHost = () => { let h = byId('nx-balloons'); if (!h) { h = D.createElement('div'); h.id = 'nx-balloons'; h.setAttribute('aria-live', 'polite'); D.body.appendChild(h); } return h; };
+  W.nxBalloon = function (title, text, ms, kind) {
+    try {
+      const h = balloonHost(); while (h.children.length > 3) h.removeChild(h.firstChild);
+      const b = D.createElement('div'); b.className = 'nx-balloon' + (kind === 'err' ? ' err' : ''); b.setAttribute('role', 'status');
+      b.innerHTML = (title ? '<b>' + (kind === 'err' ? '⚠ ' : 'ℹ ') + esc(title) + '</b>' : '') + esc(text || '') + "<button class='nx-bx' aria-label='Dismiss'>✕</button>";
+      b.querySelector('.nx-bx').onclick = () => b.remove();
+      h.appendChild(b); say((title ? title + '. ' : '') + (text || ''));
+      setTimeout(() => { try { b.remove(); } catch (e) {} }, ms || 6000);
+      return b;
+    } catch (e) { return null; }
+  };
+  W.nxToast = function (msg, kind) { return W.nxBalloon(kind === 'err' ? 'Problem' : '', msg, 4500, kind); };
+
+  /* ---------------- dialogs ---------------- */
+  const dialog = (title, bodyHTML, buttons) => {
+    const ov = D.createElement('div'); ov.className = 'nx-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title);
+    ov.innerHTML = "<div class='nx-dlg'><div class='nx-xb'><span>" + esc(title) + "</span><button class='nx-tb nx-x' aria-label='Close'>✕</button></div><div class='bd'>" + bodyHTML + "<div class='nx-bts' style='display:flex;gap:6px;justify-content:flex-end;margin-top:10px'></div></div></div>";
+    const close = () => { ov.remove(); D.removeEventListener('keydown', onk, true); };
+    const onk = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    ov.querySelector('.nx-x').onclick = close;
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    const bar = ov.querySelector('.nx-bts');
+    (buttons || [{ t: 'OK' }]).forEach((b) => { const x = D.createElement('button'); x.className = 'nx-btn'; x.textContent = b.t; x.onclick = () => { close(); if (b.f) try { b.f(); } catch (e) {} }; bar.appendChild(x); });
+    D.addEventListener('keydown', onk, true);
+    D.body.appendChild(ov); const f = ov.querySelector('.nx-btn,input'); if (f) f.focus();
+    return { ov, close };
+  };
+  W.nxDialog = dialog;
+
+  /* ---------------- categories / icons ---------------- */
+  const CATS = {
+    programs: { n: 'Programs', e: '🗂' }, games: { n: 'Games', e: '🎮' }, internet: { n: 'Internet', e: '🌐' },
+    navis: { n: 'Navis', e: '⚡' }, documents: { n: 'Documents', e: '📁' }, control: { n: 'Control Panel', e: '⚙' }
+  };
+  const CAT_MAP = {
+    solitaire: 'games', mines: 'games', pinball: 'games', pacman: 'games', dueldex: 'games', ps3homebrew: 'games', winlator: 'games',
+    ie: 'internet', moarzilla: 'internet', wayback: 'internet', weather: 'internet', dewey: 'internet', dailypost: 'internet', kimba: 'internet',
+    pet: 'navis', gundam: 'navis', gero: 'navis', tdd: 'navis',
+    notepad: 'documents', wordpad: 'documents', office: 'documents', excel: 'documents', access2016: 'documents', accessdb: 'documents', planner: 'documents', startup_folder: 'documents', sqlite: 'documents',
+    cpanel: 'control', a11y: 'control', variants: 'control', cryptoguard: 'control', boot_sd: 'control', gemsh: 'control', installer: 'control'
+  };
+  const catOf = (k) => {
+    if (CAT_MAP[k]) return CAT_MAP[k];
+    const a = appsObj()[k] || {}; const s = (k + ' ' + (a.t || '') + ' ' + (a.l || '')).toLowerCase();
+    if (/game|pinball|solitaire|mine|pac|chess|tetris|snake|arcade|kart/.test(s)) return 'games';
+    if (/navi|pet\b|gundam|battle chip/.test(s)) return 'navis';
+    if (/browser|web|internet|wayback|feed|news|weather|blog|post/.test(s)) return 'internet';
+    if (/word|sheet|note|doc|planner|slides|access/.test(s)) return 'documents';
+    if (/control|setting|theme|era|skin|accessib|partition|security|help/.test(s)) return 'control';
+    return 'programs';
+  };
+  const ICONS = { ie: '🧭', moarzilla: '🎀', dailypost: '📰', explorer: '💻', cpanel: '⚙', notepad: '📝', calc: '🧮', paint: '🎨', mines: '💣', solitaire: '🃏', pinball: '🚀', pacman: '🟡', weather: '⛅', kimba: '🐱', pet: '⚡', wordpad: '📄', excel: '📊', office: '📘', cmd: '⬛', ps: '💠', gemsh: '❓', a11y: '♿', vbox: '🖥', dewey: '📚', wayback: '🕰', sqlite: '🗄', sqlstudio: '🗄', accessdb: '🗃', access2016: '🗃', dueldex: '🎴', planner: '🗓', gero: '💬', ide: '⚙', vs2005: '💻', startup_folder: '📁' };
+  const iconOf = (k) => {
+    if (E.icons && E.icons[k]) return E.icons[k];
+    if (ICONS[k]) return ICONS[k];
+    return (CATS[catOf(k)] || CATS.programs).e === '📁' ? '📄' : '🗔';
+  };
+  const scanIcons = () => {
+    E.icons = Object.assign({}, ICONS);
+    try {
+      D.querySelectorAll('[onclick*="openApp("]').forEach((el) => {
+        const m = /openApp\(\s*["']([\w-]+)["']\s*\)/.exec(el.getAttribute('onclick') || ''); if (!m || E.icons[m[1]]) return;
+        const em = /^\s*([\u2190-\u2BFF\u2600-\u27BF]\uFE0F?|[\uD83C-\uD83E][\uDC00-\uDFFF]\uFE0F?)/.exec(el.textContent || ''); if (em) E.icons[m[1]] = em[1];
+      });
+    } catch (e) {}
+  };
+  const titleOf = (k) => { const a = appsObj()[k]; return a ? (a.l || a.t || k) : k; };
+
+  /* ---------------- Daily Post ---------------- */
+  const DP = W.nxDailyPost = { posts: [], next: 1, more: true, loading: false, sel: 0, err: '' };
+  const cleanHTML = (html) => {
+    try {
+      const t = D.createElement('template'); t.innerHTML = String(html || '');
+      t.content.querySelectorAll('script,style,link,meta,object,embed,form,iframe').forEach((n) => {
+        if (n.tagName === 'IFRAME' && /^https:\/\/(www\.)?youtube-nocookie\.com\/embed\//.test(n.getAttribute('src') || '')) { n.setAttribute('data-nx-allow', '1'); n.setAttribute('loading', 'lazy'); return; }
+        n.remove();
+      });
+      t.content.querySelectorAll('*').forEach((n) => {
+        [].slice.call(n.attributes).forEach((a) => { if (/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); });
+        if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); }
+        if (n.tagName === 'IMG') n.setAttribute('loading', 'lazy');
+      });
+      const d = D.createElement('div'); d.appendChild(t.content.cloneNode(true)); return d.innerHTML;
+    } catch (e) { return esc(String(html || '').replace(/<[^>]+>/g, ' ')); }
+  };
+  const parseFeed = (j) => {
+    const es = (j && j.feed && j.feed.entry) || [];
+    return es.map((e) => {
+      const link = (e.link || []).filter((l) => l.rel === 'alternate')[0];
+      return { id: (e.id && e.id.$t) || '', title: (e.title && e.title.$t) || '(untitled)', date: (e.published && e.published.$t) || '', html: (e.content && e.content.$t) || (e.summary && e.summary.$t) || '', url: link ? link.href : '', labels: (e.category || []).map((c) => c.term) };
+    });
+  };
+  DP.load = async function (more) {
+    if (DP.loading || (more && !DP.more)) return DP.posts;
+    DP.loading = true; DP.err = '';
+    if (!more) { try { const c = JSON.parse(sessionStorage.getItem('nx_dp') || 'null'); if (c && c.t > Date.now() - 600000 && c.p && c.p.length) { DP.posts = c.p; DP.next = c.n; DP.more = c.m; DP.loading = false; return DP.posts; } } catch (e) {} }
+    try {
+      if (!/^https?:$/.test(location.protocol)) throw new Error('not on the blog');
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 12000);
+      const r = await fetch('/feeds/posts/default?alt=json&max-results=25&start-index=' + (more ? DP.next : 1), ctl ? { signal: ctl.signal } : {});
+      clearTimeout(tm);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); const got = parseFeed(j);
+      if (!j || !j.feed) throw new Error('no blog feed here');
+      DP.posts = more ? DP.posts.concat(got) : got; DP.next = (more ? DP.next : 1) + got.length; DP.more = got.length >= 25;
+      try { sessionStorage.setItem('nx_dp', JSON.stringify({ t: Date.now(), p: DP.posts.slice(0, 60), n: DP.next, m: DP.more })); } catch (e) {}
+    } catch (e) { DP.err = String((e && e.message) || e); if (!more) DP.posts = []; }
+    DP.loading = false; return DP.posts;
+  };
+  const fmtDate = (s) => { try { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; } };
+  DP.render = function () {
+    const ls = byId('nx-dp-ls'), rd = byId('nx-dp-rd'); if (!ls || !rd) return;
+    if (!DP.posts.length) {
+      ls.innerHTML = "<div class='h'>📰 Latest</div><div style='padding:8px;color:#555'>" + (DP.loading ? 'Loading…' : 'No posts yet.') + '</div>';
+      rd.innerHTML = DP.loading ? '<p>⏳ Fetching the latest post…</p>' : "<h2>Daily Post</h2><div class='meta'>Nexus Logistics</div><p>The daily post appears here when this theme runs on the blog itself. Each new post published to the blog shows up at the top, and older ones move to the Archive.</p><p style='font:11px Tahoma,sans-serif;color:#777'>" + (DP.err ? 'Status: ' + esc(DP.err) : '') + '</p>';
+      return;
+    }
+    let h = "<div class='h'>📰 Latest</div>";
+    h += "<button data-i='0' class='" + (DP.sel === 0 ? 'on' : '') + "'><b>" + esc(DP.posts[0].title) + '</b><br><span style="opacity:.7">' + esc(fmtDate(DP.posts[0].date)) + '</span></button>';
+    h += "<div class='h' style='margin-top:4px'>🗄 Archive</div>";
+    let month = '';
+    DP.posts.forEach((p, i) => {
+      if (i === 0) return;
+      const m = (() => { try { const d = new Date(p.date); return isNaN(d) ? 'Undated' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long' }); } catch (e) { return 'Undated'; } })();
+      if (m !== month) { month = m; h += "<div class='m'>" + esc(m) + '</div>'; }
+      h += "<button data-i='" + i + "' class='" + (DP.sel === i ? 'on' : '') + "'>" + esc(p.title) + '</button>';
+    });
+    if (DP.more) h += "<button data-more='1' style='color:#215dc6'>⬇ Load older posts…</button>";
+    ls.innerHTML = h;
+    ls.querySelectorAll('button[data-i]').forEach((b) => { b.onclick = () => DP.show(+b.getAttribute('data-i')); });
+    const mb = ls.querySelector('[data-more]'); if (mb) mb.onclick = async () => { mb.textContent = 'Loading…'; await DP.load(true); DP.render(); };
+    DP.show(DP.sel, true);
+  };
+  DP.show = function (i, quiet) {
+    const p = DP.posts[i]; const rd = byId('nx-dp-rd'); if (!p || !rd) return;
+    DP.sel = i;
+    rd.innerHTML = '<h2>' + esc(p.title) + "</h2><div class='meta'>" + esc(fmtDate(p.date)) + (p.labels.length ? ' · ' + esc(p.labels.slice(0, 5).join(', ')) : '') + (p.url ? " · <a href='" + esc(p.url) + "' target='_blank' rel='noopener'>Open on blog ↗</a>" : '') + '</div>' + cleanHTML(p.html);
+    rd.scrollTop = 0;
+    const ls = byId('nx-dp-ls'); if (ls) ls.querySelectorAll('button[data-i]').forEach((b) => b.classList.toggle('on', +b.getAttribute('data-i') === i));
+    if (!quiet) say('Reading ' + p.title);
+  };
+  DP.open = function (i) { DP.sel = i || 0; W.openApp('dailypost'); };
+
+  /* ---------------- Explorer ---------------- */
+  const ROOT_ITEMS = () => [
+    { f: 'mycomputer', n: 'My Computer', e: '💻' }, { f: 'documents', n: 'My Documents', e: '📁' }, { f: 'dailypost', n: 'Daily Post', e: '📰' },
+    { f: 'programs', n: 'Programs', e: '🗂' }, { f: 'games', n: 'Games', e: '🎮' }, { f: 'internet', n: 'Internet', e: '🌐' },
+    { f: 'navis', n: 'Navis', e: '⚡' }, { f: 'control', n: 'Control Panel', e: '⚙' }, { a: 'ie', n: 'Internet Explorer', e: '🧭' }, { f: 'recycle', n: 'Recycle Bin', e: '🗑' }
+  ];
+  const FOLDER_NAMES = { desktop: 'Desktop', mycomputer: 'My Computer', documents: 'My Documents', dailypost: 'Daily Post', programs: 'Programs', games: 'Games', internet: 'Internet', navis: 'Navis', control: 'Control Panel', recycle: 'Recycle Bin', allapps: 'Local Disk (C:)' };
+  const appKeys = () => Object.keys(appsObj()).filter((k) => k !== 'explorer');
+  const folderItems = (f) => {
+    if (f === 'desktop') return ROOT_ITEMS();
+    if (f === 'mycomputer') return [{ f: 'allapps', n: 'Local Disk (C:)', e: '💽' }, { f: 'documents', n: 'My Documents', e: '📁' }, { f: 'programs', n: 'Programs', e: '🗂' }, { f: 'games', n: 'Games', e: '🎮' }, { f: 'internet', n: 'Internet', e: '🌐' }, { f: 'navis', n: 'Navis', e: '⚡' }, { f: 'control', n: 'Control Panel', e: '⚙' }];
+    if (f === 'recycle') return [];
+    if (f === 'allapps') return appKeys().sort((a, b) => titleOf(a).localeCompare(titleOf(b))).map((k) => ({ a: k, n: titleOf(k), e: iconOf(k) }));
+    if (f === 'dailypost') {
+      const out = [{ a: 'dailypost', n: 'Open Daily Post', e: '📰' }];
+      DP.posts.slice(0, 30).forEach((p, i) => out.push({ post: i, n: p.title, e: i === 0 ? '🆕' : '📄', g: i === 0 ? 'Latest' : 'Archive' }));
+      return out;
+    }
+    if (f === 'documents') return appKeys().filter((k) => catOf(k) === 'documents').map((k) => ({ a: k, n: titleOf(k), e: iconOf(k) })).concat([{ f: 'dailypost', n: 'Daily Post', e: '📰' }]);
+    return appKeys().filter((k) => catOf(k) === f).map((k) => ({ a: k, n: titleOf(k), e: iconOf(k) }));
+  };
+  const panelHTML = (cls, title, inner, first) => "<div class='pn" + (first ? ' first' : '') + (cls ? ' ' + cls : '') + "'><button aria-expanded='true'><span>" + esc(title) + "</span><span class='cv'>︿</span></button><div class='pb'>" + inner + '</div></div>';
+  function Explorer(root, opts) {
+    this.root = root; this.opts = opts || {}; this.path = (opts && opts.path) || ['desktop']; this.back = []; this.fwd = []; this.view = LS.get('nx_exp_view', 'icons');
+    this.build();
+    this.go(this.path, true);
+  }
+  Explorer.prototype.build = function () {
+    const r = this.root; const self = this;
+    r.innerHTML = "<div class='nx-exp" + (this.view === 'list' ? ' list' : '') + "'>" +
+      "<div class='mb' role='menubar'><button class='hb' aria-label='Menu' aria-haspopup='true'>≡</button>" + ['File', 'Edit', 'View', 'Favorites', 'Tools', 'Help'].map((m) => "<button data-m='" + m + "' aria-haspopup='true'><u>" + m[0] + '</u>' + m.slice(1) + '</button>').join('') + "<div class='mdrop' role='menu'></div></div>" +
+      "<div class='tb'><button class='bk' aria-label='Back'><span class='ic'>◀</span><span class='lb'>Back</span></button><button class='fw' aria-label='Forward'><span class='ic'>▶</span></button><button class='up' aria-label='Up one folder'><span class='ic'>📂</span><span class='lb'>Up</span></button><button class='sr' aria-label='Search'><span class='ic' style='color:#000'>🔍</span><span class='lb'>Search</span></button><button class='fo' aria-label='Folders and tasks'><span class='ic' style='color:#000'>🗂</span><span class='lb'>Folders</span></button><button class='vw' aria-label='Change view'><span class='ic' style='color:#000'>▦</span><span class='lb'>Views</span></button></div>" +
+      "<div class='ad'><label for='" + (this.opts.id || 'nxe') + "-ad'>Address</label><input id='" + (this.opts.id || 'nxe') + "-ad' autocomplete='off' spellcheck='false' aria-label='Address or search'><button class='go' aria-label='Go'><i>➜</i> Go</button></div>" +
+      "<div class='bd'><nav class='tp' aria-label='Tasks'></nav><div class='ct' role='list' tabindex='-1'></div></div><div class='st' role='status'></div></div>";
+    const q = (s) => r.querySelector(s);
+    this.el = { exp: q('.nx-exp'), tp: q('.tp'), ct: q('.ct'), ad: q('.ad input'), st: q('.st'), bk: q('.bk'), fw: q('.fw'), up: q('.up'), drop: q('.mdrop') };
+    if (W.innerWidth <= 700 && LS.get('nx_exp_tp', 'col') === 'col') this.el.tp.classList.add('col');
+    q('.bk').onclick = () => self.goBack(); q('.fw').onclick = () => self.goFwd(); q('.up').onclick = () => self.goUp();
+    q('.sr').onclick = () => W.nxSearch(); q('.fo').onclick = () => { const c = self.el.tp.classList.toggle('col'); LS.set('nx_exp_tp', c ? 'col' : 'open'); };
+    q('.vw').onclick = () => self.setView(self.view === 'list' ? 'icons' : 'list');
+    const goAd = () => self.address(self.el.ad.value);
+    q('.go').onclick = goAd; this.el.ad.addEventListener('keydown', (e) => { if (e.key === 'Enter') goAd(); });
+    q('.hb').onclick = (e) => { e.stopPropagation(); self.menu(null); };
+    r.querySelectorAll('.mb [data-m]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); self.menu(b.getAttribute('data-m'), b); }; });
+    D.addEventListener('click', () => self.el.drop.classList.remove('open'));
+    this.el.ct.addEventListener('keydown', (e) => {
+      const items = [].slice.call(self.el.ct.querySelectorAll('.ico')); const i = items.indexOf(D.activeElement); if (i < 0) return;
+      const per = Math.max(1, Math.floor(self.el.ct.clientWidth / 92) || 1);
+      const n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: self.view === 'list' ? 1 : per, ArrowUp: self.view === 'list' ? -1 : -per }[e.key];
+      if (n) { e.preventDefault(); const t = items[Math.max(0, Math.min(items.length - 1, i + n))]; if (t) t.focus(); }
+      else if (e.key === 'Backspace') { e.preventDefault(); self.goBack(); }
+    });
+  };
+  Explorer.prototype.menuItems = function () {
+    const self = this;
+    return {
+      File: [['📰 Open Daily Post', () => W.openApp('dailypost')], ['🖥 Switch to classic desktop', () => W.nxSetMobile(false)], ['✕ Close', () => self.go(['desktop'])]],
+      Edit: [['🔍 Find program… (Ctrl+K)', () => W.nxSearch()], ['☑ Select all', () => { const f = self.el.ct.querySelector('.ico'); if (f) f.focus(); }]],
+      View: [['▦ Large Icons', () => self.setView('icons')], ['☰ List', () => self.setView('list')], ['🗂 Explorer Bar', () => self.el.tp.classList.toggle('col')], ['⟳ Refresh', () => self.go(self.path, true)]],
+      Favorites: [['🧭 Internet Explorer', () => W.openApp('ie')], ['📰 Daily Post', () => W.openApp('dailypost')], ['🎀 Moarzilla Firafox', () => W.openApp('moarzilla')], ['⚡ Nexus PET', () => W.openApp('pet')]].filter((x) => /Daily/.test(x[0]) || appsObj()[{ '🧭 Internet Explorer': 'ie', '🎀 Moarzilla Firafox': 'moarzilla', '⚡ Nexus PET': 'pet' }[x[0]]]),
+      Tools: [['⚙ Control Panel', () => self.go(['desktop', 'control'])], ['♿ Reduce motion: ' + (D.body.classList.contains('nx-rm') ? 'On' : 'Off'), () => W.nxReduceMotion()], ['🎨 Classic look: ' + (D.body.classList.contains('nx-luna') ? 'Off' : 'On'), () => W.NX_LUNA.toggle()]],
+      Help: [['❓ Help and Support', () => (appsObj().gemsh ? W.openApp('gemsh') : W.nxAbout())], ['ℹ About Nexus XP', () => W.nxAbout()]]
+    };
+  };
+  Explorer.prototype.menu = function (which, btn) {
+    const d = this.el.drop; const all = this.menuItems(); const keys = which ? [which] : Object.keys(all);
+    if (d.classList.contains('open') && d.getAttribute('data-w') === String(which)) { d.classList.remove('open'); return; }
+    d.innerHTML = ''; d.setAttribute('data-w', String(which));
+    keys.forEach((k) => { if (!which) { const h = D.createElement('div'); h.className = 'h'; h.textContent = k; d.appendChild(h); } all[k].forEach(([t, f]) => { const b = D.createElement('button'); b.setAttribute('role', 'menuitem'); b.textContent = t; b.onclick = (e) => { e.stopPropagation(); d.classList.remove('open'); try { f(); } catch (er) {} }; d.appendChild(b); }); });
+    d.style.left = btn ? (btn.offsetLeft + 'px') : '0px';
+    d.classList.add('open'); const f = d.querySelector('button'); if (f) f.focus();
+  };
+  Explorer.prototype.setView = function (v) { this.view = v; LS.set('nx_exp_view', v); this.el.exp.classList.toggle('list', v === 'list'); };
+  Explorer.prototype.pathText = function (p) { return (p || this.path).map((x) => FOLDER_NAMES[x] || x).join('\\'); };
+  Explorer.prototype.go = function (path, replace, fromHistory) {
+    const self = this; path = path.slice();
+    if (!replace && !fromHistory) { this.back.push(this.path); this.fwd = []; }
+    this.path = path; const f = path[path.length - 1];
+    if (this.opts.onNav && !fromHistory) this.opts.onNav(path, replace);
+    const name = FOLDER_NAMES[f] || f;
+    this.el.ad.value = this.pathText();
+    if (this.opts.onTitle) this.opts.onTitle(name, f);
+    this.el.bk.disabled = !this.back.length && !(this.opts.useHistory && path.length > 1); this.el.fw.disabled = !this.fwd.length; this.el.up.disabled = path.length < 2;
+    const items = folderItems(f);
+    if (f === 'dailypost' && !DP.posts.length && !DP.loading && !DP.tried) { DP.tried = true; DP.load().then(() => { if (self.path[self.path.length - 1] === 'dailypost') self.go(self.path, true, true); }); }
+    let h = ''; let g = '';
+    if (!items.length) h = "<div style='padding:20px;color:#777;width:100%;text-align:center'>" + (f === 'recycle' ? 'The Recycle Bin is empty.' : 'This folder is empty.') + '</div>';
+    items.forEach((it, i) => {
+      if (it.g && it.g !== g) { g = it.g; h += "<div class='grp'>" + esc(g) + '</div>'; }
+      h += "<button class='ico' role='listitem' data-i='" + i + "' title='" + esc(it.n) + "'><span class='e' aria-hidden='true'>" + esc(it.e) + "</span><span class='c'>" + esc(it.n.length > 42 ? it.n.slice(0, 40) + '…' : it.n) + '</span></button>';
+    });
+    this.el.ct.innerHTML = h;
+    this.el.ct.querySelectorAll('.ico').forEach((b) => {
+      const it = items[+b.getAttribute('data-i')];
+      b.onclick = () => self.activate(it);
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); self.activate(it); } });
+    });
+    this.el.st.textContent = items.length + ' object(s)' + (f === 'dailypost' && DP.err ? ' · posts load on the blog itself' : '');
+    this.tasks(f, items.length);
+  };
+  Explorer.prototype.activate = function (it) {
+    beep(880, 0.03);
+    if (it.f) this.go(this.path.concat(it.f));
+    else if (it.post != null) DP.open(it.post);
+    else if (it.a) W.openApp(it.a);
+  };
+  Explorer.prototype.tasks = function (f, n) {
+    const self = this; const t = this.el.tp;
+    const L = (ic, txt, fn) => ({ ic, txt, fn });
+    const sys = [L('📰', 'Read today’s Daily Post', () => W.openApp('dailypost')), L('🔍', 'Search for programs', () => W.nxSearch()), L('ℹ', 'View system information', () => W.nxAbout())];
+    if (appsObj().cpanel) sys.push(L('⚙', 'Change a setting', () => W.openApp('cpanel')));
+    const other = [['desktop', '🖥', 'Desktop'], ['mycomputer', '💻', 'My Computer'], ['documents', '📁', 'My Documents'], ['dailypost', '📰', 'Daily Post'], ['control', '⚙', 'Control Panel']].filter((x) => x[0] !== f).map((x) => L(x[1], x[2], () => self.go(x[0] === 'desktop' ? ['desktop'] : ['desktop', x[0]])));
+    const mk = (arr) => arr.map((x, i) => "<button data-k='" + i + "'><span aria-hidden='true'>" + x.ic + '</span>' + esc(x.txt) + '</button>').join('');
+    const shut = LS.get('nx_exp_pn', {});
+    t.innerHTML = panelHTML(shut.s ? 'shut' : '', 'System Tasks', mk(sys), true) + panelHTML(shut.o ? 'shut' : '', 'Other Places', mk(other)) + panelHTML(shut.d ? 'shut' : '', 'Details', "<div class='dt'><b>" + esc(FOLDER_NAMES[f] || f) + '</b><br>' + (f === 'desktop' ? 'System Folder' : 'File Folder') + '<br>' + n + ' item(s)' + (f === 'dailypost' && DP.posts[0] ? '<br>Newest: ' + esc(fmtDate(DP.posts[0].date)) : '') + '</div>');
+    const pns = t.querySelectorAll('.pn'); const keys = ['s', 'o', 'd'];
+    pns.forEach((p, i) => { const hb = p.querySelector(':scope > button'); hb.setAttribute('aria-expanded', String(!p.classList.contains('shut'))); hb.onclick = () => { const s = p.classList.toggle('shut'); hb.setAttribute('aria-expanded', String(!s)); const o = LS.get('nx_exp_pn', {}); o[keys[i]] = s; LS.set('nx_exp_pn', o); }; });
+    pns[0].querySelectorAll('.pb button').forEach((b) => { b.onclick = sys[+b.getAttribute('data-k')].fn; });
+    pns[1].querySelectorAll('.pb button').forEach((b) => { b.onclick = other[+b.getAttribute('data-k')].fn; });
+  };
+  Explorer.prototype.goBack = function () {
+    if (this.opts.useHistory) { if (this.path.length > 1 || this.back.length) { try { history.back(); return; } catch (e) {} } return; }
+    if (!this.back.length) return; this.fwd.push(this.path); this.go(this.back.pop(), true);
+  };
+  Explorer.prototype.goFwd = function () {
+    if (this.opts.useHistory) { try { history.forward(); } catch (e) {} return; }
+    if (!this.fwd.length) return; this.back.push(this.path); this.go(this.fwd.pop(), true);
+  };
+  Explorer.prototype.goUp = function () { if (this.path.length > 1) this.go(this.path.slice(0, -1)); };
+  Explorer.prototype.address = function (v) {
+    v = String(v || '').trim(); if (!v) return;
+    const parts = v.split(/[\\/]+/).filter(Boolean); const last = parts[parts.length - 1].toLowerCase();
+    const fk = Object.keys(FOLDER_NAMES).filter((k) => FOLDER_NAMES[k].toLowerCase() === last || k === last)[0];
+    if (fk) { this.go(fk === 'desktop' ? ['desktop'] : ['desktop', fk]); return; }
+    const hits = searchApps(v);
+    if (hits.length === 1) W.openApp(hits[0]); else W.nxSearch(v);
+  };
+  W.NxExplorer = Explorer;
+
+  /* ---------------- search ---------------- */
+  const searchApps = (q) => {
+    q = String(q || '').toLowerCase().trim(); if (!q) return appKeys();
+    const sc = appKeys().map((k) => { const a = appsObj()[k]; const s = (k + ' ' + (a.t || '') + ' ' + (a.l || '') + ' ' + CATS[catOf(k)].n).toLowerCase(); const i = s.indexOf(q); return [k, i < 0 ? (q.split(/\s+/).every((w) => s.indexOf(w) >= 0) ? 50 : -1) : (titleOf(k).toLowerCase().indexOf(q) === 0 ? 0 : 10 + i)]; });
+    return sc.filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  };
+  W.nxSearchApps = searchApps;
+  W.nxSearch = function (initial) {
+    if (D.querySelector('.nx-ov.nx-srch')) return;
+    const d = dialog('Search Companion', "<label for='nx-sq'>What do you want to open?</label><input id='nx-sq' style='width:100%;margin-top:4px;padding:4px;border:1px solid #7f9db9;font:12px Tahoma,sans-serif' autocomplete='off' placeholder='Type a program name, e.g. paint, games, weather'><div class='nx-res' id='nx-sres' role='listbox'></div>", [{ t: 'Close' }]);
+    d.ov.classList.add('nx-srch');
+    const inp = d.ov.querySelector('#nx-sq'), res = d.ov.querySelector('#nx-sres'); let sel = 0, hits = [];
+    const draw = () => {
+      hits = searchApps(inp.value).slice(0, 40); sel = Math.min(sel, Math.max(0, hits.length - 1));
+      res.innerHTML = hits.length ? hits.map((k, i) => "<button role='option' data-k='" + esc(k) + "' class='" + (i === sel ? 'sel' : '') + "'><span style='font-size:18px'>" + esc(iconOf(k)) + '</span><span><b>' + esc(titleOf(k)) + "</b><br><span style='opacity:.7'>" + esc(CATS[catOf(k)].n) + '</span></span></button>').join('') : "<div style='padding:8px;color:#777'>No programs match. Try another word.</div>";
+      res.querySelectorAll('button').forEach((b) => { b.onclick = () => { d.close(); W.openApp(b.getAttribute('data-k')); }; });
+    };
+    inp.addEventListener('input', () => { sel = 0; draw(); });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(hits.length - 1, sel + 1); draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+      else if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); const k = hits[sel]; d.close(); W.openApp(k); }
+    });
+    inp.value = initial || ''; draw(); inp.focus();
+  };
+
+  /* ---------------- about / help ---------------- */
+  W.nxAbout = function (k) {
+    k = k || E.cur; const a = k ? appsObj()[k] : null;
+    const help = a && a.help ? '<p>' + esc(a.help) + '</p>' : '';
+    const body = a
+      ? "<div style='display:flex;gap:10px'><div style='font-size:34px'>" + esc(iconOf(k)) + '</div><div><b>' + esc(a.t) + '</b><br>Program: ' + esc(a.l || k) + '<br>Folder: ' + esc(CATS[catOf(k)].n) + '<br>ID: <code>' + esc(k) + '</code>' + help + "<p style='margin-top:6px'><b>Shortcuts</b><br>Esc or Alt+F4: close · Double-click title: maximize · Alt+` (or Alt+Tab where the browser allows): switch programs · Ctrl+K: find a program</p></div></div>"
+      : "<div style='display:flex;gap:10px'><div style='font-size:34px'>🖥</div><div><b>Nexus XP Professional · Service Pack 4</b><br>Nexus Logistics Space workstation theme<br>" + appKeys().length + " programs installed<br><p style='margin-top:6px'>Ctrl+K finds a program. On a phone, the Explorer is your home screen and the Back button goes up a folder or closes a program.</p></div></div>";
+    dialog(a ? 'About ' + (a.l || k) : 'About Nexus XP', body, [{ t: 'OK' }]);
+  };
+
+  /* ---------------- error boundary ---------------- */
+  const crashView = (k, err) => {
+    const a = appsObj()[k] || {}; const wc = byId('wc'); if (!wc) return;
+    const msg = String((err && err.message) || err || 'Unknown error');
+    E.issues.push({ app: k, error: msg, at: new Date().toISOString() });
+    wc.innerHTML = "<div class='nx-crash' role='alert'><div class='ic'>⚠</div><div><b>" + esc(a.l || a.t || k) + " has encountered a problem and needs to close.</b><p style='margin:6px 0'>The rest of the desktop is fine. You can reopen the program, or pick another one.</p><details><summary>What data does this error report contain?</summary><pre style='white-space:pre-wrap;font-size:10px;background:#f4f4f4;padding:4px;border:1px solid #ccc'>" + esc(msg) + "</pre></details><div style='display:flex;gap:6px;margin-top:8px'><button class='nx-btn' id='nx-crash-re'>Reopen</button><button class='nx-btn' id='nx-crash-cl'>Close</button></div></div></div>";
+    const re = byId('nx-crash-re'), cx = byId('nx-crash-cl');
+    if (re) re.onclick = () => W.openApp(k); if (cx) cx.onclick = () => W.cls();
+    const xw = byId('xw'); if (xw) xw.style.display = 'block';
+    W.nxBalloon('Program problem', (a.l || k) + ' stopped. The desktop is still running.', 5000, 'err');
+  };
+  let lastAsync = 0;
+  const onAsyncErr = (ev) => {
+    const now = Date.now(); if (now - lastAsync < 4000) return; lastAsync = now;
+    const r = ev && (ev.reason || ev.error); const m = String((r && r.message) || (ev && ev.message) || r || '');
+    if (!m || /ResizeObserver|Script error|AbortError|aborted/i.test(m)) return;
+    E.issues.push({ app: E.cur || '(desktop)', error: m, at: new Date().toISOString(), async: true });
+    if (E.cur) W.nxBalloon('Program problem', titleOf(E.cur) + ': ' + m.slice(0, 120), 5000, 'err');
+  };
+
+  /* ---------------- window manager ---------------- */
+  const isMobile = () => D.body.classList.contains('nx-mobile');
+  const geo = () => LS.get('nx_wgeo', {});
+  const applyGeo = (k) => {
+    const xw = byId('xw'); const wc = byId('wc'); if (!xw || !wc) return;
+    xw.classList.remove('nx-max');
+    xw.style.left = xw.style.top = xw.style.width = xw.style.height = ''; wc.style.height = ''; wc.style.maxHeight = '';
+    if (isMobile()) return;
+    const g = geo()[k]; if (!g) return;
+    if (g.max) { xw.classList.add('nx-max'); return; }
+    const vw = W.innerWidth, vh = W.innerHeight;
+    if (g.w) xw.style.width = Math.min(g.w, vw - 10) + 'px';
+    if (g.x != null) xw.style.left = Math.max(0, Math.min(g.x, vw - 120)) + 'px';
+    if (g.y != null) xw.style.top = Math.max(0, Math.min(g.y, vh - 80)) + 'px';
+    if (g.h) { const h = Math.min(g.h, vh - 40); xw.style.height = h + 'px'; wc.style.maxHeight = wc.style.height = Math.max(80, h - 34) + 'px'; }
+    xw.style.maxWidth = g.w ? 'none' : '';
+  };
+  const saveGeo = (patch) => { if (!E.cur || isMobile()) return; const g = geo(); g[E.cur] = Object.assign({}, g[E.cur] || {}, patch); LS.set('nx_wgeo', g); };
+  W.nxMax = function () {
+    const xw = byId('xw'); if (!xw || isMobile()) return;
+    const on = xw.classList.toggle('nx-max'); saveGeo({ max: on });
+    const b = byId('nx-maxb'); if (b) { b.textContent = on ? '❐' : '□'; b.setAttribute('aria-label', on ? 'Restore' : 'Maximize'); }
+  };
+  W.nxMin = function () {
+    const xw = byId('xw'); if (!xw || !E.cur) { W.cls(); return; }
+    xw.style.display = 'none'; E.minimized = true; drawTasks(); say('Minimized ' + titleOf(E.cur));
+  };
+  W.nxRestore = function () { const xw = byId('xw'); if (!xw || !E.cur) return; xw.style.display = 'block'; E.minimized = false; drawTasks(); const c = byId('w-cls'); if (c) c.focus(); };
+  const setupWindow = () => {
+    const xw = byId('xw'); if (!xw || xw.getAttribute('data-nx-wm')) return; xw.setAttribute('data-nx-wm', '1');
+    const bar = xw.querySelector('.xb'); const btns = bar && bar.querySelector('div');
+    if (btns) {
+      const minB = btns.querySelector('button:not(#w-cls)');
+      if (minB) { minB.setAttribute('onclick', 'nxMin()'); minB.className = 'nx-tb'; minB.textContent = '_'; minB.setAttribute('aria-label', 'Minimize'); }
+      const mx = D.createElement('button'); mx.id = 'nx-maxb'; mx.className = 'nx-tb'; mx.textContent = '□'; mx.setAttribute('aria-label', 'Maximize'); mx.setAttribute('onclick', 'nxMax()');
+      const hp = D.createElement('button'); hp.id = 'nx-helpb'; hp.className = 'nx-tb'; hp.textContent = '?'; hp.setAttribute('aria-label', 'Help and About this program'); hp.setAttribute('onclick', 'nxAbout()');
+      const cls = byId('w-cls'); btns.insertBefore(hp, btns.firstChild); if (cls) btns.insertBefore(mx, cls); else btns.appendChild(mx);
+      if (cls) { cls.textContent = '✕'; cls.classList.add('nx-x'); }
+      btns.style.gap = '2px';
+    }
+    xw.classList.add('nx-active-w');
+    if (bar) {
+      bar.addEventListener('dblclick', (e) => { if (e.target.closest('button')) return; W.nxMax(); });
+      let drag = null;
+      bar.addEventListener('pointerdown', (e) => {
+        if (isMobile() || e.button !== 0 || e.target.closest('button') || xw.classList.contains('nx-max')) return;
+        const r = xw.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+        xw.classList.add('nx-dragging'); try { bar.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      bar.addEventListener('pointermove', (e) => { if (!drag) return; xw.style.left = Math.max(-200, Math.min(W.innerWidth - 80, e.clientX - drag.dx)) + 'px'; xw.style.top = Math.max(0, Math.min(W.innerHeight - 60, e.clientY - drag.dy)) + 'px'; });
+      const end = () => { if (!drag) return; drag = null; xw.classList.remove('nx-dragging'); saveGeo({ x: parseInt(xw.style.left, 10), y: parseInt(xw.style.top, 10) }); };
+      bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+      bar.style.touchAction = 'none'; bar.style.cursor = 'default';
+    }
+    const grip = D.createElement('div'); grip.id = 'nx-grip'; grip.setAttribute('aria-hidden', 'true'); xw.appendChild(grip);
+    let rs = null;
+    grip.addEventListener('pointerdown', (e) => { if (isMobile()) return; const r = xw.getBoundingClientRect(); rs = { x: e.clientX, y: e.clientY, w: r.width, h: r.height }; try { grip.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+    grip.addEventListener('pointermove', (e) => {
+      if (!rs) return; const w = Math.max(260, rs.w + e.clientX - rs.x), h = Math.max(160, rs.h + e.clientY - rs.y);
+      xw.style.width = w + 'px'; xw.style.maxWidth = 'none'; xw.style.height = h + 'px';
+      const wc = byId('wc'); if (wc) wc.style.maxHeight = wc.style.height = Math.max(80, h - 34) + 'px';
+    });
+    const rend = () => { if (!rs) return; rs = null; const r = xw.getBoundingClientRect(); saveGeo({ w: Math.round(r.width), h: Math.round(r.height) }); };
+    grip.addEventListener('pointerup', rend); grip.addEventListener('pointercancel', rend);
+    if (getComputedStyle(xw).position === 'static') xw.style.position = 'fixed';
+  };
+
+  /* ---------------- taskbar ---------------- */
+  const drawTasks = () => {
+    const host = byId('nx-tasks'); if (!host) return;
+    let h = '';
+    if (isMobile()) h += "<button class='nx-task" + (!E.cur || E.minimized ? ' on' : '') + "' data-t='__exp' aria-label='Explorer'><span aria-hidden='true'>📁</span><span class='t'>" + esc(E.exp ? (FOLDER_NAMES[E.exp.path[E.exp.path.length - 1]] || 'Explorer') : 'Explorer') + '</span></button>';
+    if (E.cur) h += "<button class='nx-task" + (!E.minimized ? ' on' : '') + "' data-t='" + esc(E.cur) + "' aria-pressed='" + (!E.minimized) + "'><span aria-hidden='true'>" + esc(iconOf(E.cur)) + "</span><span class='t'>" + esc(titleOf(E.cur)) + '</span></button>';
+    if (!isMobile()) E.mru.filter((k) => k !== E.cur).slice(0, 3).forEach((k) => { h += "<button class='nx-task' data-t='" + esc(k) + "' title='Reopen " + esc(titleOf(k)) + "' style='opacity:.85'><span aria-hidden='true'>" + esc(iconOf(k)) + "</span><span class='t'>" + esc(titleOf(k)) + '</span></button>'; });
+    host.innerHTML = h;
+    host.querySelectorAll('.nx-task').forEach((b) => {
+      b.onclick = () => {
+        const t = b.getAttribute('data-t');
+        if (t === '__exp') { if (E.cur && !E.minimized) W.nxMin(); return; }
+        if (t === E.cur) { if (E.minimized) W.nxRestore(); else W.nxMin(); } else W.openApp(t);
+      };
+    });
+  };
+  const setupTaskbar = () => {
+    const ft = D.querySelector('footer.xt'); if (!ft || byId('nx-tasks')) return;
+    const left = ft.children[0], tray = ft.children[1];
+    if (left) {
+      left.querySelectorAll('button').forEach((b) => { if (!b.classList.contains('xs') && b.id !== 'sw') { b.classList.add('nx-ql'); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', (b.textContent || '').trim()); b.title = (b.textContent || '').trim(); } });
+      const t = D.createElement('div'); t.id = 'nx-tasks'; t.setAttribute('role', 'toolbar'); t.setAttribute('aria-label', 'Open programs'); left.appendChild(t);
+      const st = left.querySelector('.xs'); if (st) { st.setAttribute('aria-haspopup', 'menu'); st.innerHTML = "<span class='not-italic' aria-hidden='true' style='font-size:16px'>🟢</span> start"; }
+      left.style.flex = '1'; left.style.minWidth = '0';
+    }
+    if (tray) {
+      [].slice.call(tray.children).forEach((c) => { if (c.id !== 'ck') c.style.display = 'none'; });
+      const ti = D.createElement('span'); ti.id = 'nx-tray';
+      ti.innerHTML = "<button id='nx-tr-net' aria-label='Network status'>🖧</button><button id='nx-tr-vol' aria-label='Volume'>🔊</button><button id='nx-tr-dp' aria-label='Daily Post'>📰</button>";
+      tray.insertBefore(ti, byId('ck') || null);
+      ti.querySelector('#nx-tr-net').onclick = () => W.nxBalloon(navigator.onLine === false ? 'Network cable unplugged' : 'Local Area Connection', navigator.onLine === false ? 'You are offline. Apps that need the internet will wait.' : 'Connected to the internet.');
+      ti.querySelector('#nx-tr-vol').onclick = (e) => { E.mute = !E.mute; e.currentTarget.textContent = E.mute ? '🔇' : '🔊'; try { if (W.speechSynthesis && E.mute) W.speechSynthesis.cancel(); } catch (er) {} W.nxToast(E.mute ? 'Speech muted' : 'Speech on'); };
+      ti.querySelector('#nx-tr-dp').onclick = () => W.openApp('dailypost');
+      const ck = byId('ck'); if (ck) { ck.setAttribute('role', 'button'); ck.setAttribute('tabindex', '0'); ck.setAttribute('aria-label', 'Clock, show date'); const sh = () => W.nxBalloon(new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }), 'Nexus XP time: ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); ck.onclick = sh; ck.onkeydown = (e) => { if (e.key === 'Enter') sh(); }; }
+    }
+    drawTasks();
+  };
+
+  /* ---------------- start menu ---------------- */
+  const setupStart = () => {
+    const xm = byId('xm'); if (!xm || xm.getAttribute('data-nx')) return; xm.setAttribute('data-nx', '1');
+    const cols = xm.children[1]; const left = cols && cols.children[0]; const pinned = left && left.children[0]; const right = cols && cols.children[1];
+    if (pinned && !pinned.querySelector('[data-nx-dp]')) {
+      const it = D.createElement('div'); it.className = 'menu-item font-bold text-blue-900'; it.setAttribute('data-nx-dp', '1'); it.setAttribute('role', 'menuitem'); it.setAttribute('tabindex', '0');
+      it.setAttribute('onclick', "openApp('dailypost'); nxCloseStart()");
+      it.innerHTML = "<span class='text-base'>📰</span> <div><div>Daily Post</div><div class='text-[9px] text-slate-500 font-normal'>Today on Nexus Logistics</div></div>";
+      const sep = pinned.querySelector('.border-t'); pinned.insertBefore(it, sep || pinned.children[2] || null);
+      const ex = D.createElement('div'); ex.className = 'menu-item font-bold text-blue-900'; ex.setAttribute('role', 'menuitem'); ex.setAttribute('tabindex', '0'); ex.setAttribute('onclick', "openApp('explorer'); nxCloseStart()");
+      ex.innerHTML = "<span class='text-base'>💻</span> <div><div>Explorer</div><div class='text-[9px] text-slate-500 font-normal'>Browse all programs</div></div>";
+      pinned.insertBefore(ex, it.nextSibling);
+    }
+    if (left && !byId('nx-sm-search')) {
+      const s = D.createElement('input'); s.id = 'nx-sm-search'; s.placeholder = 'Search programs…'; s.setAttribute('aria-label', 'Search programs');
+      s.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const v = s.value; s.value = ''; W.nxCloseStart(); W.nxSearch(v); } });
+      left.appendChild(s);
+    }
+    if (right) right.querySelectorAll('.menu-item').forEach((m) => {
+      const t = (m.textContent || '').trim(); const map = [[/My Documents/, "nxOpenFolder('documents')"], [/My Recent Documents/, "nxOpenFolder('dailypost')"], [/My Computer/, "nxOpenFolder('mycomputer')"], [/^\W*Search/, 'nxSearch()']];
+      map.forEach(([r, f]) => { if (r.test(t)) m.setAttribute('onclick', f + '; nxCloseStart()'); });
+    });
+    xm.querySelectorAll('.menu-item').forEach((m) => { if (!m.getAttribute('role')) m.setAttribute('role', 'menuitem'); if (!m.getAttribute('tabindex')) m.setAttribute('tabindex', '0'); });
+    xm.addEventListener('keydown', (e) => {
+      const it = e.target.closest && e.target.closest('.menu-item'); if (!it) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.click(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const all = [].slice.call(xm.querySelectorAll('.menu-item')).filter((x) => x.offsetParent !== null || !x.closest('#all-progs-menu')); const i = all.indexOf(it); const n = all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; if (n) n.focus(); }
+    });
+  };
+  W.nxCloseStart = function () { const m = byId('xm'); if (m) m.style.display = 'none'; };
+  W.nxOpenFolder = function (f) {
+    if (isMobile() && E.exp) { try { W.cls(); } catch (e) {} E.exp.go(f === 'desktop' ? ['desktop'] : ['desktop', f]); return; }
+    E.pendingFolder = f; W.openApp('explorer');
+  };
+
+  /* ---------------- desktop icons (wide screens) ---------------- */
+  const setupDesk = () => {
+    if (byId('nx-desk')) return;
+    const d = D.createElement('nav'); d.id = 'nx-desk'; d.setAttribute('aria-label', 'Desktop icons');
+    const items = [['💻', 'My Computer', "nxOpenFolder('mycomputer')"], ['📁', 'My Documents', "nxOpenFolder('documents')"], ['📰', 'Daily Post', "openApp('dailypost')"], ['🧭', 'Internet Explorer', "openApp('ie')"], ['🗑', 'Recycle Bin', "nxOpenFolder('recycle')"]];
+    d.innerHTML = items.map((x) => "<button class='nx-dicon' ondblclick=\"" + x[2] + "\" onkeydown=\"if(event.key==='Enter'){" + x[2] + "}\" aria-label='" + x[1] + "'><span class='e' aria-hidden='true'>" + x[0] + "</span><span>" + x[1] + '</span></button>').join('');
+    d.querySelectorAll('.nx-dicon').forEach((b) => { b.addEventListener('click', (e) => { if (e.pointerType === 'touch') b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }); });
+    D.body.appendChild(d);
+  };
+
+  /* ---------------- Luna toggle ---------------- */
+  const otherEra = () => { const b = D.body; const de = b.getAttribute('data-era') || D.documentElement.getAttribute('data-era'); if (de && de !== 'xp') return true; return /\b(era-(vista|7|win7|8|81|seven|eight)|win11-mode)\b/.test(b.className); };
+  W.NX_LUNA = {
+    on() { LS.set('nx_luna', 1); D.body.classList.add('nx-luna'); },
+    off() { LS.set('nx_luna', 0); D.body.classList.remove('nx-luna'); },
+    toggle() { if (D.body.classList.contains('nx-luna')) this.off(); else this.on(); },
+    sync() { const want = LS.get('nx_luna', 1) && !otherEra(); D.body.classList.toggle('nx-luna', !!want); }
+  };
+  W.nxReduceMotion = function (on) { const v = on == null ? !D.body.classList.contains('nx-rm') : !!on; D.body.classList.toggle('nx-rm', v); LS.set('nx_rm', v ? 1 : 0); W.nxToast('Reduce motion ' + (v ? 'on' : 'off')); };
+
+  /* ---------------- mobile shell ---------------- */
+  const wantMobile = () => {
+    const o = LS.get('nx_mobile', null); if (o === 'desktop') return false; if (o === 'explorer') return true;
+    if (D.body.classList.contains('desktop-forced')) return false;
+    let touch = false; try { touch = W.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) {}
+    return W.innerWidth <= 700 || touch;
+  };
+  const buildMobileShell = () => {
+    let sh = byId('nx-exp');
+    if (!sh) {
+      sh = D.createElement('section'); sh.id = 'nx-exp'; sh.className = 'xw'; sh.setAttribute('aria-label', 'Explorer');
+      sh.innerHTML = "<div class='nx-xb'><span id='nx-exp-t' style='display:flex;gap:6px;align-items:center'><span aria-hidden='true'>📁</span><span>Desktop</span></span><span style='display:flex;gap:2px'><button class='nx-tb' aria-label='Search' onclick='nxSearch()' style='width:36px;height:36px'>🔍</button><button class='nx-tb nx-x' aria-label='Go to Desktop' onclick=\"nxOpenFolder('desktop')\" style='width:36px;height:36px'>✕</button></span></div><div id='nx-exp-body' style='flex:1;display:flex;min-height:0'></div>";
+      D.body.appendChild(sh);
+      const bodyEl = byId('nx-exp-body');
+      E.exp = new Explorer(bodyEl, {
+        id: 'nxm', useHistory: true,
+        onTitle: (name, f) => { const t = byId('nx-exp-t'); if (t) t.innerHTML = "<span aria-hidden='true'>" + (f === 'desktop' ? '🖥' : f === 'mycomputer' ? '💻' : '📁') + '</span><span>' + esc(name) + '</span>'; try { D.title = name + ' · Nexus XP'; } catch (e) {} drawTasks(); },
+        onNav: (path, replace) => { try { const st = { nx: 'folder', path: path }; if (replace) history.replaceState(st, ''); else history.pushState(st, ''); } catch (e) {} }
+      });
+      E.exp.el.exp.style.flex = '1';
+      try { history.replaceState({ nx: 'folder', path: ['desktop'] }, ''); } catch (e) {}
+    }
+    return sh;
+  };
+  W.nxSetMobile = function (on) {
+    LS.set('nx_mobile', on ? 'explorer' : 'desktop');
+    applyMode();
+  };
+  const applyMode = () => {
+    const m = wantMobile(); D.body.classList.toggle('nx-mobile', m);
+    D.body.classList.toggle('nx-wide', W.innerWidth >= 1320);
+    if (m) { buildMobileShell(); try { const vp = byId('vp'); if (vp && !D.body.classList.contains('desktop-forced')) vp.setAttribute('content', 'width=device-width,initial-scale=1,viewport-fit=cover'); } catch (e) {} }
+    drawTasks();
+  };
+  W.addEventListener('popstate', (e) => {
+    if (!isMobile()) return;
+    const st = e.state || { nx: 'folder', path: ['desktop'] };
+    if (E.expectPop) { E.expectPop = false; if (st.nx === 'folder' && E.exp) E.exp.go(st.path || ['desktop'], true, true); return; }
+    const xw = byId('xw');
+    if (E.cur && xw && (xw.style.display !== 'none' || E.minimized) && st.nx !== 'app') { E.fromPop = true; try { W.cls(); } catch (er) {} E.fromPop = false; }
+    if (st.nx === 'folder' && E.exp) { E.exp.go(st.path || ['desktop'], true, true); }
+    else if (st.nx === 'app' && st.k && st.k !== E.cur) { E.fromPop = true; try { W.openApp(st.k); } catch (er) {} E.fromPop = false; }
+  });
+
+  /* ---------------- a11y + lazy media in windows ---------------- */
+  const humanize = (s) => String(s || '').replace(/^(init|on)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
+  const a11yPass = (root) => {
+    if (!root || !root.querySelectorAll) return;
+    try {
+      root.querySelectorAll('button:not([aria-label])').forEach((b) => {
+        const txt = (b.textContent || '').replace(/[^\w]/g, '');
+        if (txt.length >= 2) return;
+        const lab = b.getAttribute('title') || humanize(((b.getAttribute('onclick') || '').match(/([A-Za-z_$][\w$]*)\s*\(/) || [])[1]) || (b.textContent || '').trim();
+        if (lab) b.setAttribute('aria-label', lab);
+      });
+      root.querySelectorAll('img:not([alt])').forEach((i) => i.setAttribute('alt', ''));
+      root.querySelectorAll('img:not([loading])').forEach((i) => i.setAttribute('loading', 'lazy'));
+      root.querySelectorAll('iframe').forEach((f) => { if (!f.getAttribute('loading')) f.setAttribute('loading', 'lazy'); if (!f.getAttribute('title')) f.setAttribute('title', 'Embedded page'); });
+      root.querySelectorAll('input:not([aria-label]):not([id]),textarea:not([aria-label]):not([id]),select:not([aria-label]):not([id])').forEach((i) => { const p = i.getAttribute('placeholder'); if (p) i.setAttribute('aria-label', p); });
+      root.querySelectorAll('canvas:not([aria-label])').forEach((c) => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', (E.cur ? titleOf(E.cur) : 'Program') + ' display'); });
+    } catch (e) {}
+  };
+
+  /* ---------------- lazy loader ---------------- */
+  const LAZY = {};
+  W.nxLazy = function (src) {
+    if (LAZY[src]) return LAZY[src];
+    LAZY[src] = new Promise((res, rej) => { try { const s = D.createElement('script'); s.src = src; s.async = true; s.onload = () => res(true); s.onerror = () => { delete LAZY[src]; rej(new Error('Could not load ' + src)); }; (D.head || D.body).appendChild(s); } catch (e) { rej(e); } });
+    return LAZY[src];
+  };
+  const isStub = (f) => typeof f === 'function' && /note\(n\)/.test(String(f));
+  const fixStubs = () => {
+    if (isStub(W.initSql) || typeof W.initSql !== 'function') {
+      W.initSql = async function () {
+        try {
+          if (typeof W.initSqlJs !== 'function') await W.nxLazy('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js');
+          if (!W.NX_SQL) W.NX_SQL = await W.initSqlJs({ locateFile: (f) => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/' + f });
+          if (!W.NX_DB) W.NX_DB = new W.NX_SQL.Database();
+          return W.NX_DB;
+        } catch (e) { W.nxToast('SQL engine could not load (offline?)', 'err'); return null; }
+      };
+    }
+    // Any other leftover stub: keep it non-fatal but say something useful.
+    Object.keys(W).forEach((k) => { try { if (k !== 'initSql' && isStub(W[k])) { E.issues.push({ app: '(global)', error: 'stub ' + k }); const nm = k; W[k] = function () { W.nxToast(humanize(nm) + ' is not available in this program yet.'); }; } } catch (e) {} });
+  };
+
+  /* ---------------- APPS: dailypost + explorer ---------------- */
+  const addApps = () => {
+    if (!hasApps()) return;
+    APPS.dailypost = {
+      l: 'Daily Post', t: 'Daily Post · Nexus Logistics',
+      help: 'Shows the newest post from this blog, with older posts in the Archive list. New posts appear here as soon as they are published to the blog.',
+      h: "<div class='nx-dp'><nav class='ls' id='nx-dp-ls' aria-label='Posts'></nav><article class='rd' id='nx-dp-rd' aria-live='polite'></article></div><div style='display:flex;gap:6px;margin-top:6px'><button class='nx-btn' onclick='nxDailyPost.refresh()'>⟳ Refresh</button><button class='nx-btn' onclick=\"nxOpenFolder('dailypost')\">🗄 Archive folder</button></div>",
+      mount() { DP.render(); if (!DP.posts.length) { DP.load().then(() => { if (E.cur === 'dailypost') { const keep = DP.sel; DP.sel = Math.min(keep, Math.max(0, DP.posts.length - 1)); DP.render(); } }); } }
+    };
+    DP.refresh = async function () { try { sessionStorage.removeItem('nx_dp'); } catch (e) {} DP.posts = []; DP.sel = 0; DP.render(); await DP.load(); DP.render(); };
+    APPS.explorer = {
+      l: 'Explorer', t: 'My Computer',
+      help: 'Browse every program by folder. Double-click or press Enter on an icon to open it; Backspace goes back.',
+      h: "<div id='nx-dexp' style='height:420px;display:flex'></div>",
+      mount() {
+        const host = byId('nx-dexp'); if (!host) return;
+        const f = E.pendingFolder; E.pendingFolder = null;
+        const ex = new Explorer(host, { id: 'nxd', path: f ? (f === 'desktop' ? ['desktop'] : ['desktop', f]) : ['desktop', 'mycomputer'], onTitle: (name) => { const t = byId('wt'); if (t) t.innerText = name; } });
+        ex.el.exp.style.flex = '1';
+        const wc = byId('wc'); if (wc && wc.style.height) host.style.height = (parseInt(wc.style.height, 10) - 24) + 'px';
+      }
+    };
+  };
+
+  /* ---------------- wrap openApp / cls ---------------- */
+  const wrap = () => {
+    const origOpen = W.openApp, origCls = W.cls;
+    if (typeof origOpen !== 'function' || origOpen.__nx) return;
+    const open = function (id) {
+      const A = appsObj();
+      if (!A[id]) { W.nxToast('That program is not installed: ' + id, 'err'); return; }
+      try { brandApps(); } catch (e) {}
+      E.cur = id; E.minimized = false;
+      E.mru = [id].concat(E.mru.filter((k) => k !== id)).slice(0, 8); LS.set('nx_mru', E.mru);
+      try { origOpen(id); } catch (err) { console.warn('openApp(' + id + ') failed', err); crashView(id, err); }
+      try { applyGeo(id); const b = byId('nx-maxb'); const xw = byId('xw'); if (b && xw) b.textContent = xw.classList.contains('nx-max') ? '❐' : '□'; } catch (e) {}
+      const wc = byId('wc');
+      try { brandTree(byId('wt')); brandTree(wc); a11yPass(wc); } catch (e) {}
+      try { if (wc) wc.setAttribute('aria-label', titleOf(id)); } catch (e) {}
+      if (isMobile() && !E.fromPop) { try { if (history.state && history.state.nx === 'app') history.replaceState({ nx: 'app', k: id, path: E.exp ? E.exp.path : ['desktop'] }, ''); else history.pushState({ nx: 'app', k: id, path: E.exp ? E.exp.path : ['desktop'] }, ''); } catch (e) {} }
+      try { W.nxCloseStart(); } catch (e) {}
+      drawTasks();
+    };
+    open.__nx = true;
+    W.openApp = open;
+    try { openApp = open; } catch (e) {}
+    const close = function () {
+      const was = E.cur; E.cur = null; E.minimized = false;
+      try { origCls(); } catch (err) { console.warn('cls failed', err); const xw = byId('xw'); if (xw) xw.style.display = 'none'; }
+      drawTasks();
+      if (isMobile() && was && !E.fromPop) { try { if (history.state && history.state.nx === 'app') { E.expectPop = true; history.back(); } } catch (e) {} }
+      try { if (isMobile() && E.exp) { const f = E.exp.el.ct.querySelector('.ico'); if (f) f.focus({ preventScroll: true }); } } catch (e) {}
+    };
+    if (typeof origCls === 'function') { W.cls = close; try { cls = close; } catch (e) {} }
+  };
+
+  /* ---------------- keyboard ---------------- */
+  let at = null;
+  const altTabShow = (step) => {
+    const list = E.mru.filter((k) => appsObj()[k]); if (!list.length) return;
+    let box = byId('nx-alttab'); if (!box) { box = D.createElement('div'); box.id = 'nx-alttab'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Switch program'); D.body.appendChild(box); }
+    if (!at) at = { i: list.length > 1 ? 1 : 0, list }; else at.i = (at.i + step + at.list.length) % at.list.length;
+    box.innerHTML = "<div class='row'>" + at.list.map((k, i) => "<div class='it" + (i === at.i ? ' sel' : '') + "' role='option' aria-selected='" + (i === at.i) + "'>" + esc(iconOf(k)) + '</div>').join('') + "</div><div class='cap'>" + esc(titleOf(at.list[at.i])) + '</div>';
+    box.style.display = 'block'; say(titleOf(at.list[at.i]));
+  };
+  const altTabCommit = () => { const box = byId('nx-alttab'); if (box) box.style.display = 'none'; if (!at) return; const k = at.list[at.i]; at = null; if (k === E.cur && E.minimized) W.nxRestore(); else if (k !== E.cur) W.openApp(k); };
+  const keys = () => {
+    D.addEventListener('keydown', (e) => {
+      if (e.altKey && (e.key === 'F4')) { e.preventDefault(); if (E.cur) W.cls(); return; }
+      if (e.altKey && (e.key === 'Tab' || e.key === '`')) { e.preventDefault(); altTabShow(e.shiftKey ? -1 : 1); return; }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); W.nxSearch(); return; }
+      if (e.key === 'F1' && E.cur) { e.preventDefault(); W.nxAbout(); }
+    }, true);
+    D.addEventListener('keyup', (e) => { if (e.key === 'Alt' && at) altTabCommit(); }, true);
+    W.addEventListener('blur', () => { if (at) { const b = byId('nx-alttab'); if (b) b.style.display = 'none'; at = null; } });
+  };
+
+  /* ---------------- offline banner ---------------- */
+  const setupOffline = () => {
+    if (!byId('nx-offline')) { const b = D.createElement('div'); b.id = 'nx-offline'; b.setAttribute('role', 'status'); b.textContent = '⚠ You are offline. Programs that need the internet will show saved or sample data until the connection returns.'; D.body.appendChild(b); }
+    const upd = (announce) => { const off = navigator.onLine === false; D.body.classList.toggle('nx-off', off); const n = byId('nx-tr-net'); if (n) n.textContent = off ? '⛔' : '🖧'; if (announce) W.nxBalloon(off ? 'Network cable unplugged' : 'Local Area Connection', off ? 'You are offline.' : 'Connected again. Programs can reach the internet.', 5000, off ? 'err' : ''); };
+    W.addEventListener('online', () => upd(true)); W.addEventListener('offline', () => upd(true)); upd(false);
+  };
+
+  /* ---------------- observe window content for branding/a11y ---------------- */
+  const observe = () => {
+    const wc = byId('wc'); if (!wc || typeof MutationObserver === 'undefined') return;
+    let t = null;
+    new MutationObserver(() => { if (t) return; t = setTimeout(() => { t = null; brandTree(wc); a11yPass(wc); }, 400); }).observe(wc, { childList: true, subtree: true });
+    new MutationObserver(() => W.NX_LUNA.sync()).observe(D.body, { attributes: true, attributeFilter: ['class', 'data-era'] });
+  };
+
+  /* ---------------- boot ---------------- */
+  const boot = () => {
+    try { injectCSS(); } catch (e) {}
+    try { if (!byId('nx-bliss')) { const b = D.createElement('div'); b.id = 'nx-bliss'; b.setAttribute('aria-hidden', 'true'); D.body.insertBefore(b, D.body.firstChild); } } catch (e) {}
+    try { W.NX_LUNA.sync(); } catch (e) {}
+    try { if (LS.get('nx_rm', 0)) D.body.classList.add('nx-rm'); } catch (e) {}
+    try { E.mru = LS.get('nx_mru', []).filter((k) => appsObj()[k]); } catch (e) {}
+    [addApps, fixStubs, brandApps, scanIcons, wrap, setupWindow, setupTaskbar, setupStart, setupDesk, setupOffline, keys, observe, applyMode].forEach((f) => { try { f(); } catch (e) { console.warn('enhance step failed', f.name, e); E.issues.push({ app: '(enhance)', error: f.name + ': ' + e }); } });
+    try { brandTree(D.querySelector('footer.xt')); brandTree(byId('xm')); brandTree(byId('main-core-container')); brandTree(D.querySelector('header')); } catch (e) {}
+    try { a11yPass(D.querySelector('footer.xt')); } catch (e) {}
+    let rt = null; W.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { try { applyMode(); } catch (e) {} }, 200); });
+    W.addEventListener('unhandledrejection', onAsyncErr); W.addEventListener('error', onAsyncErr);
+    try { if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem('nx_tip')) { sessionStorage.setItem('nx_tip', '1'); setTimeout(() => W.nxBalloon('Welcome to Nexus XP', isMobile() ? 'Tap a folder to browse. Your Back button goes up a folder or closes a program.' : 'Ctrl+K finds any program. Double-click a title bar to maximize.', 7000), 2500); } } catch (e) {}
+    try { if (/^https?:$/.test(location.protocol)) setTimeout(() => { DP.load().then(() => { if (E.exp && E.exp.path[E.exp.path.length - 1] === 'dailypost') E.exp.go(E.exp.path, true, true); }); }, 3000); } catch (e) {}
+    E.ready = true;
+  };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+    } catch (e) { console.warn("module enhance failed", e); }
+
     /* ===== refresh Start menu with module apps ===== */
     try { const NX_ML = document.getElementById('ml') || document.getElementById('all-progs-menu');
       if (NX_ML) Object.entries(APPS).forEach(([k, a]) => { if (NX_ML.innerHTML.indexOf('openApp("' + k + '")') >= 0 || NX_ML.innerHTML.indexOf("openApp('" + k + "')") >= 0) return;
