@@ -11236,13 +11236,15 @@ body.nx-mobile #nx-balloons{bottom:48px}
 
     /* ===== MODULE: nxshop ===== */
     try {
-/* nxshop.js 1.0 - O'WAKA'S in-page shop for nexus-logistics.blogspot.com (.space XP desktop)
-   Pinned right-side Material Design 3 gadget (bottom sheet on phones) on the Shopify Storefront API.
+/* nxshop.js 1.1 (v11) - O'WAKA'S in-page shop for nexus-logistics.blogspot.com (.space XP desktop)
+   Pinned right-side Material Design 1 (2014: paper cards, z-depth shadows, ripple, 8dp grid) gadget,
+   bottom sheet on phones, with a "Gear for your track" strip tied to Mastery XP tracks. Shopify Storefront API.
    Uses window.Gundam.Material (FFX scheme + ripple) when gundam.js is loaded first; otherwise it injects
    its own copy of the FFX tokens, so it never depends on load order. Docs: out/docs/NXSHOP.md */
 (function () {
   if (window.NXShop && window.NXShop.version) return;
   'use strict';
+  var NXS_VARIANT = 'md1-ffx-xp'; /* theme variant (Material Design 1) */
   /* ================= config ================= */
   var NX_SHOP_DOMAIN = 'ry04y8-1a.myshopify.com';
   var NX_SHOP_API = 'https://' + NX_SHOP_DOMAIN + '/api/2025-01/graphql.json';
@@ -11261,11 +11263,27 @@ body.nx-mobile #nx-balloons{bottom:48px}
   GROUPS.forEach(function (g) { GROUP_BY_TITLE[g.label.toLowerCase()] = g.id; GROUP_BY_TITLE[g.id] = g.id; });
   GROUP_BY_TITLE['car tech'] = 'car-tech'; GROUP_BY_TITLE['game gear'] = 'game-gear';
 
+  /* Gear for your track: the Mastery XP tracks (mastery.js) mapped to shop collections, plus the Steam lounge */
+  var TRACKS = [
+    { id: 'lah', label: 'Language Arts / History', gear: 'Dash cams & road logs', groups: ['car-tech'] },
+    { id: 'msc', label: 'Maths / Science', gear: 'Volts, amps & charging', groups: ['car-batteries', 'alternators'] },
+    { id: 'civ', label: 'Civics I & II', gear: 'Road-ready seating', groups: ['car-seating'] },
+    { id: 'div', label: 'Divinity I, II & III', gear: 'Quiet-cabin comfort', groups: ['car-seating', 'car-tech'] },
+    { id: 'steam', label: 'Steam lounge', gear: 'FFX / FFVIII game gear', groups: ['game-gear'] }
+  ];
+  function masteryFocus() {
+    try { if (window.NXMastery && typeof window.NXMastery.focus === 'function') return window.NXMastery.focus() || null; } catch (e) {}
+    try { var j = JSON.parse(lsGet('nx_mastery_v1') || 'null'); return (j && j.focus) || null; } catch (e) { return null; }
+  }
+
   /* FFX dark scheme (copied from Gundam.Material tokens({theme:'ffx'}), used when Gundam is absent) */
   var FFX = {"primary":"#c9d6ff","on-primary":"#0e1c60","primary-container":"#3a5bd0","on-primary-container":"#ffffff","secondary":"#b9c6ee","on-secondary":"#1f3050","secondary-container":"#384668","on-secondary-container":"#d9e2ff","tertiary":"#ffe98a","on-tertiary":"#0e1c60","tertiary-container":"#504700","on-tertiary-container":"#f8e284","error":"#ffb4a1","on-error":"#630e00","error-container":"#920500","on-error-container":"#ffdad1","surface":"#0b1650","surface-dim":"#0b1650","surface-bright":"#2b46c0","surface-container-lowest":"#060d3a","surface-container-low":"#0e1c60","surface-container":"#14247a","surface-container-high":"#18288a","surface-container-highest":"#22349a","on-surface":"#ffffff","surface-variant":"#47445a","on-surface-variant":"#c4d0f7","background":"#0b1650","on-background":"#e4e0f3","outline":"#8fa2e6","outline-variant":"#34479e","inverse-surface":"#e4e0f3","inverse-on-surface":"#312f3d","inverse-primary":"#3a5bd0","shadow":"#000000","scrim":"#000000","surface-tint":"#6a8cff"};
-  var TYPE = { 'title-large': [22, 28, 400, 0], 'title-medium': [16, 24, 500, 0.15], 'title-small': [14, 20, 500, 0.1], 'body-large': [16, 24, 400, 0.5], 'body-medium': [14, 20, 400, 0.25], 'body-small': [12, 16, 400, 0.4], 'label-large': [14, 20, 500, 0.1], 'label-medium': [12, 16, 500, 0.5], 'headline-small': [24, 32, 400, 0] };
-  var ELEV = ['none', '0 1px 2px 0 rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15)', '0 1px 2px 0 rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15)', '0 1px 3px 0 rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)', '0 2px 3px 0 rgba(0,0,0,.3),0 6px 10px 4px rgba(0,0,0,.15)', '0 4px 4px 0 rgba(0,0,0,.3),0 8px 12px 6px rgba(0,0,0,.15)'];
-  var SHAPE = { 'extra-small': '4px', small: '8px', medium: '12px', large: '16px', 'extra-large': '28px', full: '9999px' };
+  /* Material Design 1 (2014) type scale: Title 20 medium, Subhead 16, Body 14, Caption 12, Button 14 medium caps */
+  var TYPE = { 'title-large': [20, 28, 500, 0.25], 'title-medium': [16, 24, 400, 0.15], 'title-small': [14, 20, 500, 0.1], 'body-large': [16, 24, 400, 0.15], 'body-medium': [14, 20, 400, 0.25], 'body-small': [12, 16, 400, 0.4], 'label-large': [14, 20, 500, 0.5], 'label-medium': [12, 16, 500, 0.4], 'headline-small': [24, 32, 400, 0] };
+  /* MD1 z-depth shadows (paper on paper: key light + ambient light) */
+  var ELEV = ['none', '0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.12),0 1px 5px 0 rgba(0,0,0,.2)', '0 4px 5px 0 rgba(0,0,0,.14),0 1px 10px 0 rgba(0,0,0,.12),0 2px 4px -1px rgba(0,0,0,.3)', '0 8px 17px 2px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12),0 5px 5px -3px rgba(0,0,0,.2)', '0 16px 24px 2px rgba(0,0,0,.14),0 6px 30px 5px rgba(0,0,0,.12),0 8px 10px -7px rgba(0,0,0,.2)', '0 24px 38px 3px rgba(0,0,0,.14),0 9px 46px 8px rgba(0,0,0,.12),0 11px 15px -7px rgba(0,0,0,.2)'];
+  /* MD1 shape: 2dp paper corners everywhere; pills only for chips, circles for FAB and icon buttons */
+  var SHAPE = { 'extra-small': '2px', small: '2px', medium: '2px', large: '2px', 'extra-large': '2px', full: '2px', pill: '16px', circle: '50%' };
 
   var ICONS = {
     search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
@@ -11334,15 +11352,15 @@ body.nx-mobile #nx-balloons{bottom:48px}
     Object.keys(SHAPE).forEach(function (k) { v.push('--gm-sys-shape-corner-' + k + ':' + SHAPE[k]); });
     v.push('--gm-sys-state-hover-opacity:.08', '--gm-sys-state-focus-opacity:.10', '--gm-sys-state-pressed-opacity:.10', '--gm-sys-state-dragged-opacity:.16');
     v.push('--gm-sys-motion-easing-standard:cubic-bezier(0.2,0,0,1)', '--gm-sys-motion-easing-emphasized-decelerate:cubic-bezier(0.05,0.7,0.1,1)', '--gm-sys-motion-duration-short4:200ms', '--gm-sys-motion-duration-medium2:300ms', '--gm-sys-motion-duration-medium4:400ms');
-    v.push("--gm-ref-typeface-plain:'Roboto Flex','Roboto',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif");
+    v.push("--gm-ref-typeface-plain:Roboto,'Roboto Flex','Helvetica Neue',system-ui,-apple-system,'Noto Sans',Arial,sans-serif");
     return v.join(';');
   }
   function css() {
     var C = function (r) { return 'var(--gm-sys-color-' + r + ')'; };
     var A = function (r, a) { return 'rgba(var(--gm-sys-color-' + r + '-rgb),' + a + ')'; };
     var TY = function (k) { return 'font-family:var(--gm-ref-typeface-plain);font-size:var(--gm-sys-typescale-' + k + '-size);line-height:var(--gm-sys-typescale-' + k + '-line-height);font-weight:var(--gm-sys-typescale-' + k + '-weight);letter-spacing:var(--gm-sys-typescale-' + k + '-tracking)'; };
-    var EL = function (n) { return 'box-shadow:var(--gm-sys-elevation-level' + n + ')'; };
-    var SH = function (k) { return 'var(--gm-sys-shape-corner-' + k + ')'; };
+    var EL = function (n) { return 'box-shadow:' + ELEV[n]; };
+    var SH = function (k) { return SHAPE[k]; };
     var T = 'var(--gm-sys-motion-duration-short4) var(--gm-sys-motion-easing-standard)';
     var S = '.nxs-scope';
     return [
@@ -11359,7 +11377,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
       S + ' .nxs-sl:hover::before{opacity:var(--gm-sys-state-hover-opacity)}' + S + ' .nxs-sl:focus-visible::before{opacity:var(--gm-sys-state-focus-opacity)}' + S + ' .nxs-sl:active::before{opacity:var(--gm-sys-state-pressed-opacity)}',
       S + ' .nxs-wave{position:absolute;border-radius:50%;background:currentColor;opacity:.12;transform:scale(0);pointer-events:none;animation:nxs-rip var(--gm-sys-motion-duration-medium4) var(--gm-sys-motion-easing-emphasized-decelerate) forwards}',
       '@keyframes nxs-rip{to{transform:scale(1);opacity:0}}',
-      /* focus ring (MD3: 3px secondary outline, 2px offset) */
+      /* focus ring: 3px secondary outline, 2px offset (kept from the accessible build) */
       S + ' :focus{outline:none}' + S + ' :focus-visible{outline:3px solid ' + C('secondary') + ';outline-offset:2px}',
       S + ' input:focus-visible{outline:none}',
       /* buttons */
@@ -11383,7 +11401,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
       /* desktop side sheet */
       S + '.nxs-side{top:0;right:0;bottom:var(--nxs-inset);width:360px;max-width:100vw}',
       S + '.nxs-side .nxs-frame{border-radius:' + SH('large') + ' 0 0 ' + SH('large') + '}',
-      S + '.nxs-side .nxs-body{border-radius:14px 0 0 14px}',
+      S + '.nxs-side .nxs-body{border-radius:2px 0 0 2px}',
       S + '.nxs-side.nxs-collapsed{width:80px}',
       /* phone bottom sheet */
       S + '.nxs-sheet{left:0;right:0;bottom:var(--nxs-inset);height:var(--nxs-sheet-h,88vh);max-height:calc(100vh - var(--nxs-inset) - 24px)}',
@@ -11391,12 +11409,12 @@ body.nx-mobile #nx-balloons{bottom:48px}
       S + '.nxs-sheet.nxs-collapsed .nxs-body{flex-direction:row}',
       S + '.nxs-sheet.nxs-dragging{transition:none}',
       S + '.nxs-sheet .nxs-frame{border-radius:' + SH('extra-large') + ' ' + SH('extra-large') + ' 0 0;padding-bottom:0}',
-      S + '.nxs-sheet .nxs-body{border-radius:25px 25px 0 0}',
+      S + '.nxs-sheet .nxs-body{border-radius:2px 2px 0 0}',
       S + ' .nxs-handle{display:none;align-items:center;justify-content:center;width:100%;min-height:48px;touch-action:none;cursor:grab;flex:none}',
       S + '.nxs-sheet.nxs-collapsed .nxs-handle{display:none}',
       S + ' .nxs-handle span{width:32px;height:4px;border-radius:2px;background:' + C('on-surface-variant') + ';opacity:.6}',
       S + '.nxs-sheet .nxs-handle{display:flex}',
-      S + ' .nxs-peek{display:none;align-items:center;justify-content:flex-start;gap:var(--nxs-s1);padding:var(--nxs-s1) var(--nxs-s1) 0 var(--nxs-s2);flex:1;width:100%;text-align:left;touch-action:none;' + TY('title-medium') + ';border-radius:25px 25px 0 0}',
+      S + ' .nxs-peek{display:none;align-items:center;justify-content:flex-start;gap:var(--nxs-s1);padding:var(--nxs-s1) var(--nxs-s1) 0 var(--nxs-s2);flex:1;width:100%;text-align:left;touch-action:none;' + TY('title-medium') + ';border-radius:2px 2px 0 0}',
       S + ' .nxs-peek::after{content:"";position:absolute;top:6px;left:50%;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:' + C('on-surface-variant') + ';opacity:.6}',
       S + '.nxs-sheet.nxs-collapsed .nxs-peek{display:flex}',
       S + ' .nxs-peek .nxs-grow{flex:1}',
@@ -11404,7 +11422,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
       S + '.nxs-page,' + S + '.nxs-gadget{position:relative;z-index:auto;width:100%}',
       S + '.nxs-gadget{position:sticky;top:16px;max-height:calc(100vh - 32px)}',
       S + '.nxs-page .nxs-frame,' + S + '.nxs-gadget .nxs-frame{border-radius:' + SH('large') + '}',
-      S + '.nxs-page .nxs-body,' + S + '.nxs-gadget .nxs-body{border-radius:14px}',
+      S + '.nxs-page .nxs-body,' + S + '.nxs-gadget .nxs-body{border-radius:2px}',
       S + '.nxs-page .nxs-grid{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}',
       S + '.nxs-gadget .nxs-scroll{max-height:560px}',
       /* rail (collapsed desktop / gadget) */
@@ -11521,6 +11539,36 @@ body.nx-mobile #nx-balloons{bottom:48px}
       S + ' .nxs-snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nxs-inset) + var(--nxs-snack-lift,0px) + 16px);max-width:min(560px,calc(100vw - 32px));min-height:48px;display:flex;align-items:center;gap:var(--nxs-s1);padding:var(--nxs-s1) var(--nxs-s1) var(--nxs-s1) var(--nxs-s2);border-radius:' + SH('extra-small') + ';background:' + C('inverse-surface') + ';color:' + C('inverse-on-surface') + ';' + TY('body-medium') + ';' + EL(3) + '}',
       S + ' .nxs-snack .nxs-btn-text{color:' + C('inverse-primary') + '}',
       S + ' .nxs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+      /* ===== Material Design 1 (2014) layer, theme variant set by NXS_VARIANT ===== */
+      S + ' .nxs-btn{text-transform:uppercase;letter-spacing:.5px;font-weight:500;border-radius:2px}',
+      S + ' .nxs-btn-filled{' + EL(1) + '}' + S + ' .nxs-btn-filled:hover,' + S + ' .nxs-btn-filled:focus-visible{' + EL(2) + '}' + S + ' .nxs-btn-filled:active{' + EL(3) + '}',
+      S + ' .nxs-btn-tonal{' + EL(1) + '}',
+      S + ' .nxs-ib{border-radius:50%}',
+      S + ' .nxs-fab{border-radius:50%;' + EL(2) + '}' + S + ' .nxs-fab:hover{' + EL(3) + '}' + S + ' .nxs-fab:active{' + EL(4) + '}',
+      S + ' .nxs-chip > span{border-radius:16px}',
+      S + ' .nxs-chip.nxs-sl::before{border-radius:16px}',
+      S + ' .nxs-card{border-radius:2px;transition:box-shadow ' + T + '}' + S + ' .nxs-card:hover,' + S + ' .nxs-card:focus-visible{' + EL(3) + '}',
+      S + ' .nxs-card .nxs-thumb{border-radius:2px 2px 0 0}',
+      S + ' .nxs-bar{background:' + C('surface-container') + ';' + EL(1) + '}' + S + ' .nxs-bar.nxs-raised{' + EL(2) + '}',
+      S + ' .nxs-search{border-radius:2px;' + EL(1) + '}',
+      S + ' .nxs-dialog{' + EL(5) + '}' + S + ' .nxs-cart{' + EL(4) + '}' + S + ' .nxs-menu{' + EL(2) + '}' + S + ' .nxs-snack{border-radius:2px}',
+      S + ' .nxs-wave{opacity:.2}',
+      /* ===== Gear for your track: Mastery tracks -> shop collections. FFX blue paper inside an FFVIII silver bevel, FFVIII hand cursor ===== */
+      S + ' .nxs-gear{flex:none;padding:0 var(--nxs-s2) var(--nxs-s1)}',
+      S + ' .nxs-gear-h{display:flex;align-items:center;justify-content:space-between;gap:var(--nxs-s1);margin:0 0 var(--nxs-s1);' + TY('label-medium') + ';text-transform:uppercase;letter-spacing:1px;color:' + C('on-surface-variant') + '}',
+      S + ' .nxs-gear-row{display:flex;gap:var(--nxs-s1);overflow-x:auto;scrollbar-width:none;padding:4px 4px 8px;margin:0 -4px}',
+      S + ' .nxs-gear-row::-webkit-scrollbar{display:none}',
+      S + ' .nxs-gt{flex:0 0 152px;min-height:64px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:var(--nxs-s1) var(--nxs-s2) var(--nxs-s1) 24px;text-align:left;border-radius:2px;color:#ffffff;background:linear-gradient(160deg,#2b46c0 0%,#14247a 60%,#0e1c60 100%);box-shadow:inset 1px 1px 0 rgba(244,246,251,.85),inset -1px -1px 0 rgba(40,48,70,.9),inset 0 0 0 2px #8d95a8,' + ELEV[1] + ';transition:box-shadow ' + T + '}',
+      S + ' .nxs-gt:hover,' + S + ' .nxs-gt:focus-visible{box-shadow:inset 1px 1px 0 rgba(244,246,251,.85),inset -1px -1px 0 rgba(40,48,70,.9),inset 0 0 0 2px #c3c9d6,' + ELEV[2] + '}',
+      S + ' .nxs-gt .nxs-gt-cur{position:absolute;left:8px;top:50%;margin-top:-10px;font-size:14px;line-height:20px;color:' + C('tertiary') + ';opacity:0}',
+      S + ' .nxs-gt[aria-pressed="true"] .nxs-gt-cur,' + S + ' .nxs-gt:focus-visible .nxs-gt-cur,' + S + ' .nxs-gt:hover .nxs-gt-cur{opacity:1}',
+      S + ' .nxs-gt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px ' + C('tertiary') + ',inset 1px 1px 0 4px rgba(244,246,251,.35),' + ELEV[2] + '}',
+      S + ' .nxs-gt-k{' + TY('label-medium') + ';color:#c4d0f7;text-transform:uppercase;letter-spacing:.8px}',
+      S + ' .nxs-gt-t{' + TY('title-small') + ';color:#ffffff}',
+      S + ' .nxs-gt-n{' + TY('body-small') + ';color:#c4d0f7}',
+      S + ' .nxs-gt-you{display:inline-block;padding:0 8px;border-radius:2px;background:' + C('tertiary') + ';color:' + C('on-tertiary') + ';' + TY('label-medium') + ';font-size:11px;line-height:16px;text-transform:uppercase}',
+      S + ' .nxs-gt-clear{min-height:48px;padding:0 var(--nxs-s1);' + TY('label-medium') + ';text-transform:uppercase;color:' + C('primary') + ';border-radius:2px}',
+      '@media (max-width:599px){' + S + ' .nxs-gt{flex-basis:144px}' + S + ' .nxs-gt-t{' + TY('body-large') + ';font-weight:500}}',
       /* reduced motion */
       '@media (prefers-reduced-motion: reduce){' + S + ',' + S + ' *{transition-duration:1ms!important;animation-duration:1ms!important;animation-iteration-count:1!important}' + S + ' .nxs-wave{display:none}}',
       S + '.nxs-rm,' + S + '.nxs-rm *{transition-duration:1ms!important;animation-duration:1ms!important}',
@@ -11533,7 +11581,8 @@ body.nx-mobile #nx-balloons{bottom:48px}
     (document.head || document.documentElement).appendChild(s);
   }
   function theme(node) {
-    node.classList.add('nxs-scope');
+    node.classList.add('nxs-scope'); node.classList.add('nxs-md1');
+    node.setAttribute('data-nxs-style', 'md1'); node.setAttribute('data-nxs-variant', NXS_VARIANT);
     var M = gm();
     if (M) { try { M.apply(node, { theme: 'ffx', upgrade: false }); node.setAttribute('data-nxs-tokens', 'gundam'); return; } catch (e) {} }
     node.setAttribute('data-nxs-tokens', 'embedded');
@@ -11897,7 +11946,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
     sheetLift: function () { var l = 0; this.list.forEach(function (v) { if (v.layout() === 'sheet') l = Math.max(l, v.root.offsetHeight || 64); }); return l; }
   };
   function View(host, kind) {
-    var v = this; v.kind = kind; v.host = host; v.group = 'all'; v.q = ''; v.state = 'expanded';
+    var v = this; v.kind = kind; v.host = host; v.group = 'all'; v.track = null; v.q = ''; v.state = 'expanded';
     if (kind === 'pinned' || kind === 'gadget') { var saved = lsGet(LS_STATE + '_' + kind); if (saved === 'collapsed') v.state = 'collapsed'; }
     var root = v.root = el(kind === 'page' ? 'section' : 'aside', 'nxs-root');
     root.setAttribute('data-nxs', 'shop-' + kind);
@@ -11915,6 +11964,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
       (kind === 'page' ? '' : '<button type="button" class="nxs-t nxs-ib" data-act="collapse" aria-expanded="true" aria-label="Collapse shop">' + ic(kind === 'pinned' ? 'right' : 'down') + '</button>') + '</header>' +
       '<div class="nxs-search" role="search">' + ic('search') + '<label class="nxs-sr" for="nxs-q-' + kind + '">Search the shop</label><input id="nxs-q-' + kind + '" type="search" placeholder="Search O\'WAKA\'S" autocomplete="off" enterkeyhint="search"><button type="button" class="nxs-t nxs-ib" data-act="clear" aria-label="Clear search" hidden>' + ic('close') + '</button></div>' +
       '<div class="nxs-chips" role="listbox" aria-label="Filter by collection" aria-orientation="horizontal"></div>' +
+      '<div class="nxs-gear" role="group" aria-label="Gear for your track" hidden></div>' +
       '<div class="nxs-scroll"><p class="nxs-status" role="status" aria-live="polite"></p><ul class="nxs-grid" aria-label="Products"></ul></div>' +
       '</div></div></div>';
     theme(root);
@@ -11927,8 +11977,10 @@ body.nx-mobile #nx-balloons{bottom:48px}
     input.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { v.q = input.value.trim().toLowerCase(); v.$('[data-act="clear"]').hidden = !input.value; v.renderGrid(); }, 150); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && input.value) { input.value = ''; v.q = ''; v.$('[data-act="clear"]').hidden = true; v.renderGrid(); e.stopPropagation(); } });
     root.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-act],[data-pid],[role="option"]'); if (!b || !root.contains(b)) return;
+      var b = e.target.closest('[data-act],[data-pid],[data-track],[role="option"]'); if (!b || !root.contains(b)) return;
       if (b.getAttribute('role') === 'option') { v.setGroup(b.getAttribute('data-g')); return; }
+      var tk = b.getAttribute('data-track');
+      if (tk) { v.setTrack(v.track === tk ? null : tk); return; }
       var pid = b.getAttribute('data-pid');
       if (pid) { var p = Store.products.filter(function (x) { return x.id === pid; })[0]; if (p) productDialog(p); return; }
       var a = b.getAttribute('data-act');
@@ -11937,6 +11989,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
       else if (a === 'cart') cartSheet();
       else if (a === 'clear') { input.value = ''; v.q = ''; b.hidden = true; v.renderGrid(); input.focus(); }
       else if (a === 'retry') { Store.load(); Store.loadCart(); }
+      else if (a === 'track-clear') v.setTrack(null);
       else if (a === 'handle') { if (!v._dragged) v.setState(v.state === 'expanded' ? 'collapsed' : 'expanded'); v._dragged = false; }
     });
     root.addEventListener('keydown', function (e) {
@@ -12022,8 +12075,9 @@ body.nx-mobile #nx-balloons{bottom:48px}
     window.addEventListener('touchmove', function (e) { if (!window.PointerEvent) move(e); }, { passive: false });
     window.addEventListener('touchend', function () { if (!window.PointerEvent) up(); });
   };
-  View.prototype.setGroup = function (g, keepFocus) {
+  View.prototype.setGroup = function (g, keepFocus, fromTrack) {
     this.group = g || 'all';
+    if (!fromTrack && this.track) { this.track = null; this.renderGear(); }
     [].forEach.call(this.root.querySelectorAll('.nxs-chip'), function (c) {
       var on = c.getAttribute('data-g') === g;
       c.setAttribute('aria-selected', String(on)); c.tabIndex = on ? 0 : -1;
@@ -12031,7 +12085,34 @@ body.nx-mobile #nx-balloons{bottom:48px}
     });
     this.renderGrid();
   };
-  View.prototype.renderAll = function () { this.renderChips(); this.renderGrid(); this.renderBadge(); };
+  View.prototype.renderAll = function () { this.renderChips(); this.renderGear(); this.renderGrid(); this.renderBadge(); };
+  View.prototype.setTrack = function (id) {
+    var t = TRACKS.filter(function (x) { return x.id === id; })[0] || null;
+    this.track = t ? t.id : null;
+    if (t) this.setGroup('all', false, true);
+    this.renderGear(); this.renderGrid();
+    say(t ? 'Gear for ' + t.label + ': ' + t.gear : 'Track filter cleared');
+  };
+  View.prototype.renderGear = function () {
+    var v = this, box = this.$('.nxs-gear'); if (!box) return;
+    if (Store.status !== 'ready') { box.hidden = true; box.innerHTML = ''; return; }
+    var have = {}; Store.groups.forEach(function (g) { have[g.id] = g.count; });
+    var mine = masteryFocus();
+    var tiles = TRACKS.map(function (t) { var n = 0; t.groups.forEach(function (g) { n += have[g] || 0; }); return { t: t, n: n }; }).filter(function (x) { return x.n > 0; });
+    if (!tiles.length) { box.hidden = true; box.innerHTML = ''; v.track = null; return; }
+    if (v.track && !tiles.some(function (x) { return x.t.id === v.track; })) v.track = null;
+    tiles.sort(function (a, b) { return (b.t.id === mine) - (a.t.id === mine); });
+    box.hidden = false;
+    box.innerHTML = '<div class="nxs-gear-h"><span id="nxs-gear-h-' + v.kind + '">Gear for your track</span>' + (v.track ? '<button type="button" class="nxs-t nxs-gt-clear" data-act="track-clear">Clear</button>' : '') + '</div>' +
+      '<div class="nxs-gear-row">' + tiles.map(function (x) {
+        var on = v.track === x.t.id;
+        return '<button type="button" class="nxs-t nxs-gt" data-track="' + x.t.id + '" aria-pressed="' + on + '" aria-label="' + esc(x.t.gear + ' for ' + x.t.label + ', ' + x.n + ' items' + (x.t.id === mine ? ', your current Mastery track' : '')) + '">' +
+          '<span class="nxs-gt-cur" aria-hidden="true">&#9656;</span><span class="nxs-gt-k">' + esc(x.t.label) + '</span><span class="nxs-gt-t">' + esc(x.t.gear) + '</span>' +
+          '<span class="nxs-gt-n">' + x.n + ' item' + (x.n === 1 ? '' : 's') + (x.t.id === mine ? ' <span class="nxs-gt-you">Your track</span>' : '') + '</span></button>';
+      }).join('') + '</div>';
+    box.setAttribute('aria-labelledby', 'nxs-gear-h-' + v.kind);
+    [].forEach.call(box.querySelectorAll('button'), ripple);
+  };
   View.prototype.renderChips = function () {
     var v = this, box = this.$('.nxs-chips');
     var gs = [{ id: 'all', label: 'All', count: Store.products.length }].concat(Store.groups);
@@ -12057,12 +12138,14 @@ body.nx-mobile #nx-balloons{bottom:48px}
       return;
     }
     this.root.setAttribute('data-shop', 'ready');
+    var tr = v.track ? TRACKS.filter(function (x) { return x.id === v.track; })[0] : null;
     var list = Store.products.filter(function (p) {
+      if (tr && tr.groups.indexOf(p._g) < 0) return false;
       if (v.group !== 'all' && p._g !== v.group) return false;
       if (v.q) return ((p.title || '') + ' ' + (p.productType || '') + ' ' + (p.vendor || '')).toLowerCase().indexOf(v.q) >= 0;
       return true;
     });
-    var gl = v.group === 'all' ? 'all collections' : ((Store.groups.filter(function (g) { return g.id === v.group; })[0] || {}).label || '');
+    var gl = tr ? 'gear for ' + tr.label : v.group === 'all' ? 'all collections' : ((Store.groups.filter(function (g) { return g.id === v.group; })[0] || {}).label || '');
     st.textContent = list.length + ' item' + (list.length === 1 ? '' : 's') + ' in ' + gl + (v.q ? ' matching "' + v.q + '"' : '');
     if (!list.length) { grid.innerHTML = '<li class="nxs-empty" style="grid-column:1/-1">' + ic('search') + '<span>Nothing here yet, friend. Try another collection or search.</span></li>'; return; }
     grid.innerHTML = list.map(function (p) {
@@ -12098,11 +12181,12 @@ body.nx-mobile #nx-balloons{bottom:48px}
     setInterval(function () { if (!v.root.isConnected && host.isConnected) host.appendChild(v.root); }, 3000);
   }
 
+  try { window.addEventListener('nx-mastery', function () { Views.list.forEach(function (v) { try { v.renderGear(); } catch (e) {} }); }); } catch (e) {}
   function relayout() { Views.list.forEach(function (v) { v.applyLayout(); }); if (layer) getLayer(); }
   var rz = null;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(relayout, 100); });
 
-  /* ================= audit (MD3 compliance self-check) ================= */
+  /* ================= audit (MD1 + accessibility self-check) ================= */
   function audit() {
     var out = { touchTargets: { checked: 0, failed: [] }, contrast: [], aria: [], typeScaleMobilePx: 16 };
     var scope = [].slice.call(document.querySelectorAll('.nxs-root, .nxs-layer'));
@@ -12119,7 +12203,7 @@ body.nx-mobile #nx-balloons{bottom:48px}
     });
     var P = FFX, M = gm();
     try { var root = document.querySelector('.nxs-root'); if (root && M) { var cs = getComputedStyle(root); P = {}; Object.keys(FFX).forEach(function (k) { var val = (root.style.getPropertyValue('--gm-sys-color-' + k) || cs.getPropertyValue('--gm-sys-color-' + k) || FFX[k]).trim(); P[k] = /^#[0-9a-f]{3,6}$/i.test(val) ? val : FFX[k]; }); } } catch (e) {}
-    [['on-surface', 'surface-container-low', 'body text on the panel'], ['on-surface-variant', 'surface-container-low', 'secondary text on the panel'], ['on-surface', 'surface-container', 'card title'], ['tertiary', 'surface-container', 'card price'], ['tertiary', 'surface-container-high', 'dialog price'], ['on-surface-variant', 'surface-container-high', 'search placeholder / dialog body'], ['on-primary', 'primary', 'filled button (Add to cart, Checkout)'], ['on-primary-container', 'primary-container', 'FAB'], ['on-secondary-container', 'secondary-container', 'selected chip / segment, tonal button'], ['primary', 'surface-container-high', 'text button in dialog'], ['on-surface', 'surface-container-high', 'dialog headline'], ['on-error', 'error', 'cart badge'], ['inverse-on-surface', 'inverse-surface', 'snackbar text'], ['inverse-primary', 'inverse-surface', 'snackbar action'], ['secondary', 'surface-container-low', 'focus ring (3:1 non-text)'], ['outline', 'surface-container-low', 'chip / stepper outline (3:1 non-text)'], ['tertiary', 'surface-container-low', 'cart line prices'], ['on-surface', 'surface-container', 'variant menu items'], ['on-surface', 'surface-container-highest', 'carousel arrow icons (3:1 non-text)'], ['on-primary-container', 'surface-container-low', 'rail label / FAB icon on panel (3:1 non-text)']].forEach(function (x) {
+    [['on-surface', 'surface-container-low', 'body text on the panel'], ['on-surface-variant', 'surface-container-low', 'secondary text on the panel'], ['on-surface', 'surface-container', 'card title'], ['tertiary', 'surface-container', 'card price'], ['tertiary', 'surface-container-high', 'dialog price'], ['on-surface-variant', 'surface-container-high', 'search placeholder / dialog body'], ['on-primary', 'primary', 'filled button (Add to cart, Checkout)'], ['on-primary-container', 'primary-container', 'FAB'], ['on-secondary-container', 'secondary-container', 'selected chip / segment, tonal button'], ['primary', 'surface-container-high', 'text button in dialog'], ['on-surface', 'surface-container-high', 'dialog headline'], ['on-error', 'error', 'cart badge'], ['inverse-on-surface', 'inverse-surface', 'snackbar text'], ['inverse-primary', 'inverse-surface', 'snackbar action'], ['secondary', 'surface-container-low', 'focus ring (3:1 non-text)'], ['outline', 'surface-container-low', 'chip / stepper outline (3:1 non-text)'], ['tertiary', 'surface-container-low', 'cart line prices'], ['on-surface', 'surface-container', 'variant menu items'], ['on-surface', 'surface-container-highest', 'carousel arrow icons (3:1 non-text)'], ['on-primary-container', 'surface-container-low', 'rail label / FAB icon on panel (3:1 non-text)'], ['on-surface', 'surface-bright', 'gear tile title (lightest stop)'], ['on-surface-variant', 'surface-bright', 'gear tile track label (lightest stop)'], ['on-tertiary', 'tertiary', 'Your track badge'], ['tertiary', 'surface-container', 'gear tile cursor / pressed ring (3:1 non-text)']].forEach(function (x) {
       var r = contrast(P[x[0]], P[x[1]]), nonText = /3:1/.test(x[2]);
       out.contrast.push({ fg: x[0], bg: x[1], use: x[2], fgHex: P[x[0]], bgHex: P[x[1]], ratio: r, need: nonText ? 3 : 4.5, pass: r >= (nonText ? 3 : 4.5) });
     });
@@ -12130,7 +12214,8 @@ body.nx-mobile #nx-balloons{bottom:48px}
   /* ================= public API ================= */
   function setInset(px) { Views.inset = Math.max(0, px | 0); relayout(); }
   var API = {
-    version: '1.0.0',
+    version: '1.1.0', style: 'md1', variant: NXS_VARIANT, tracks: TRACKS,
+    setTrack: function (id) { Views.list.forEach(function (v) { v.setTrack(id); }); },
     store: Store,
     views: Views.list,
     mount: function (host, kind) {
@@ -12182,6 +12267,259 @@ body.nx-mobile #nx-balloons{bottom:48px}
 })();
 
     } catch (e) { console.warn("module nxshop failed", e); }
+
+    /* ===== MODULE: mastery ===== */
+    try {
+// ===== Nexus mastery module: "Mastery XP" (v11, Dec 3 2026) =====
+// Port of the user's nexuslogistics_space_mastery_v2.xml tracker (Mastery XP & Grade-Skip, Pre-K to Advanced / Uni-Track)
+// into one desktop window. Upgrades over the original: XP is kept per track (Language Arts / History, Maths / Science,
+// Civics I & II, Divinity I, II & III), each track has its own grade tier, ring and grade-skip count, progress is saved
+// in localStorage (nx_mastery_v1), and every gain also feeds the Gundams.js Growth XP when it is present (guarded).
+// Look: XP SP4 window frame (the desktop window) around Material Design 1 (2014) paper cards: z-depth shadows,
+// ink ripple, 8dp grid, Roboto-style system font stack, one accent color per track. Single view: no pop-ups, no new pages.
+// Adds a small Mastery badge to the taskbar status tray. API: window.NXMastery. Event: window 'nx-mastery'.
+(function () {
+  if (window.NXMastery && window.NXMastery.version) return;
+  const LS = 'nx_mastery_v1';
+  const STEP = 50; // XP per grade, as in the original (50 XP per level)
+  const GRADES = ['Pre-K', 'Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', 'Advanced / Uni-Track'];
+  const RINGS = ['Ring 1: Foundational Diagnostic', 'Ring 2: Core Concept Mastery', 'Ring 3: Accelerated Checkpoint', 'Ring 4: Grade-Skip Verification'];
+  // accent colors are MD1 palette tones that keep white text at 4.5:1 or better
+  const TRACKS = [
+    { id: 'lah', name: 'Language Arts / History', blurb: 'Phonics to rhetoric, primary sources, timelines, and writing.', units: ['Language Arts', 'History'], color: '#3f51b5', tint: '#e8eaf6' },
+    { id: 'msc', name: 'Maths / Science', blurb: 'Number sense to calculus foundations, physics, and life science.', units: ['Maths', 'Science'], color: '#00796b', tint: '#e0f2f1' },
+    { id: 'civ', name: 'Civics I & II', blurb: 'Constitutional foundations, public policy, law, and civic debate.', units: ['Civics I', 'Civics II'], color: '#bf360c', tint: '#fbe9e7' },
+    { id: 'div', name: 'Divinity I, II & III', blurb: 'Sacred texts, historical traditions, and comparative ethics.', units: ['Divinity I', 'Divinity II', 'Divinity III'], color: '#6a1b9a', tint: '#f3e5f5' }
+  ];
+  const MAXXP = STEP * (GRADES.length - 1); // Advanced / Uni-Track is reached at 300 XP per track
+  const g$ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[<>"'&]/g, c => ({ '<': '&#60;', '>': '&#62;', '"': '&#34;', "'": '&#39;', '&': '&#38;' }[c]));
+  const say = (t) => { try { if (typeof A11Y !== 'undefined' && A11Y && A11Y.say) A11Y.say(t); } catch (_) {} };
+  // Gundams.js Growth XP hook (A11Y.gundam on the desktop; window.Gundam/GUNDAM xp if a later build exposes one)
+  const growth = (n, why) => {
+    try { if (typeof A11Y !== 'undefined' && A11Y && A11Y.gundam && typeof A11Y.gundam.addXP === 'function') { A11Y.gundam.addXP(n, why); return; } } catch (_) {}
+    try { const G = window.Gundam || window.GUNDAM; if (G && G.xp && typeof G.xp.add === 'function') G.xp.add(n, why); } catch (_) {}
+  };
+  const blank = () => ({ v: 1, focus: 'lah', tracks: { lah: { xp: 0, skips: 0 }, msc: { xp: 0, skips: 0 }, civ: { xp: 0, skips: 0 }, div: { xp: 0, skips: 0 } }, log: [] });
+  function load() {
+    try {
+      const j = JSON.parse(localStorage.getItem(LS) || 'null');
+      if (!j || !j.tracks) return blank();
+      const b = blank();
+      TRACKS.forEach(t => { const x = j.tracks[t.id] || {}; b.tracks[t.id] = { xp: Math.max(0, Math.min(MAXXP + 1000, x.xp | 0)), skips: Math.max(0, x.skips | 0) }; });
+      if (TRACKS.some(t => t.id === j.focus)) b.focus = j.focus;
+      b.log = Array.isArray(j.log) ? j.log.slice(0, 20) : [];
+      return b;
+    } catch (_) { return blank(); }
+  }
+  let S = load();
+  let confirmReset = false;
+  function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) {} }
+  const info = (xp) => {
+    const gi = Math.min(Math.floor(xp / STEP), GRADES.length - 1);
+    return { xp, level: Math.floor(xp / STEP) + 1, gi, grade: GRADES[gi], pct: gi >= GRADES.length - 1 ? 100 : ((xp % STEP) / STEP) * 100, ring: RINGS[Math.floor(xp / 25) % RINGS.length], toNext: gi >= GRADES.length - 1 ? 0 : STEP - (xp % STEP) };
+  };
+  const unitOf = (t, gi) => t.units[Math.min(t.units.length - 1, Math.floor(gi * t.units.length / GRADES.length))];
+  function overall() {
+    const xs = TRACKS.map(t => S.tracks[t.id].xp), total = xs.reduce((a, b) => a + b, 0);
+    const gis = xs.map(x => info(x).gi), avg = Math.floor(gis.reduce((a, b) => a + b, 0) / gis.length);
+    return { total, level: Math.floor(total / STEP) + 1, grade: GRADES[avg], gi: avg, skips: TRACKS.reduce((a, t) => a + S.tracks[t.id].skips, 0), pct: Math.round(xs.reduce((a, x) => a + Math.min(x, MAXXP), 0) / (MAXXP * TRACKS.length) * 100) };
+  }
+  function emit() { try { window.dispatchEvent(new CustomEvent('nx-mastery', { detail: { focus: S.focus } })); } catch (_) { try { const e = document.createEvent('Event'); e.initEvent('nx-mastery', true, true); window.dispatchEvent(e); } catch (__) {} } }
+  function gain(id, n, skip) {
+    const t = TRACKS.find(x => x.id === id); if (!t) return;
+    const tr = S.tracks[id], before = info(tr.xp);
+    tr.xp += n; if (skip) tr.skips++;
+    S.focus = id;
+    const after = info(tr.xp);
+    const msg = '+' + n + ' XP ' + t.name + (skip ? ' (grade-skip check passed)' : '') + (after.gi > before.gi ? '. Promoted to ' + after.grade : '');
+    S.log.unshift({ when: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), id, n, skip: !!skip, grade: after.grade });
+    S.log = S.log.slice(0, 20);
+    save(); render(); badge(); emit();
+    growth(skip ? 15 : 5, 'Mastery: ' + t.name);
+    say(msg); flash(msg);
+  }
+  function flash(msg) { const el = g$('mx-snack'); if (!el) return; el.textContent = msg; el.classList.add('mx-on'); clearTimeout(flash.t); flash.t = setTimeout(() => { try { el.classList.remove('mx-on'); } catch (_) {} }, 3200); }
+
+  /* ---------- MD1 styles, scoped to .mx-scope ---------- */
+  const Z1 = '0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.12),0 1px 5px 0 rgba(0,0,0,.2)';
+  const Z2 = '0 4px 5px 0 rgba(0,0,0,.14),0 1px 10px 0 rgba(0,0,0,.12),0 2px 4px -1px rgba(0,0,0,.3)';
+  const Z3 = '0 8px 17px 2px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12),0 5px 5px -3px rgba(0,0,0,.2)';
+  const CSS = `
+.mx-scope{font-family:Roboto,'Helvetica Neue',system-ui,-apple-system,'Noto Sans',Arial,sans-serif;font-size:14px;line-height:20px;color:rgba(0,0,0,.87);background:#eeeeee;margin:-12px;padding:0 0 16px;min-height:440px}
+.mx-scope *{box-sizing:border-box}
+.mx-xpbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;color:#fff;background:linear-gradient(180deg,#0058e6 0%,#3a93ff 8%,#0050d8 60%,#0046be 100%);border-bottom:1px solid #003c74;font-family:Tahoma,Verdana,sans-serif;font-size:12px}
+.mx-xpbar b{font-size:13px}
+.mx-meter{flex:1 1 160px;height:16px;background:#fff;border:1px solid #003c74;border-radius:2px;overflow:hidden;min-width:120px}
+.mx-meter > i{display:block;height:100%;background:repeating-linear-gradient(90deg,#2fb32f 0 8px,#fff 8px 10px);transition:width .3s cubic-bezier(.4,0,.2,1)}
+.mx-wrap{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.mx-card{position:relative;background:#fff;border-radius:2px;box-shadow:${Z1};overflow:hidden;transition:box-shadow .2s cubic-bezier(.4,0,.2,1)}
+.mx-card:hover,.mx-card.mx-focus{box-shadow:${Z3}}
+.mx-head{padding:16px 16px 8px;color:#fff}
+.mx-head h3{margin:0;font-size:20px;line-height:28px;font-weight:500;letter-spacing:.25px}
+.mx-head p{margin:4px 0 0;font-size:12px;line-height:16px;opacity:.92}
+.mx-body{padding:8px 16px 8px}
+.mx-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mx-big{font-size:24px;line-height:32px;font-weight:400}
+.mx-cap{font-size:12px;line-height:16px;color:rgba(0,0,0,.6)}
+.mx-prog{height:4px;border-radius:2px;margin:8px 0;overflow:hidden}
+.mx-prog > i{display:block;height:100%;transition:width .3s cubic-bezier(.4,0,.2,1)}
+.mx-units{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.mx-unit{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:#e0e0e0;color:rgba(0,0,0,.87);font-size:13px}
+.mx-unit.mx-cur{color:#fff}
+.mx-act{display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+.mx-btn{position:relative;overflow:hidden;min-height:48px;min-width:64px;padding:0 16px;border:0;border-radius:2px;background:transparent;font:500 14px/20px Roboto,'Helvetica Neue',system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mx-btn.mx-raised{color:#fff;box-shadow:${Z1}}
+.mx-btn.mx-raised:hover,.mx-btn.mx-raised:focus-visible{box-shadow:${Z2}}
+.mx-btn.mx-raised:active{box-shadow:${Z3}}
+.mx-btn.mx-flat:hover{background:rgba(0,0,0,.06)}
+.mx-btn:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.mx-ink{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);pointer-events:none;animation:mx-ink .45s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes mx-ink{to{transform:scale(1);opacity:0}}
+.mx-side{margin:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.mx-paper{background:#fff;border-radius:2px;box-shadow:${Z1};padding:16px}
+.mx-paper h4{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:500}
+.mx-log{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
+.mx-log li{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;border-bottom:1px solid #e0e0e0;font-size:13px}
+.mx-snack{position:sticky;bottom:8px;margin:16px auto 0;max-width:568px;min-height:48px;padding:12px 24px;border-radius:2px;background:#323232;color:#fff;font-size:14px;box-shadow:${Z2};opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.mx-snack.mx-on{opacity:1;transform:none}
+.mx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.mx-scope *{transition-duration:1ms!important;animation-duration:1ms!important}.mx-ink{display:none}}
+#nx-mastery-badge{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 6px;border:0;border-radius:2px;background:#3f51b5;color:#fff;font:700 10px/1 Tahoma,Verdana,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#nx-mastery-badge:focus-visible{outline:2px solid #ffe98a;outline-offset:1px}
+`;
+  function injectCss() { if (g$('mx-css')) return; const s = document.createElement('style'); s.id = 'mx-css'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+
+  function render() {
+    const root = g$('mx-root'); if (!root) return;
+    const o = overall();
+    const cards = TRACKS.map(t => {
+      const tr = S.tracks[t.id], i = info(tr.xp), unit = unitOf(t, i.gi), top = i.gi >= GRADES.length - 1;
+      return `<section class="mx-card${S.focus === t.id ? ' mx-focus' : ''}" aria-labelledby="mx-h-${t.id}">
+  <div class="mx-head" style="background:${t.color}"><h3 id="mx-h-${t.id}">${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div>
+  <div class="mx-body">
+    <div class="mx-row"><span class="mx-big">${esc(i.grade)}</span><span class="mx-cap">LVL ${i.level} &#183; ${i.xp} XP</span></div>
+    <div class="mx-prog" style="background:${t.tint}" role="progressbar" aria-label="${esc(t.name)} progress to the next grade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(i.pct)}"><i style="width:${i.pct}%;background:${t.color}"></i></div>
+    <div class="mx-cap">${esc(i.ring)} &#183; ${top ? 'Top tier reached' : i.toNext + ' XP to ' + esc(GRADES[i.gi + 1])} &#183; ${tr.skips} grade-skip${tr.skips === 1 ? '' : 's'}</div>
+    <div class="mx-units" aria-label="Course units">${t.units.map(u => `<span class="mx-unit${u === unit ? ' mx-cur' : ''}"${u === unit ? ` style="background:${t.color}"` : ''}>${esc(u)}</span>`).join('')}</div>
+  </div>
+  <div class="mx-act">
+    <button type="button" class="mx-btn mx-raised" style="background:${t.color}" onclick="mxAdd('${t.id}',25)">+25 XP Mastery</button>
+    <button type="button" class="mx-btn mx-flat" style="color:${t.color}" onclick="mxSkip('${t.id}')">Pass check (+50 skip)</button>
+  </div>
+</section>`;
+    }).join('');
+    const ft = TRACKS.find(t => t.id === S.focus) || TRACKS[0];
+    const log = S.log.length ? S.log.map(e => { const t = TRACKS.find(x => x.id === e.id) || { name: e.id }; return `<li><span>${esc(e.when)} &#183; ${esc(t.name)}${e.skip ? ' &#183; skip' : ''}</span><b>+${e.n | 0}</b></li>`; }).join('') : '<li><span class="mx-cap">No mastery checks yet. Start with any track.</span></li>';
+    root.innerHTML = `
+<div class="mx-xpbar" role="status" aria-live="polite">
+  <b>LVL ${o.level}</b><span>XP: <b>${o.total}</b></span><span>Grade Tier: <b>${esc(o.grade)}</b></span>
+  <div class="mx-meter" role="progressbar" aria-label="Overall mastery to Advanced / Uni-Track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></div>
+  <span>Route: <b>${esc(info(S.tracks[S.focus].xp).ring)}</b></span>
+</div>
+<div class="mx-wrap">${cards}</div>
+<div class="mx-side">
+  <div class="mx-paper"><h4>Current track: ${esc(ft.name)}</h4>
+    <div class="mx-cap">Overall ${o.pct}% of the way to Advanced / Uni-Track on all four tracks. ${o.skips} grade-skip check${o.skips === 1 ? '' : 's'} passed. Every gain also adds Growth XP on the desktop.</div>
+    <div class="mx-act" style="padding:8px 0 0">
+      <button type="button" class="mx-btn mx-raised" style="background:#3f51b5" onclick="mxSkip(mxFocusId())">Pass Mastery Check (+50 XP Skip)</button>
+      <button type="button" class="mx-btn mx-flat" style="color:#3f51b5" onclick="mxGear()">Gear for your track</button>
+    </div>
+  </div>
+  <div class="mx-paper"><h4>Mastery log</h4><ul class="mx-log">${log}</ul>
+    <div class="mx-act" style="padding:8px 0 0">
+      <button type="button" class="mx-btn mx-flat" style="color:#3f51b5" onclick="mxUndo()">Undo last</button>
+      <button type="button" class="mx-btn mx-flat" style="color:#3f51b5" onclick="mxExport()">Copy progress</button>
+      ${confirmReset ? '<button type="button" class="mx-btn mx-raised" style="background:#b71c1c" onclick="mxReset(1)">Yes, reset all</button><button type="button" class="mx-btn mx-flat" style="color:#3f51b5" onclick="mxReset(0)">Keep progress</button>' : '<button type="button" class="mx-btn mx-flat" style="color:#b71c1c" onclick="mxReset()">Reset</button>'}
+    </div>
+  </div>
+</div>
+<div id="mx-snack" class="mx-snack" role="status" aria-live="polite"></div>`;
+  }
+
+  // ink ripple (MD1), delegated so re-rendered buttons keep it
+  function bindInk(root) {
+    if (!root || root.__mxInk) return; root.__mxInk = 1;
+    root.addEventListener('pointerdown', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.mx-btn') : null; if (!b) return;
+      try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) {}
+      const r = b.getBoundingClientRect(), s = Math.max(r.width || 64, r.height || 48) * 2;
+      const ink = document.createElement('span'); ink.className = 'mx-ink';
+      ink.style.width = ink.style.height = s + 'px';
+      ink.style.left = ((r.width ? e.clientX - r.left : 32) - s / 2) + 'px'; ink.style.top = ((r.height ? e.clientY - r.top : 24) - s / 2) + 'px';
+      b.appendChild(ink); setTimeout(() => { try { ink.remove(); } catch (_) {} }, 500);
+    });
+  }
+
+  /* ---------- taskbar status badge ---------- */
+  function badge() {
+    try {
+      let b = g$('nx-mastery-badge');
+      if (!b) {
+        const ck = g$('ck'); if (!ck || !ck.parentNode) return;
+        injectCss();
+        b = document.createElement('button'); b.type = 'button'; b.id = 'nx-mastery-badge';
+        b.setAttribute('onclick', "openApp('mastery')");
+        ck.parentNode.insertBefore(b, ck);
+      }
+      const o = overall();
+      b.textContent = '\u{1F393} LV' + o.level + ' \u00b7 ' + (o.grade === 'Advanced / Uni-Track' ? 'Uni' : o.grade);
+      b.title = 'Mastery XP: ' + o.total + ' XP, grade tier ' + o.grade;
+      b.setAttribute('aria-label', 'Mastery XP, level ' + o.level + ', grade tier ' + o.grade + '. Open Mastery XP');
+    } catch (_) {}
+  }
+
+  /* ---------- globals for inline handlers ---------- */
+  window.mxAdd = function (id, n) { gain(id, Math.max(1, Math.min(100, n | 0 || 25)), false); };
+  window.mxSkip = function (id) { gain(id || S.focus, STEP, true); };
+  window.mxFocusId = function () { return S.focus; };
+  window.mxUndo = function () {
+    const e = S.log.shift(); if (!e) { flash('Nothing to undo.'); return; }
+    const tr = S.tracks[e.id]; if (tr) { tr.xp = Math.max(0, tr.xp - (e.n | 0)); if (e.skip && tr.skips) tr.skips--; }
+    save(); render(); badge(); emit(); flash('Undid +' + e.n + ' XP.'); say('Undid last mastery gain');
+  };
+  window.mxReset = function (yes) {
+    if (yes === undefined) { confirmReset = true; render(); return; }
+    confirmReset = false;
+    if (yes) { S = blank(); save(); badge(); emit(); render(); flash('Mastery progress reset.'); say('Mastery progress reset'); return; }
+    render();
+  };
+  window.mxExport = function () {
+    const o = overall();
+    const txt = 'Nexus Mastery XP: ' + o.total + ' XP, LVL ' + o.level + ', ' + o.grade + '\n' + TRACKS.map(t => { const i = info(S.tracks[t.id].xp); return t.name + ': ' + i.grade + ' (' + i.xp + ' XP, ' + S.tracks[t.id].skips + ' skips)'; }).join('\n');
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => flash('Progress copied.'), () => flash(txt)); return; } } catch (_) {}
+    flash(txt);
+  };
+  window.mxGear = function () {
+    try { if (window.NXShop && typeof window.NXShop.setTrack === 'function') { window.NXShop.expand(); window.NXShop.setTrack(S.focus); flash('O\'WAKA\'S shows gear for ' + (TRACKS.find(t => t.id === S.focus) || {}).name + '.'); return; } } catch (_) {}
+    flash('The shop panel is still loading. Try again in a moment.');
+  };
+
+  window.NXMastery = {
+    version: '1.0.0', tracks: TRACKS.map(t => ({ id: t.id, name: t.name, units: t.units.slice() })), grades: GRADES.slice(),
+    state: () => JSON.parse(JSON.stringify(S)),
+    focus: () => S.focus,
+    add: (id, n) => window.mxAdd(id, n), skip: (id) => window.mxSkip(id),
+    info: (id) => info((S.tracks[id] || { xp: 0 }).xp),
+    overall: overall
+  };
+
+  if (typeof APPS !== 'undefined' && APPS) {
+    APPS.mastery = {
+      l: 'Learn', t: 'Mastery XP',
+      h: "<div class='mx-scope' id='mx-root'><div style='padding:16px'>Loading Mastery XP...</div></div>",
+      mount() {
+        injectCss(); S = load(); confirmReset = false; render(); bindInk(g$('mx-root')); badge();
+        try { const prev = cl; cl = () => { confirmReset = false; if (prev) { try { prev(); } catch (_) {} } }; } catch (_) {}
+      }
+    };
+  }
+  // keep the shop and other tabs in step when progress changes in another tab
+  try { window.addEventListener('storage', (e) => { if (e.key === LS) { S = load(); badge(); render(); emit(); } }); } catch (_) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
+})();
+
+    } catch (e) { console.warn("module mastery failed", e); }
 
     /* ===== MODULE: pibench ===== */
     try {
