@@ -1,0 +1,1938 @@
+{
+ "generated": "2026-12-03T22:52:06Z",
+ "sources": [
+  "https://www.nexuslogistics.life/feeds/posts/default?alt=json&max-results=500",
+  "https://www.nexuslogistics.life/feeds/pages/default?alt=json&max-results=500",
+  "https://www.nexuslogistics.space/feeds/posts/default?alt=json&max-results=500",
+  "https://www.nexuslogistics.space/feeds/pages/default?alt=json&max-results=500"
+ ],
+ "blogs": [
+  {
+   "key": "life",
+   "name": "Nexus Logistics (.life)",
+   "canonical": "https://www.nexuslogistics.life",
+   "blogspot": [
+    "nexus-logistics-aplus.blogspot.com"
+   ],
+   "posts": 13,
+   "pages": 6
+  },
+  {
+   "key": "space",
+   "name": "Nexus Logistics Space (.space)",
+   "canonical": "https://www.nexuslogistics.space",
+   "blogspot": [
+    "nexus-logistics.blogspot.com"
+   ],
+   "posts": 0,
+   "pages": 3
+  }
+ ],
+ "entries": [
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "path": "/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "canonical": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "published": "2026-12-03"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "path": "/2026/12/daily-dispatch-browser-trails-retro.html",
+   "canonical": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "published": "2026-12-02"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "path": "/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "published": "2026-11-30"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "path": "/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "published": "2026-11-28"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "path": "/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "published": "2026-11-28"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "path": "/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "published": "2026-11-27"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "path": "/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "published": "2026-11-25"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "path": "/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "published": "2026-11-22"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "path": "/2026/11/operations-log-nashville-hermitage-tn.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "published": "2026-11-21"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "path": "/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "published": "2026-11-21"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "path": "/2026/11/texas-scientifically.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "published": "2026-11-21"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "path": "/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "published": "2026-11-20"
+  },
+  {
+   "blog": "life",
+   "type": "post",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "path": "/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "canonical": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "published": "2026-11-20"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "O'WAKA'S",
+   "path": "/p/owakas.html",
+   "canonical": "https://www.nexuslogistics.life/p/owakas.html",
+   "published": "2026-12-03"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "Nexus Time Machine",
+   "path": "/p/nexus-time-machine.html",
+   "canonical": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "published": "2026-12-02"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "Portfolio",
+   "path": "/p/portfolio.html",
+   "canonical": "https://www.nexuslogistics.life/p/portfolio.html",
+   "published": "2026-11-22"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "Contact",
+   "path": "/p/contact.html",
+   "canonical": "https://www.nexuslogistics.life/p/contact.html",
+   "published": "2026-11-04"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "Privacy Policy",
+   "path": "/p/privacy-policy.html",
+   "canonical": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "published": "2026-11-04"
+  },
+  {
+   "blog": "life",
+   "type": "page",
+   "title": "About",
+   "path": "/p/about.html",
+   "canonical": "https://www.nexuslogistics.life/p/about.html",
+   "published": "2026-11-04"
+  },
+  {
+   "blog": "space",
+   "type": "page",
+   "title": "Privacy Policy",
+   "path": "/p/privacy-policy.html",
+   "canonical": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "published": "2026-12-02"
+  },
+  {
+   "blog": "space",
+   "type": "page",
+   "title": "Contact",
+   "path": "/p/contact.html",
+   "canonical": "https://www.nexuslogistics.space/p/contact.html",
+   "published": "2026-12-02"
+  },
+  {
+   "blog": "space",
+   "type": "page",
+   "title": "About Us",
+   "path": "/p/about-us.html",
+   "canonical": "https://www.nexuslogistics.space/p/about-us.html",
+   "published": "2026-12-02"
+  }
+ ],
+ "custom": [
+  {
+   "blog": "life",
+   "from": "/p/nexus-logistics-space.html",
+   "to": "https://www.nexuslogistics.space/",
+   "destination": "https://www.nexuslogistics.space/",
+   "permanent": true,
+   "status": "removed",
+   "why": "Page was trashed on .life on 2026-12-02; the XP desktop now lives only on .space.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 429,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "life",
+   "from": "/p/about-us.html",
+   "to": "/p/about.html",
+   "destination": "https://www.nexuslogistics.life/p/about.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": ".space calls this page about-us; same alias on .life.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "life",
+   "from": "/2026/11/blog-post1.html",
+   "to": "/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "destination": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": "The opening post was titled with its old blog-post1 address (inferred from the title); this sends that address to it.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "space",
+   "from": "/p/about.html",
+   "to": "/p/about-us.html",
+   "destination": "https://www.nexuslogistics.space/p/about-us.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": ".life calls this page about; same alias on .space.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "space",
+   "from": "/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "destination": "https://www.nexuslogistics.life/p/portfolio.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": "Portfolio lives on .life.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "space",
+   "from": "/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "destination": "https://www.nexuslogistics.life/p/owakas.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": "O'WAKA'S shop page lives on .life.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  },
+  {
+   "blog": "space",
+   "from": "/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "destination": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "permanent": true,
+   "status": "proposed",
+   "why": "Time Machine page lives on .life.",
+   "checked": {
+    "from_status": 404,
+    "to_status": 200,
+    "at": "2026-12-03T22:52:06Z"
+   }
+  }
+ ],
+ "variants": [
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro_01216124975.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "title": "Daily Dispatch II: Browser Trails, Retro Logs, and the 2K26 YouTube Drop",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro.html",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro.html",
+   "title": "DAILY DISPATCH I: BROWSER TRAILS, RETRO LOGS, AND THE 2K26 YOUTUBE DROP 🍅⚔️✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/engineering-zero-api-cross-ip-universe.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/engineering-zero-api-cross-ip-universe.html",
+   "title": "Engineering a Zero-API Cross-IP Universe: Inside the Pepsi Studios and Blitzball Duel-Dex Engine",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/ultimate-1990s-soundtrack-doom.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/ultimate-1990s-soundtrack-doom.html",
+   "title": "⚡🎸 THE ULTIMATE 1990s SOUNDTRACK: DOOM, METALLICA, GANGSTA RAP, J-POP, HIRONOBU KAGEYAMA & ULTRA GODZILLA 🔥💿",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/chipped-beef-on-toast-classic-comfort.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/chipped-beef-on-toast-classic-comfort.html",
+   "title": "Chipped Beef on Toast: Classic Comfort Food Worth Loving",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/holiday-hardware-and-smart-code-two-day.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/holiday-hardware-and-smart-code-two-day.html",
+   "title": "Holiday Hardware and Smart Code: A Two-Day Sprint from Blog Gadgets to Arcade Glory",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/for-world-peace-aesthetic-spaces-dewey_0562258553.html",
+   "title": "✨🌸 For World Peace, Aesthetic Spaces & The Dewey-Cutter Glow-Up 🌸✨",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/report-for-lunar-cafe-archive-terminal.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/report-for-lunar-cafe-archive-terminal.html",
+   "title": "Report for the Lunar Cafe Archive Terminal",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/operations-log-nashville-hermitage-tn.html",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/operations-log-nashville-hermitage-tn.html",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/operations-log-nashville-hermitage-tn.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/operations-log-nashville-hermitage-tn.html",
+   "title": "Operations Log • Nashville & Hermitage, TN",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/my-cherry-creek-game-plan-leveling-up.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/my-cherry-creek-game-plan-leveling-up.html",
+   "title": "My Cherry Creek Game Plan: Leveling Up at the Addison-R",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/texas-scientifically.html",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/texas-scientifically.html",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/texas-scientifically.html",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/texas-scientifically.html",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/texas-scientifically.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/texas-scientifically.html",
+   "title": "TEXAS, SCIENTIFICALLY",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/my-most-regrettable-portal-check-in-ever.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/my-most-regrettable-portal-check-in-ever.html",
+   "title": "My Most Regrettable Portal Check-In, Ever",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html?m=0",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html?m=1",
+   "to": "https://www.nexuslogistics.life/2026/11/httpsnexus-logistics-aplus.blogspot.com202611blog-post1.htm.html",
+   "title": "NEXUS LOGISTICS HAS OPENED FOR BUSINESS!?",
+   "kind": "post",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/owakas.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/owakas.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/owakas.html",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/owakas.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/owakas.html",
+   "title": "O'WAKA'S",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/nexus-time-machine.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/nexus-time-machine.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/nexus-time-machine.html",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/nexus-time-machine.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/nexus-time-machine.html",
+   "title": "Nexus Time Machine",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/portfolio.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/portfolio.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/portfolio.html",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/portfolio.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/portfolio.html",
+   "title": "Portfolio",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/contact.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/contact.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/contact.html",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/contact.html",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/contact.html",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/contact.html",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/contact.html",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/contact.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/privacy-policy.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/privacy-policy.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/privacy-policy.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/about.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.life/p/about.html?m=0",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "http",
+   "from": "http://www.nexuslogistics.life/p/about.html",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "https://nexuslogistics.life/p/about.html",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "apex",
+   "from": "http://nexuslogistics.life/p/about.html",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/about.html",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "http://nexus-logistics-aplus.blogspot.com/p/about.html",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "life",
+   "type": "blogspot",
+   "from": "https://nexus-logistics-aplus.blogspot.com/p/about.html?m=1",
+   "to": "https://www.nexuslogistics.life/p/about.html",
+   "title": "About",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/privacy-policy.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/privacy-policy.html?m=0",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "http",
+   "from": "http://www.nexuslogistics.space/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "https://nexuslogistics.space/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "http://nexuslogistics.space/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "http://nexus-logistics.blogspot.com/p/privacy-policy.html",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/privacy-policy.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "title": "Privacy Policy",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/contact.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/contact.html?m=0",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "http",
+   "from": "http://www.nexuslogistics.space/p/contact.html",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "https://nexuslogistics.space/p/contact.html",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "http://nexuslogistics.space/p/contact.html",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/contact.html",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "http://nexus-logistics.blogspot.com/p/contact.html",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/contact.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/contact.html",
+   "title": "Contact",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/about-us.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "mobile",
+   "from": "https://www.nexuslogistics.space/p/about-us.html?m=0",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "http",
+   "from": "http://www.nexuslogistics.space/p/about-us.html",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "https://nexuslogistics.space/p/about-us.html",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "apex",
+   "from": "http://nexuslogistics.space/p/about-us.html",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/about-us.html",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "http://nexus-logistics.blogspot.com/p/about-us.html",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  },
+  {
+   "blog": "space",
+   "type": "blogspot",
+   "from": "https://nexus-logistics.blogspot.com/p/about-us.html?m=1",
+   "to": "https://www.nexuslogistics.space/p/about-us.html",
+   "title": "About Us",
+   "kind": "page",
+   "handled": "automatic"
+  }
+ ],
+ "checks": [
+  {
+   "from": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html?m=1",
+   "status": 200,
+   "final": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html?m=1",
+   "ok": true
+  },
+  {
+   "from": "http://nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "status": 200,
+   "final": "https://www.nexuslogistics.life/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "ok": true
+  },
+  {
+   "from": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "status": 429,
+   "final": "https://nexus-logistics-aplus.blogspot.com/2026/12/daily-dispatch-browser-trails-retro_01216124975.html",
+   "ok": false
+  },
+  {
+   "from": "https://www.nexuslogistics.space/p/privacy-policy.html?m=1",
+   "status": 200,
+   "final": "https://www.nexuslogistics.space/p/privacy-policy.html?m=1",
+   "ok": true
+  },
+  {
+   "from": "http://nexuslogistics.space/p/privacy-policy.html",
+   "status": 200,
+   "final": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "ok": true
+  },
+  {
+   "from": "https://nexus-logistics.blogspot.com/p/privacy-policy.html",
+   "status": 200,
+   "final": "https://www.nexuslogistics.space/p/privacy-policy.html",
+   "ok": true
+  }
+ ],
+ "notes": [
+  "Host, http, apex and ?m=1 variants are already redirected by Blogger itself (custom domain + HTTPS redirect are on). They are listed so every old address has a known canonical target; they need no setting.",
+  "Only the \"custom\" list needs entering in Blogger > Settings > Errors and redirects > Custom redirects (From = path, To = path or full URL, Permanent = on). Blogger matches the path only, without the ?m=1 query.",
+  "Nothing here has been applied in Blogger."
+ ]
+}
