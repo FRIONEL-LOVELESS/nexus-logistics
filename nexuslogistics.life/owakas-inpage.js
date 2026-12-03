@@ -1,10 +1,14 @@
-/* owakas-inpage.js 1.1 (v11) - O'WAKA'S in-page shop for the .life blog. Theme variant: FFX/FFVIII-dark, Material Design 1 (2014).
+/* owakas-inpage.js 1.2 - O'WAKA'S in-page shop for the .life blog. Theme variant: FFX/FFVIII-dark, Material Design 1 (2014).
    Renders into #owk-mini-host (pinned sidebar gadget, bottom sheet on phones) and #owk-shop-host (full page).
-   Self-contained: carries the Material subset it needs (FFX tokens, MD1 z-depth, ripple, Gear for your track strip). Docs: out/docs/NXSHOP.md */
+   Self-contained: carries the Material subset it needs (FFX tokens, MD1 z-depth, ripple, optional Gear for your track strip). Docs: out/docs/NXSHOP.md
+   1.2: config flag. Set window.OWAKAS_CONFIG = { mastery: false } BEFORE this script to turn off every Mastery/XP/track feature
+   (no "Gear for your track" strip, no track filter, no nx-mastery listener). Default stays on, so older pages behave as before. */
 (function () {
   if (window.NXShop && window.NXShop.version) return;
   'use strict';
   var NXS_VARIANT = 'FFX/FFVIII-dark'; /* theme variant (Material Design 1) */
+  var OWK_CFG = (window.OWAKAS_CONFIG && typeof window.OWAKAS_CONFIG === 'object') ? window.OWAKAS_CONFIG : {};
+  var MASTERY_ON = OWK_CFG.mastery !== false; /* .life v3 sets mastery:false (no XP/levels on .life) */
   /* ================= config ================= */
   var NX_SHOP_DOMAIN = 'ry04y8-1a.myshopify.com';
   var NX_SHOP_API = 'https://' + NX_SHOP_DOMAIN + '/api/2025-01/graphql.json';
@@ -24,7 +28,7 @@
   GROUP_BY_TITLE['car tech'] = 'car-tech'; GROUP_BY_TITLE['game gear'] = 'game-gear';
 
   /* Gear for your track: the Mastery XP tracks (mastery.js) mapped to shop collections, plus the Steam lounge */
-  var TRACKS = [
+  var TRACKS = !MASTERY_ON ? [] : [
     { id: 'lah', label: 'Language Arts / History', gear: 'Dash cams & road logs', groups: ['car-tech'] },
     { id: 'msc', label: 'Maths / Science', gear: 'Volts, amps & charging', groups: ['car-batteries', 'alternators'] },
     { id: 'civ', label: 'Civics I & II', gear: 'Road-ready seating', groups: ['car-seating'] },
@@ -32,6 +36,7 @@
     { id: 'steam', label: 'Steam lounge', gear: 'FFX / FFVIII game gear', groups: ['game-gear'] }
   ];
   function masteryFocus() {
+    if (!MASTERY_ON) return null;
     try { if (window.NXMastery && typeof window.NXMastery.focus === 'function') return window.NXMastery.focus() || null; } catch (e) {}
     try { var j = JSON.parse(lsGet('nx_mastery_v1') || 'null'); return (j && j.focus) || null; } catch (e) { return null; }
   }
@@ -724,7 +729,7 @@
       (kind === 'page' ? '' : '<button type="button" class="nxs-t nxs-ib" data-act="collapse" aria-expanded="true" aria-label="Collapse shop">' + ic(kind === 'pinned' ? 'right' : 'down') + '</button>') + '</header>' +
       '<div class="nxs-search" role="search">' + ic('search') + '<label class="nxs-sr" for="nxs-q-' + kind + '">Search the shop</label><input id="nxs-q-' + kind + '" type="search" placeholder="Search O\'WAKA\'S" autocomplete="off" enterkeyhint="search"><button type="button" class="nxs-t nxs-ib" data-act="clear" aria-label="Clear search" hidden>' + ic('close') + '</button></div>' +
       '<div class="nxs-chips" role="listbox" aria-label="Filter by collection" aria-orientation="horizontal"></div>' +
-      '<div class="nxs-gear" role="group" aria-label="Gear for your track" hidden></div>' +
+      (MASTERY_ON ? '<div class="nxs-gear" role="group" aria-label="Gear for your track" hidden></div>' : '') +
       '<div class="nxs-scroll"><p class="nxs-status" role="status" aria-live="polite"></p><ul class="nxs-grid" aria-label="Products"></ul></div>' +
       '</div></div></div>';
     theme(root);
@@ -847,6 +852,7 @@
   };
   View.prototype.renderAll = function () { this.renderChips(); this.renderGear(); this.renderGrid(); this.renderBadge(); };
   View.prototype.setTrack = function (id) {
+    if (!MASTERY_ON) { this.track = null; return; }
     var t = TRACKS.filter(function (x) { return x.id === id; })[0] || null;
     this.track = t ? t.id : null;
     if (t) this.setGroup('all', false, true);
@@ -854,7 +860,7 @@
     say(t ? 'Gear for ' + t.label + ': ' + t.gear : 'Track filter cleared');
   };
   View.prototype.renderGear = function () {
-    var v = this, box = this.$('.nxs-gear'); if (!box) return;
+    var v = this, box = this.$('.nxs-gear'); if (!MASTERY_ON || !box) { v.track = null; return; }
     if (Store.status !== 'ready') { box.hidden = true; box.innerHTML = ''; return; }
     var have = {}; Store.groups.forEach(function (g) { have[g.id] = g.count; });
     var mine = masteryFocus();
@@ -941,7 +947,7 @@
     setInterval(function () { if (!v.root.isConnected && host.isConnected) host.appendChild(v.root); }, 3000);
   }
 
-  try { window.addEventListener('nx-mastery', function () { Views.list.forEach(function (v) { try { v.renderGear(); } catch (e) {} }); }); } catch (e) {}
+  if (MASTERY_ON) try { window.addEventListener('nx-mastery', function () { Views.list.forEach(function (v) { try { v.renderGear(); } catch (e) {} }); }); } catch (e) {}
   function relayout() { Views.list.forEach(function (v) { v.applyLayout(); }); if (layer) getLayer(); }
   var rz = null;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(relayout, 100); });
@@ -974,7 +980,7 @@
   /* ================= public API ================= */
   function setInset(px) { Views.inset = Math.max(0, px | 0); relayout(); }
   var API = {
-    version: '1.1.0', style: 'md1', variant: NXS_VARIANT, tracks: TRACKS,
+    version: '1.2.0', style: 'md1', variant: NXS_VARIANT, tracks: TRACKS, mastery: MASTERY_ON,
     setTrack: function (id) { Views.list.forEach(function (v) { v.setTrack(id); }); },
     store: Store,
     views: Views.list,
