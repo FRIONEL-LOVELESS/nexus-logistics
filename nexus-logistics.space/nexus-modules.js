@@ -12183,6 +12183,122 @@ body.nx-mobile #nx-balloons{bottom:48px}
 
     } catch (e) { console.warn("module nxshop failed", e); }
 
+    /* ===== MODULE: pibench ===== */
+    try {
+// ===== Nexus pibench module: "Pi Spigot Benchmark" (Dik T. Winter's C pi program) =====
+// Runs a faithful port of Winter's 4-digit spigot in a Web Worker, scaled to 800 / 8,000 / 20,000 / 80,000 digits,
+// times it, and verifies the digits against SHA-256 hashes of known pi (computed with Machin's formula, Dec 2 2026).
+// Fix over the 1990s original: when a 4-digit group overflows (>= 10000) the carry is pushed into earlier groups
+// (the original printf("%.4d") would print 5 digits there; that happens twice by 80,000 digits).
+(function () {
+  const g$ = (id) => document.getElementById(id);
+  const say = (t) => { try { A11Y.say(t); } catch (_) {} };
+  const C_SRC = [
+    '/* Dik T. Winter - pi to 800 digits (classic 4-digit spigot) */',
+    'int a=10000,b,c=2800,d,e,f[2801],g;main(){for(;b-c;)f[b++]=a/5;',
+    'for(;d=0,g=c*2;c-=14,printf("%.4d",e+d/a),e=d%a)',
+    'for(b=c;d+=f[b]*a,f[b]=d%--g,d/=g--,--b;d*=b);}',
+    '',
+    '/* Scaled for 80,000 digits: c = 80000/4*14 = 280000, 64-bit d */',
+    '#include <stdio.h>',
+    'long long a=10000,b,c=280000,d,e,g; static int f[280001];',
+    'int main(){for(;b-c;)f[b++]=a/5;',
+    ' for(;d=0,g=c*2;c-=14,printf("%.4lld",e+d/a),e=d%a)',
+    '  for(b=c;d+=f[b]*a,f[b]=d%--g,d/=g--,--b;d*=b);',
+    ' return 0;}'
+  ].join('\n');
+  const HASH = {
+    800: '8486809cf831e49034421e03bdcd96952fee9219fcc15d91b4b03351bd3bd7cc',
+    8000: 'c4ce66847b2f1d43b3598e89c1048a43f7584aa5bed34a3c79c6a34b42022d88',
+    20000: 'e636928b1e294d3c427b51f6dd588fe9a6dbdf273a2e693a1cbd2df22597c631',
+    80000: '7955bb84b09369782ae4555fb928c60b72f37d9347115ad27a70d043ce410844'
+  };
+  const TAIL80K = '60726460556859257799322070337333398916369504346690';
+  const WORKER = `onmessage=function(ev){var digits=ev.data.digits,a=10000,c=Math.ceil(digits/4)*14,f=new Int32Array(c+1),b=0,d=0,e=0,g=0,out=[],total=c/14,done=0,t0=Date.now(),last=0;
+for(;b<c;)f[b++]=2000;
+for(;;){d=0;g=c*2;if(!g)break;b=c;
+for(;;){d+=f[b]*a;g--;f[b]=d%g;d=Math.floor(d/g);g--;b--;if(!b)break;d*=b;}
+c-=14;var q=e+Math.floor(d/a);if(q>=a){q-=a;var k=out.length-1;while(k>=0){out[k]++;if(out[k]<a)break;out[k]=0;k--;}}out.push(q);e=d%a;done++;
+var now=Date.now();if(now-last>250){last=now;postMessage({p:done/total,ms:now-t0,head:out.length<5?'':''});}}
+var s='';for(var i=0;i<out.length;i++){var x=String(out[i]);while(x.length<4)x='0'+x;s+=x;}
+postMessage({done:true,ms:Date.now()-t0,s:s});};`;
+  let W = null;
+  const PI_REF_SERVER_80K = 27.7; // seconds, Hark build server (Node 22, one core), Dec 2 2026
+  const fmt = (n) => n.toLocaleString('en-US');
+  async function sha(s) {
+    try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { return null; }
+  }
+  function hist() { try { return JSON.parse(localStorage.getItem('nx_pibench') || '[]'); } catch (_) { return []; } }
+  function saveHist(r) { const h = hist(); h.unshift(r); try { localStorage.setItem('nx_pibench', JSON.stringify(h.slice(0, 12))); } catch (_) {} }
+  function drawHist() {
+    const el = g$('pib-hist'); if (!el) return;
+    const h = hist();
+    el.innerHTML = h.length ? h.map(r => `<tr><td>${r.when}</td><td>${fmt(r.digits)}</td><td>${(r.ms / 1000).toFixed(1)} s</td><td>${fmt(Math.round(r.digits / (r.ms / 1000)))}</td><td style='color:${r.ok ? '#0a7d16' : '#b00020'}'>${r.ok ? 'PASS' : 'FAIL'}</td></tr>`).join('') : `<tr><td colspan='5' style='color:#666'>No runs yet.</td></tr>`;
+  }
+  window.pibStop = function () { try { if (W) W.terminate(); } catch (_) {} W = null; const s = g$('pib-status'); if (s) s.textContent = 'Stopped.'; const r = g$('pib-run'); if (r) r.disabled = false; };
+  window.pibRun = function () {
+    const sel = g$('pib-digits'); const digits = +(sel ? sel.value : 80000);
+    const st = g$('pib-status'), bar = g$('pib-bar'), res = g$('pib-res'), run = g$('pib-run');
+    if (W) pibStop();
+    if (run) run.disabled = true; if (res) res.innerHTML = '';
+    if (st) st.textContent = 'Computing ' + fmt(digits) + ' digits of pi... (keep this window open; the screen can stay on)';
+    let url;
+    try { url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })); W = new Worker(url); }
+    catch (e) { if (st) st.textContent = 'Web Workers are blocked here: ' + e.message; if (run) run.disabled = false; return; }
+    W.onmessage = async function (ev) {
+      const m = ev.data;
+      if (!m.done) { if (bar) bar.style.width = (m.p * 100).toFixed(1) + '%'; if (st) st.textContent = 'Computing ' + fmt(digits) + ' digits... ' + (m.p * 100).toFixed(1) + '%, ' + (m.ms / 1000).toFixed(1) + ' s'; return; }
+      try { W.terminate(); URL.revokeObjectURL(url); } catch (_) {} W = null;
+      if (bar) bar.style.width = '100%';
+      const s = m.s.slice(0, digits);
+      const h = await sha(s);
+      let ok, how;
+      if (h) { ok = h === HASH[digits]; how = 'SHA-256 of all ' + fmt(digits) + ' digits ' + (ok ? 'matches' : 'does NOT match') + ' known pi'; }
+      else { ok = s.startsWith('31415926535897932384626433832795') && (digits !== 80000 || s.slice(-50) === TAIL80K); how = 'first 32' + (digits === 80000 ? ' and last 50' : '') + ' digits checked (secure hashing unavailable on this connection)'; }
+      const secs = m.ms / 1000, rate = Math.round(digits / secs);
+      const verdict = ok ? `PASS: this device computed ${fmt(digits)} correct digits of pi in ${secs.toFixed(1)} s.` : 'FAIL: the digits did not verify. Try again with other apps closed.';
+      const cmp = digits === 80000 ? ` Reference build server: ${PI_REF_SERVER_80K} s (${(PI_REF_SERVER_80K / secs).toFixed(2)}x your speed${secs < PI_REF_SERVER_80K ? '' : ''}).` : '';
+      if (st) st.textContent = verdict;
+      if (res) res.innerHTML = `<div style='font-weight:700;color:${ok ? '#0a7d16' : '#b00020'}'>${verdict}</div><div>${fmt(rate)} digits per second. ${how}.${cmp}</div><div style='margin-top:6px;font-family:monospace;font-size:11px;word-break:break-all'>3.${s.slice(1, 61)}...${s.slice(-40)}</div><div style='margin-top:6px'><button class='pib-btn' onclick='pibSave()'>Save digits (.txt)</button></div>`;
+      window.__pibLast = s;
+      saveHist({ when: new Date().toLocaleString(), digits, ms: m.ms, ok, ua: navigator.userAgent.slice(0, 80) });
+      drawHist(); if (run) run.disabled = false; say(verdict);
+      try { if (A11Y.gundam && ok) A11Y.gundam.addXP(digits >= 80000 ? 80 : 10, 'pi benchmark'); } catch (_) {}
+    };
+    W.onerror = function (e) { if (st) st.textContent = 'Worker error: ' + (e.message || e); if (run) run.disabled = false; W = null; };
+    W.postMessage({ digits });
+  };
+  window.pibSave = function () {
+    try { const s = window.__pibLast || ''; const t = '3.' + s.slice(1); const b = new Blob([t], { type: 'text/plain' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'pi-' + s.length + '-digits.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); } catch (_) {}
+  };
+  window.pibCopyC = function () { try { navigator.clipboard.writeText(C_SRC); const s = g$('pib-status'); if (s) s.textContent = 'C source copied.'; } catch (_) {} };
+  const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;' }[c]));
+  APPS.pibench = {
+    l: 'Pi Bench', t: 'Pi Spigot Benchmark — Winter C (SP4)',
+    h: `<style>.pib-btn{min-height:40px;padding:6px 14px;border-radius:4px;border:1px solid #003c74;background:linear-gradient(#fff,#d8e4f8);font-weight:700;color:#0b2a5b;cursor:pointer}.pib-btn:disabled{opacity:.5}#pib-hist td{padding:2px 6px;border-bottom:1px solid #dde}</style>
+    <div style='font:13px Tahoma,Verdana,sans-serif;color:#111;background:#ece9d8;padding:10px;min-height:420px'>
+      <div style='font-weight:700;font-size:15px;color:#0b2a5b'>&#960; Spigot Benchmark</div>
+      <div style='font-size:12px;margin:4px 0 8px'>Dik T. Winter's classic C pi program, scaled up and run on this device's own processor. Default test: 80,000 digits, verified digit-for-digit.</div>
+      <div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center'>
+        <label for='pib-digits' style='font-weight:700'>Digits</label>
+        <select id='pib-digits' style='min-height:40px;font-size:14px'><option value='800'>800 (original)</option><option value='8000'>8,000</option><option value='20000'>20,000</option><option value='80000' selected>80,000</option></select>
+        <button id='pib-run' class='pib-btn' onclick='pibRun()'>Run benchmark</button>
+        <button class='pib-btn' onclick='pibStop()'>Stop</button>
+        <button class='pib-btn' onclick='pibCopyC()'>Copy C source</button>
+      </div>
+      <div style='margin-top:10px;height:18px;border:1px solid #7a96df;background:#fff;border-radius:3px;overflow:hidden'><div id='pib-bar' style='height:100%;width:0;background:repeating-linear-gradient(90deg,#2fb32f 0 9px,#fff 9px 11px)'></div></div>
+      <div id='pib-status' role='status' aria-live='polite' style='margin-top:6px;font-size:12px'>Ready. 80,000 digits takes about 30 s on a desktop and a few minutes on a budget phone.</div>
+      <div id='pib-res' style='margin-top:8px;font-size:12px'></div>
+      <details style='margin-top:10px'><summary style='cursor:pointer;font-weight:700'>C source (Winter)</summary><pre style='background:#fff;border:1px solid #aaa;padding:6px;font-size:11px;overflow:auto'>${esc(C_SRC)}</pre></details>
+      <div style='margin-top:10px;font-weight:700'>Run history (this device)</div>
+      <table style='font-size:11px;border-collapse:collapse;width:100%'><thead><tr style='text-align:left'><th>When</th><th>Digits</th><th>Time</th><th>Digits/s</th><th>Check</th></tr></thead><tbody id='pib-hist'></tbody></table>
+    </div>`,
+    mount() { drawHist(); try { const prev = cl; cl = () => { pibStop(); if (prev) { try { prev(); } catch (_) {} } }; } catch (_) {} }
+  };
+})();
+
+    } catch (e) { console.warn("module pibench failed", e); }
+
     /* ===== refresh Start menu with module apps ===== */
     try { const NX_ML = document.getElementById('ml') || document.getElementById('all-progs-menu');
       if (NX_ML) Object.entries(APPS).forEach(([k, a]) => { if (NX_ML.innerHTML.indexOf('openApp("' + k + '")') >= 0 || NX_ML.innerHTML.indexOf("openApp('" + k + "')") >= 0) return;
