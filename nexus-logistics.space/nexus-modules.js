@@ -3392,6 +3392,9 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
    history + content), smart omnibox, start page with tiles,
    weather and a card feed, bookmarks bar, history, downloads,
    assistant side panel, light/dark theme.
+   Default skin: Crystal Menu (deep-blue translucent RPG-menu
+   windows, silver borders, gold labels). Classic skin toggle in
+   about:addons (mzfToggleSkin, localStorage mzf_skin).
    Rendering: reader mode (Wikipedia REST), search (DuckDuckGo
    Instant Answer + Wikipedia), other URLs via the Wayback
    closest snapshot in a sandboxed iframe. Keyless CORS APIs only.
@@ -3450,6 +3453,7 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
   const MZF = {
     tabs: [], cur: 0, nid: 1, editTiles: false, blockFrames: false,
     theme: LS.get('mzf_theme', 'light'),
+    skin: LS.get('mzf_skin', 'ffx'),
     tiles: LS.get('mzf_tiles', null) || DEFAULT_TILES.slice(),
     bm: LS.get('mzf_bm', null) || DEFAULT_BM.slice(),
     hist: LS.get('mzf_hist', []),
@@ -3529,6 +3533,85 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
     '#mzf .res{padding:8px 0;border-bottom:1px solid var(--line)}#mzf .res .tt{font-size:14px;font-weight:600;color:#2f6fed;cursor:pointer;background:none;border:0;padding:0;text-align:left}#mzf.mzf-dark .res .tt{color:#8fb3ff}' +
     '#mzf iframe.snap{width:100%;height:50vh;border:1px solid var(--line);border-radius:8px;background:#fff}#mzf .warn{background:#fff7e6;color:#7a4b00;border:1px solid #ffd48a;border-radius:8px;padding:8px}' +
     '#mzf .rd img{max-width:100%;height:auto;border-radius:8px}#mzf .rd iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}';
+
+  /* ---------- Crystal Menu skin (default). Coloring only: layout rules stay in CSS above. ---------- */
+  const FFX_CSS = [
+    /* palette + fallbacks first, color-mix upgrade below */
+    '#mzf.mzf-ffx{--ffx-top:#3a5bd0;--ffx-bot:#0e1c60;--ffx-hi-top:#6a8cff;--ffx-hi-bot:#2b46c0;--ffx-edge:#c9d6ff;--ffx-bevel:#081344;--ffx-gold:#ffe98a;--ffx-glow:#8fb4ff;--ffx-link:#a9dcff;--ffx-fire:rgba(170,255,230,.85);--ffx-a:.94;' +
+      '--ffx-win:linear-gradient(180deg,rgba(58,91,208,var(--ffx-a)) 0%,rgba(14,28,96,var(--ffx-a)) 100%);' +
+      '--ffx-win-hi:linear-gradient(180deg,rgba(106,140,255,.95) 0%,rgba(43,70,192,.95) 100%);' +
+      '--ffx-well:rgba(5,12,52,.72);--ffx-line:rgba(201,214,255,.5);' +
+      '--ffx-shadow:inset 0 0 0 1px var(--ffx-bevel),inset 0 1px 0 rgba(255,255,255,.28),0 3px 9px rgba(0,0,0,.5);' +
+      '--bg:#0b1650;--card:#18288a;--ink:#fff;--mut:#c4d0f7;--line:var(--ffx-line);--acc:var(--ffx-gold);--acc2:#fff;--tab:#0e1c60;--chip:var(--ffx-well);' +
+      'color:#fff;text-shadow:1px 1px 0 #000;position:relative;isolation:isolate;border:1px solid var(--ffx-edge);border-radius:8px;' +
+      'background:radial-gradient(120% 60% at 50% -10%,rgba(150,180,255,.35),transparent 60%),linear-gradient(180deg,#22379f 0%,#0e1c60 55%,#050b33 100%);' +
+      'box-shadow:inset 0 0 0 2px var(--ffx-bevel),inset 0 0 24px rgba(0,0,30,.55),0 8px 22px rgba(0,0,0,.55);scrollbar-color:var(--ffx-edge) #0a1550}',
+    '#mzf.mzf-ffx.mzf-dark{--ffx-top:#253c96;--ffx-bot:#060c36;--ffx-hi-top:#4f6fe0;--ffx-hi-bot:#1c3092;--ffx-a:.95;' +
+      '--ffx-win:linear-gradient(180deg,rgba(37,60,150,var(--ffx-a)) 0%,rgba(6,12,54,var(--ffx-a)) 100%);' +
+      '--ffx-win-hi:linear-gradient(180deg,rgba(79,111,224,.95) 0%,rgba(28,48,146,.95) 100%);--bg:#050b33;--card:#0f1b66;' +
+      'background:radial-gradient(120% 60% at 50% -10%,rgba(110,140,240,.25),transparent 60%),linear-gradient(180deg,#14246e 0%,#070e40 55%,#02051f 100%)}',
+    '@supports (color:color-mix(in srgb,red 50%,blue)){#mzf.mzf-ffx,#mzf.mzf-ffx.mzf-dark{' +
+      '--ffx-win:linear-gradient(180deg,color-mix(in srgb,var(--ffx-top) calc(var(--ffx-a) * 100%),transparent) 0%,color-mix(in srgb,var(--ffx-bot) calc(var(--ffx-a) * 100%),transparent) 100%);' +
+      '--ffx-win-hi:linear-gradient(180deg,color-mix(in srgb,var(--ffx-hi-top) 95%,transparent),color-mix(in srgb,var(--ffx-hi-bot) 95%,transparent));' +
+      '--ffx-line:color-mix(in srgb,var(--ffx-edge) 55%,transparent);--ffx-well:color-mix(in srgb,var(--ffx-bot) 70%,black 20%)}}',
+    /* glass blur where supported: windows can be a bit more see-through */
+    '@supports ((-webkit-backdrop-filter:blur(4px)) or (backdrop-filter:blur(4px))){#mzf.mzf-ffx{--ffx-a:.86}#mzf.mzf-ffx.mzf-dark{--ffx-a:.9}' +
+      '#mzf.mzf-ffx :is(.card,.tile,.mzf-side,.mzf-bar,.big){-webkit-backdrop-filter:blur(6px) saturate(1.25);backdrop-filter:blur(6px) saturate(1.25)}}',
+    /* the windows */
+    '#mzf.mzf-ffx :is(.card,.tile,.mzf-side,.big){background:var(--ffx-win);border:1px solid var(--ffx-edge);border-radius:7px;box-shadow:var(--ffx-shadow);color:#fff}',
+    '#mzf.mzf-ffx .mzf-side{border-width:0 0 0 1px;border-radius:0}',
+    '#mzf.mzf-ffx .mzf-view{background:transparent}',
+    '#mzf.mzf-ffx .mzf-strip{background:linear-gradient(180deg,#2a42b0 0%,#0d1a5c 100%);border-bottom:1px solid var(--ffx-edge);box-shadow:inset 0 -1px 0 var(--ffx-bevel)}',
+    '#mzf.mzf-ffx .mzf-bar{background:var(--ffx-win);border-bottom:1px solid var(--ffx-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 var(--ffx-bevel)}',
+    '#mzf.mzf-ffx .mzf-bm{background:linear-gradient(180deg,#14247a,#0b1652);border-bottom:1px solid var(--ffx-line)}',
+    '#mzf.mzf-ffx .mzf-status{background:linear-gradient(180deg,#0e1c60,#060d3a);border-top:1px solid var(--ffx-edge);color:var(--ffx-gold)}',
+    /* tabs + the pointing-hand selection cursor */
+    '#mzf.mzf-ffx .mzf-tab{color:#dfe6ff;position:relative}',
+    '#mzf.mzf-ffx .mzf-tab:hover{background:rgba(143,180,255,.18)}',
+    '#mzf.mzf-ffx .mzf-tab.on{background:var(--ffx-win-hi);color:#fff;box-shadow:inset 0 0 0 1px var(--ffx-edge),inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(143,180,255,.85)}',
+    '#mzf.mzf-ffx :is(.mzf-tab.on,.tile:is(:hover,:focus-within),.zc:is(:hover,:focus-visible))::before{content:"\\261E";position:absolute;left:0;top:50%;font-size:13px;line-height:1;color:#fff;text-shadow:1px 1px 0 #000,0 0 6px rgba(143,180,255,.9);pointer-events:none;transform:translateY(-50%);animation:mzfHand 1.1s ease-in-out infinite;z-index:2}',
+    '#mzf.mzf-ffx :is(.tile,.zc){position:relative}#mzf.mzf-ffx :is(.tile,.zc)::before{top:12px;left:4px}',
+    '@keyframes mzfHand{0%,100%{translate:0 0}50%{translate:2px 0}}',
+    '#mzf.mzf-ffx .mzf-tab .x:hover,#mzf.mzf-ffx .mzf-plus:hover,#mzf.mzf-ffx .mzf-ib:hover,#mzf.mzf-ffx .mzf-bm button:hover{background:rgba(143,180,255,.28);box-shadow:0 0 6px rgba(143,180,255,.6)}',
+    '#mzf.mzf-ffx .mzf-ib.on{color:var(--ffx-gold)}',
+    /* address bar + inputs */
+    '#mzf.mzf-ffx .mzf-omni{background:var(--ffx-well);border:1px solid var(--ffx-line);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}',
+    '#mzf.mzf-ffx .mzf-omni:focus-within{background:var(--ffx-well);border-color:var(--ffx-gold);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 8px rgba(255,233,138,.45)}',
+    '#mzf.mzf-ffx :is(input,textarea,select){color:#fff;text-shadow:1px 1px 0 #000;caret-color:var(--ffx-gold)}',
+    '#mzf.mzf-ffx :is(input,textarea)::placeholder{color:rgba(201,214,255,.7)}',
+    '#mzf.mzf-ffx .big input{background:transparent}',
+    '#mzf.mzf-ffx .big button{background:linear-gradient(180deg,#fff3b8,#ffe98a 45%,#d9b94a);color:#0e1c60;text-shadow:none;border-left:1px solid var(--ffx-edge)}',
+    /* buttons */
+    '#mzf.mzf-ffx .btn{background:linear-gradient(180deg,#4a6ce0,#1a2c88);border:1px solid var(--ffx-edge);border-radius:6px;color:#fff;box-shadow:inset 0 0 0 1px var(--ffx-bevel),inset 0 1px 0 rgba(255,255,255,.3)}',
+    '#mzf.mzf-ffx input.btn{background:var(--ffx-well)}',
+    '#mzf.mzf-ffx .btn:hover{border-color:#fff;box-shadow:inset 0 0 0 1px var(--ffx-bevel),0 0 8px rgba(143,180,255,.85)}',
+    '#mzf.mzf-ffx .btn.pri{background:var(--ffx-win-hi);color:var(--ffx-gold);border-color:var(--ffx-gold)}',
+    '#mzf.mzf-ffx :is(.tile,.zc):is(:hover,:focus-within){border-color:#fff;box-shadow:var(--ffx-shadow),0 0 12px rgba(143,180,255,.9)}',
+    '#mzf.mzf-ffx .tile .del{color:var(--ffx-gold)}',
+    /* text accents: gold labels, sky links */
+    '#mzf.mzf-ffx a,#mzf.mzf-ffx.mzf-dark a,#mzf.mzf-ffx .res .tt,#mzf.mzf-ffx.mzf-dark .res .tt{color:var(--ffx-link)}',
+    '#mzf.mzf-ffx a:hover,#mzf.mzf-ffx .res .tt:hover{color:#fff}',
+    '#mzf.mzf-ffx :where(.kick,h3,h4,b,strong,.price,[data-price]){color:var(--ffx-gold)}#mzf.mzf-ffx h2{color:#fff}',
+    '#mzf.mzf-ffx .mut{color:var(--mut)}',
+    '#mzf.mzf-ffx .logo{background:linear-gradient(180deg,#fffbe6 0%,#ffe98a 50%,#c9a43c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(1px 1px 0 #000) drop-shadow(0 0 6px rgba(255,233,138,.35))}',
+    '#mzf.mzf-ffx .rd blockquote{border-left-color:var(--ffx-gold);background:rgba(8,19,68,.45)}#mzf.mzf-ffx .rd hr,#mzf.mzf-ffx .row,#mzf.mzf-ffx .res{border-color:var(--ffx-line)}',
+    '#mzf.mzf-ffx .warn{background:rgba(70,52,0,.55);color:#fff3c4;border-color:var(--ffx-gold)}',
+    '#mzf.mzf-ffx iframe.snap{border-color:var(--ffx-edge);box-shadow:var(--ffx-shadow)}',
+    '#mzf.mzf-ffx .zc img{background:var(--ffx-well)}',
+    '#mzf.mzf-ffx ::selection{background:var(--ffx-gold);color:#0e1c60;text-shadow:none}',
+    /* keyboard focus */
+    '#mzf.mzf-ffx :is(button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ffx-gold);outline-offset:1px;box-shadow:0 0 0 4px rgba(255,233,138,.25),0 0 10px rgba(143,180,255,.8)}',
+    '#mzf.mzf-ffx:focus-visible{outline:none}',
+    /* smooth color changes only */
+    '#mzf.mzf-ffx :where(.btn,.tile,.zc,.mzf-tab,.mzf-ib,.mzf-plus,.mzf-omni,.mzf-bm button,a,.res .tt){transition:background-color .15s ease,border-color .2s ease,box-shadow .2s ease,color .15s ease}',
+    /* pyreflies: one GPU-friendly layer, transform-only animation, sits under clicks */
+    '#mzf.mzf-ffx::after{content:"";position:absolute;left:0;right:0;top:-100%;height:200%;pointer-events:none;z-index:3;opacity:.32;mix-blend-mode:screen;will-change:transform;' +
+      'background-image:radial-gradient(1.5px 1.5px at 12% 18%,var(--ffx-fire),transparent 60%),radial-gradient(1px 1px at 68% 34%,#fff,transparent 60%),radial-gradient(2px 2px at 40% 72%,var(--ffx-fire),transparent 60%),radial-gradient(1px 1px at 88% 86%,#cfe0ff,transparent 60%),radial-gradient(1.5px 1.5px at 24% 92%,#fff6c8,transparent 60%);' +
+      'background-size:260px 300px;background-repeat:repeat;animation:mzfPyre 26s linear infinite}',
+    '@keyframes mzfPyre{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,50%,0)}}',
+    '@media (prefers-reduced-motion:reduce){#mzf.mzf-ffx::after{animation:none}#mzf.mzf-ffx *,#mzf.mzf-ffx *::before{animation:none!important;transition:none!important}}',
+    '@media (forced-colors:active){#mzf.mzf-ffx::after{display:none}#mzf.mzf-ffx *{text-shadow:none}}'
+  ].join('');
 
   /* ---------- Shell HTML ---------- */
   const SHELL = '<div id="mzf" tabindex="-1">' +
@@ -3846,7 +3929,8 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
     const row = (k, name, desc, on) => '<div class="card" style="margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>' + name + '</b><div class="mut">' + desc + '</div></div><button class="btn' + (on ? ' pri' : '') + '" onclick="mzToggleExt(\'' + k + '\')">' + (on ? 'On' : 'Off') + '</button></div>';
     return { title: 'Add-ons', icon: '🧩', html: '<div class="pg"><h2>Add-ons</h2>' +
       row('ublock', 'Frame blocker', 'Show archived pages as links only, without loading the snapshot frame. Saves data on slow connections.', MZF.blockFrames) +
-      row('dark', 'Night theme', 'Dark colors for the whole browser shell and reader mode.', MZF.theme === 'dark') + '</div>' };
+      row('dark', 'Night theme', 'Dark colors for the whole browser shell and reader mode.', MZF.theme === 'dark') +
+      row('classic', 'Classic look', 'Use the original light and dark Moarzilla colors instead of the default Crystal Menu look (deep-blue windows, gold labels).', MZF.skin === 'classic') + '</div>' };
   }
   function renderWaybackPage() {
     return { title: 'Wayback tools', icon: '🏛', html: '<div class="pg"><h2>Wayback tools</h2><div class="card" style="margin:8px 0"><b>Open any address from the archive</b><p class="mut">Type an address in the omnibox and Moarzilla loads its closest archived snapshot.</p></div>' +
@@ -3924,9 +4008,9 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
   /* ---------- APP ---------- */
   function mount() {
     MZF.alive = true; MZF.tabs = []; MZF.cur = 0;
-    const st = document.createElement('style'); st.id = 'mzf-css'; st.textContent = CSS;
+    const st = document.createElement('style'); st.id = 'mzf-css'; st.textContent = CSS + FFX_CSS;
     const root = g('mzf');
-    if (root) { root.insertAdjacentElement('afterbegin', st); root.classList.toggle('mzf-dark', MZF.theme === 'dark'); }
+    if (root) { root.insertAdjacentElement('afterbegin', st); root.classList.toggle('mzf-dark', MZF.theme === 'dark'); root.classList.toggle('mzf-ffx', MZF.skin !== 'classic'); }
     const t = newTab(); paintBm(); paintSugg(); navigate(t, 'about:home');
     if (root) root.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -3988,6 +4072,11 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
   window.mzfRemoveBm = function (i) {
     const b = MZF.bm[i]; if (!b) return;
     if (confirm('Remove bookmark "' + b.n + '"?')) { MZF.bm.splice(i, 1); saveBm(); paintBm(); paintSugg(); }
+  };
+  window.mzfToggleSkin = function () {
+    MZF.skin = MZF.skin === 'classic' ? 'ffx' : 'classic'; LS.set('mzf_skin', MZF.skin);
+    const r = g('mzf'); if (r) r.classList.toggle('mzf-ffx', MZF.skin !== 'classic');
+    say(MZF.skin === 'classic' ? 'Classic look' : 'Crystal Menu look');
   };
   window.mzfToggleTheme = function () {
     MZF.theme = MZF.theme === 'dark' ? 'light' : 'dark'; LS.set('mzf_theme', MZF.theme);
@@ -4089,6 +4178,7 @@ document.getElementById('i').onclick=function(){alert(JSON.stringify(M,null,2))}
   };
   window.mzToggleExt = function (ext) {
     if (ext === 'dark') window.mzfToggleTheme();
+    else if (ext === 'classic') window.mzfToggleSkin();
     else { MZF.blockFrames = !MZF.blockFrames; say('Frame blocker ' + (MZF.blockFrames ? 'on' : 'off')); }
     const c = curTab(); if (c && c.addr === 'about:addons') navigate(c, 'about:addons', false);
   };
