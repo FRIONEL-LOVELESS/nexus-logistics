@@ -1,3 +1,13 @@
+<div align="center">
+
+🚚 📦 🪟 🟠 🏛️ 📚
+
+> 🏭 **ACME Industries** (homage — not a company) · 📚 Call number **`658.872_K29n`** · 🧅 by [FRIONEL-LOVELESS](https://github.com/FRIONEL-LOVELESS)
+>
+> 📖 **Docs:** <https://frionel-loveless.github.io/nexus-logistics/docs/>
+
+</div>
+
 # Nexus Logistics — Automated Digital & Fulfillment Infrastructure
 
 **Nexus Logistics** bridges automated cloud-to-edge software pipelines with zero-overhead e-commerce fulfillment and retro-engineered web interfaces.
@@ -16,3 +26,24 @@ Every file and folder in this repository is catalogued with the **Dewey Decimal 
 
 ---
 *Maintained by Jon Kent (`FRIONEL-LOVELESS`) | Contact: `onionloveless@gmail.com`*
+
+---
+
+## 📖 Documentation & live sites
+
+| | Where | Link |
+|---|---|---|
+| 📖 | Docs hub (GitHub Pages) | <https://frionel-loveless.github.io/nexus-logistics/docs/> |
+| 🧛 | A.L.U.C.A.R.D. dashboard (Pages root, `index.html`) | <https://frionel-loveless.github.io/nexus-logistics/> |
+| 🟠 | Nexus Logistics `.life` — Ubuntu-style Blogger theme (`nexuslogistics.life/`) | <https://www.nexuslogistics.life> |
+| 🪟 | Nexus Logistics `.space` — XP SP4-style desktop Blogger theme (`nexus-logistics.space/`) | <https://www.nexuslogistics.space> |
+| 🏛️ | Alexandria Logistics · THESE-US (`alexandria/`, `theseus/`) — `alexandrialogistics.blogspot.com` redirects here | <https://frionel-loveless.github.io/nexus-logistics/alexandria/> |
+| 🛒 | O'WAKA'S shop (`nexuslogistics.life/owakas.js`) | <https://ry04y8-1a.myshopify.com/collections/all> |
+| 🧩 | Libraries (`libs/`) | [libs/README.md](libs/README.md) |
+| 🗂️ | Shelf list | [dewey-cutter-bst/CATALOG.md](dewey-cutter-bst/CATALOG.md) |
+
+## 🔗 Related
+
+- 🧅 Profile: <https://github.com/FRIONEL-LOVELESS>
+- 🛩️ Other account: <https://github.com/BitJetKit>
+- 💾 [gearx-canvas-stream](https://github.com/FRIONEL-LOVELESS/gearx-canvas-stream) (`005.43_K29g`) · 🌌 [red-roxas-xiii](https://github.com/FRIONEL-LOVELESS/red-roxas-xiii) (`005.2762_K29r`)
