@@ -1,0 +1,127 @@
+<div id="eidolons-visitors-center" class="vc-gadget">
+  <div class="vc-head">
+    <div>
+      <h3 class="vc-title">Welcome Visitors Center — 140,000 Sq Ft (Southeast U.S.A. Youth)</h3>
+      <span class="vc-badge">NO ONE ISN'T COUNTED &bull; 025.431 .K255p-2026</span>
+    </div>
+    <span class="vc-badge" id="vc-headcount-pill">COUNTED YOUTH: 0 / 140,000 SQ FT</span>
+  </div>
+
+  <div class="vc-grid-2">
+    <div class="vc-zone">
+      <h4>Behavioral Friction</h4>
+      <p>Take a 5-second pause before logging entry so every youth voice enters with intention rather than rush.</p>
+      <div class="vc-meter-bar"><div class="vc-meter-fill" id="vc-pause-bar"></div></div>
+    </div>
+    <div class="vc-zone">
+      <h4>Metaphorical &amp; Doc Friction</h4>
+      <p>Four 35,000 sq ft wings mirror Southeast terrain—granite ridges, river deltas, tides, and indexed shelves—requiring complete provenance fields.</p>
+    </div>
+  </div>
+
+  <form id="vc-entry-form">
+    <div class="vc-grid-2">
+      <label class="vc-field">
+        <span>140,000 Sq Ft Wing (Undergraduate View)</span>
+        <select id="vc-zone-select" required>
+          <option value="Z1-SOUTH" />Z1-SOUTH — Appalachian &amp; Piedmont (35,000 sq ft)
+          <option value="Z2-DELTA" />Z2-DELTA — Delta, Gulf &amp; River Hall (35,000 sq ft)
+          <option value="Z3-COAST" />Z3-COAST — Sea Islands &amp; Atlantic Atrium (35,000 sq ft)
+          <option value="Z4-LEDGER" />Z4-LEDGER — Graduate Archive &amp; Trust Vault (35,000 sq ft)
+        </select>
+      </label>
+
+      <label class="vc-field">
+        <span>Youth Community / City &amp; State (Required Doc Friction)</span>
+        <input type="text" id="vc-origin-input" placeholder="e.g., Nashville TN, Atlanta GA, New Orleans LA" required />
+      </label>
+    </div>
+
+    <label class="vc-field">
+      <span>Youth Voice, Story, or Heritage Note (Required Doc Friction)</span>
+      <textarea id="vc-note-input" rows="2" placeholder="Share what matters to youth in your Southeast community..." required></textarea>
+    </label>
+
+    <button type="submit" class="vc-btn" id="vc-submit-btn" disabled>Count Me In (Wait 5s Friction Lock...)</button>
+    <button type="button" class="vc-btn vc-btn-alt" id="vc-export-btn">Graduate JSON-LD Manifest</button>
+  </form>
+
+  <div class="vc-ledger" id="vc-ledger-out">Initializing 140,000 sq ft visitors ledger...</div>
+</div>
+
+<script id="eidolons-inline-controller">
+(function () {
+  "use strict";
+
+  const form = document.getElementById("vc-entry-form");
+  const zoneEl = document.getElementById("vc-zone-select");
+  const originEl = document.getElementById("vc-origin-input");
+  const noteEl = document.getElementById("vc-note-input");
+  const submitBtn = document.getElementById("vc-submit-btn");
+  const exportBtn = document.getElementById("vc-export-btn");
+  const barEl = document.getElementById("vc-pause-bar");
+  const ledgerEl = document.getElementById("vc-ledger-out");
+  const pillEl = document.getElementById("vc-headcount-pill");
+
+  let elapsedSec = 0;
+  const requiredSec = 5;
+
+  const timer = setInterval(() => {
+    elapsedSec += 1;
+    const pct = Math.min(100, Math.round((elapsedSec / requiredSec) * 100));
+    if (barEl) barEl.style.width = pct + "%";
+
+    if (elapsedSec >= requiredSec) {
+      clearInterval(timer);
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Count Me In (Friction Verified)";
+      }
+    } else if (submitBtn) {
+      submitBtn.textContent = `Count Me In (Pause ${requiredSec - elapsedSec}s...)`;
+    }
+  }, 1000);
+
+  function updatePill() {
+    const count = window.AlexandriaFrictionEngine ? window.AlexandriaFrictionEngine.records.length : 0;
+    if (pillEl) {
+      pillEl.textContent = `COUNTED YOUTH: ${count} / 140,000 SQ FT`;
+    }
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!window.AlexandriaFrictionEngine) return;
+
+      const fields = [zoneEl.value.trim(), originEl.value.trim(), noteEl.value.trim()];
+      const completed = fields.filter(Boolean).length;
+      const audit = window.AlexandriaFrictionEngine.evaluateFriction(elapsedSec, completed, fields.length);
+
+      const rec = window.AlexandriaFrictionEngine.registerYouthVisitor({
+        zone: zoneEl.value,
+        youthOrigin: originEl.value.trim(),
+        reflectionNote: noteEl.value.trim(),
+        frictionAudit: audit
+      });
+
+      updatePill();
+      if (ledgerEl) {
+        ledgerEl.textContent = "COUNTED ENTRY RECORDED:\n" + JSON.stringify(rec, null, 2);
+      }
+      noteEl.value = "";
+    });
+  }
+
+  if (exportBtn) {
+    exportBtn.addEventListener("click", function () {
+      if (!window.AlexandriaFrictionEngine || !ledgerEl) return;
+      ledgerEl.textContent = window.AlexandriaFrictionEngine.exportGraduateManifest();
+    });
+  }
+
+  if (ledgerEl && window.AlexandriaFrictionEngine) {
+    ledgerEl.textContent = JSON.stringify(window.AlexandriaFrictionEngine.spec, null, 2);
+  }
+})();
+</script>
