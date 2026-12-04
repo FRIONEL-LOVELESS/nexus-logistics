@@ -37,7 +37,7 @@
     <meta expr:content='data:blog.pageName' property='og:title'/>
   </b:if>
   <meta content='A retro Nexus XP desktop that runs in your browser: about 70 small programs (games, a notepad, Paint, a SQL studio, a code playground and the Mastery XP learning tracker) plus the O&#39;WAKA&#39;S shop. No install, no sign-up.' property='og:description'/>
-  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@f2c36c54ead68f56be6565eac4d7baf371647092/nexus-logistics.space/og-image.png' property='og:image'/>
+  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@5229b0c81ba11dccab1072428386b95ff2e15625/nexus-logistics.space/og-image.png' property='og:image'/>
   <meta content='1200' property='og:image:width'/>
   <meta content='630' property='og:image:height'/>
   <meta content='The Nexus Logistics Space desktop: a blue XP-style window on a green-hill wallpaper' property='og:image:alt'/>
@@ -45,14 +45,14 @@
   <meta content='@TOMATOLOVELESS' name='twitter:site'/>
   <meta content='Nexus Logistics Space' name='twitter:title'/>
   <meta content='A retro Nexus XP desktop that runs in your browser: about 70 small programs (games, a notepad, Paint, a SQL studio, a code playground and the Mastery XP learning tracker) plus the O&#39;WAKA&#39;S shop. No install, no sign-up.' name='twitter:description'/>
-  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@f2c36c54ead68f56be6565eac4d7baf371647092/nexus-logistics.space/og-image.png' name='twitter:image'/>
+  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@5229b0c81ba11dccab1072428386b95ff2e15625/nexus-logistics.space/og-image.png' name='twitter:image'/>
   <script type='application/ld+json'>
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Nexus Logistics Space",
     "url": "https://www.nexuslogistics.space/",
-    "image": "https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@f2c36c54ead68f56be6565eac4d7baf371647092/nexus-logistics.space/og-image.png",
+    "image": "https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@5229b0c81ba11dccab1072428386b95ff2e15625/nexus-logistics.space/og-image.png",
     "applicationCategory": "EntertainmentApplication",
     "operatingSystem": "Any modern web browser",
     "browserRequirements": "Requires JavaScript",
@@ -62,7 +62,7 @@
   }
   </script>
   <link href='https://cdn.jsdelivr.net' rel='preconnect'/>
-  <link href='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@f2c36c54ead68f56be6565eac4d7baf371647092/nexus-logistics.space/nexus-xp.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@5229b0c81ba11dccab1072428386b95ff2e15625/nexus-logistics.space/nexus-xp.css' rel='stylesheet'/>
 
   <!-- AUTHENTIC NEXUS XP LUNA SKIN &amp; CONTROLS -->
   <b:skin><![CDATA[
@@ -1061,6 +1061,7 @@ function actx(){
   return A.ctx;
 }
 function tone(f,d,type,vol,ramp){
+  if(W.Gundam&&W.Gundam.Sound&&W.Gundam.Sound.tone){W.Gundam.Sound.tone([f],d,{type:type==='triangle'?'triangle':'sine',gain:Math.min(.05,vol||.04)});return;}
   var c=actx();if(!c)return;
   try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,t);
     if(ramp)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.4),t+d);
@@ -2100,6 +2101,8 @@ const $ = (id) => document.getElementById(id);
       TAU: Math.PI * 2,
       t(fs, d = 0.1, tp = 'sine', gv = 0.04, lpf = 0) {
         if (A11Y.st.calm) return;
+        if (window.Gundam && Gundam.Sound && Gundam.Sound.tone) { Gundam.Sound.tone(fs, d, { type: tp === 'triangle' ? 'triangle' : 'sine', gain: gv }); return; }
+        return; /* no raw oscillator: sounds wait for Gundam.Sound (soft, gesture-only, master mute) */
         if (!ac) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; ac = new (window.AudioContext || window.webkitAudioContext)(); }
         if (ac.state === 'suspended') ac.resume();
         const g = ac.createGain();
@@ -2164,6 +2167,8 @@ const $ = (id) => document.getElementById(id);
           this.renderWidget();
         },
         coach(msg) {
+          if (window.Gundam && Gundam.Sound && Gundam.Sound.speak) { Gundam.Sound.speak(msg, { rate: 0.95 }); return; }
+          return; /* speech only through Gundam.Sound: opt-in spoken guide, master mute */
           if (!('speechSynthesis' in window)) return;
           const u = new SpeechSynthesisUtterance(msg);
           u.pitch = 1.12; // Friendly, warm tone for all ages
@@ -4909,11 +4914,11 @@ SELECT id, name, category, stock_level, unit_price FROM tbl_inventory WHERE stoc
 
     // Boot chime & start screen
     window.addEventListener('DOMContentLoaded', () => {
-      [() => M_.t([523, 659, 784, 1046], 0.25, 'sine', 0.05), () => A11Y.say('Nexus XP SP4 Workstation Ready.'), () => UX_VARIANTS.apply('alpha'), initBoot, () => CRYPTO_GUARD.init(), () => POWER_ECO.init()]
+      [() => A11Y.say('Nexus XP SP4 Workstation Ready.'), () => UX_VARIANTS.apply('alpha'), initBoot, () => CRYPTO_GUARD.init(), () => POWER_ECO.init()]
         .forEach(f => { try { f(); } catch (e) { console.warn('Boot step skipped:', e); } });
     });
   //]]>
   </script>
-<script src='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@f2c36c54ead68f56be6565eac4d7baf371647092/nexus-logistics.space/nexus-modules.js' defer='defer'></script>
+<script src='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@5229b0c81ba11dccab1072428386b95ff2e15625/nexus-logistics.space/nexus-modules.js' defer='defer'></script>
 </body>
 </html>
