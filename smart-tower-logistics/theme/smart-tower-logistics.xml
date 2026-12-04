@@ -1,0 +1,1018 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.0.0' expr:dir='data:blog.languageDirection' lang='en' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title><data:view.title.escaped/></title>
+<b:include data='blog' name='all-head-content'/>
+<meta content='Smart Tower Linux: the Smart-Tower Logistics desktop, an early-2000s style Linux workstation with a File Browser, Terminal, Text Editor and a FreeDOS DOS core emulator.' name='description'/>
+<b:skin version='1.0.0'><![CDATA[
+/* Smart Tower Linux - Blogger theme for Smart-Tower Logistics
+   Early-2000s GNOME 2 "Bluecurve"-style desktop, original CSS/SVG art.
+   Window manager, launcher and file browser adapted from the NEXUS .space
+   (nxshell NX:\ explorer + Start menu) and NEXUS .life (Ubuntu panel) themes. */
+:root{
+  --blue:#3d6aa8; --blue2:#24497f; --blue3:#8fb0dc; --sky:#5c86bd;
+  --red:#cc0000; --red2:#8f0000;
+  --grey:#e6e6e6; --grey2:#cfcfcf; --grey3:#a9a9a9; --grey4:#6b6b6b;
+  --ink:#1b1b1b; --paper:#ffffff; --sel:#4b77b5;
+  --panel-h:28px;
+  --font:"DejaVu Sans","Bitstream Vera Sans",Verdana,Tahoma,Arial,sans-serif;
+  --mono:"DejaVu Sans Mono","Bitstream Vera Sans Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font:13px/1.45 var(--font); color:var(--ink); overflow:hidden;
+  background:#2f5c96;
+  background-image:
+    radial-gradient(ellipse 120% 60% at 30% 110%,rgba(255,255,255,.18),transparent 60%),
+    radial-gradient(ellipse 90% 40% at 80% 95%,rgba(143,176,220,.35),transparent 65%),
+    radial-gradient(ellipse 140% 50% at 50% -10%,rgba(20,40,80,.55),transparent 70%),
+    linear-gradient(180deg,#24497f 0%,#3d6aa8 55%,#6e96cc 100%);
+}
+a{color:#1f4f99} a:hover{color:var(--red)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #ffcc33;outline-offset:1px}
+.skip{position:absolute;left:-999px;top:0;z-index:99999;background:#ffcc33;color:#000;padding:6px 10px}
+.skip:focus{left:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- the red hat glyph (original CSS shape) ---- */
+.hat{display:inline-block;position:relative;width:20px;height:14px;vertical-align:middle}
+.hat::before{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:50%;background:var(--red);box-shadow:inset 0 -1px 0 var(--red2)}
+.hat::after{content:'';position:absolute;left:5px;right:5px;bottom:3px;height:10px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#e01b1b,var(--red2));border-bottom:2px solid #111}
+.hat.big{transform:scale(2.4);transform-origin:left bottom;margin:0 30px 6px 0}
+
+/* ---- panels ---- */
+.panel{position:fixed;left:0;right:0;height:var(--panel-h);z-index:9000;display:flex;align-items:center;gap:2px;padding:0 4px;
+  background:linear-gradient(180deg,#f4f4f4,#d9d9d9);border-color:#9a9a9a;border-style:solid;border-width:0;color:#111;font-size:12px}
+.panel.top{top:0;border-bottom-width:1px}
+.panel.bottom{bottom:0;border-top-width:1px}
+.pbtn{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;white-space:nowrap}
+.pbtn:hover,.pbtn[aria-expanded='true']{border-color:#8a8a8a;background:linear-gradient(180deg,#ffffff,#e3e3e3)}
+.pbtn svg{width:16px;height:16px;flex:none}
+.psep{width:1px;height:20px;background:#a5a5a5;box-shadow:1px 0 0 #fff;margin:0 4px}
+.pspacer{flex:1}
+.clock{padding:0 8px;font-variant-numeric:tabular-nums}
+.tasks{display:flex;gap:3px;flex:1;min-width:0;overflow:hidden}
+.task{max-width:180px;min-width:80px;flex:0 1 180px;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis;border-color:#a0a0a0;background:linear-gradient(180deg,#fbfbfb,#e0e0e0)}
+.task span{overflow:hidden;text-overflow:ellipsis}
+.task.on{background:linear-gradient(180deg,#cfd9e8,#b7c7de);border-color:#5d7aa6;font-weight:bold}
+.task.min{color:#666;font-style:italic}
+.ws{display:flex;gap:2px;margin-left:4px}
+.ws button{width:24px;height:20px;border:1px solid #777;background:#c6d3e6;cursor:pointer;font-size:10px;padding:0}
+.ws button[aria-pressed='true']{background:var(--blue);color:#fff}
+
+/* ---- menus ---- */
+.menu{position:fixed;top:var(--panel-h);z-index:9500;min-width:220px;padding:3px 0;margin:0;list-style:none;
+  background:#f6f6f6;border:1px solid #7f7f7f;box-shadow:3px 4px 10px rgba(0,0,0,.35)}
+.menu[hidden]{display:none}
+.menu li{margin:0}
+.menu .cat{padding:4px 10px 2px;font-size:11px;font-weight:bold;color:#555;text-transform:uppercase;letter-spacing:.05em}
+.menu button,.menu a{display:flex;align-items:center;gap:8px;width:100%;padding:4px 14px;border:0;background:none;text-align:left;cursor:pointer;color:#111;text-decoration:none}
+.menu button:hover,.menu a:hover,.menu button:focus,.menu a:focus{background:var(--sel);color:#fff}
+.menu svg{width:16px;height:16px}
+.menu hr{border:0;border-top:1px solid #ccc;margin:3px 0}
+
+/* ---- desktop icons ---- */
+.desk{position:fixed;top:calc(var(--panel-h) + 10px);left:10px;bottom:calc(var(--panel-h) + 10px);display:flex;flex-direction:column;flex-wrap:wrap;gap:8px;align-content:flex-start;z-index:1}
+.dicon{width:84px;padding:6px 2px;border:1px dotted transparent;background:none;color:#fff;text-shadow:0 1px 2px #000;cursor:pointer;text-align:center;font-size:12px;border-radius:3px}
+.dicon:hover,.dicon:focus{background:rgba(75,119,181,.55);border-color:rgba(255,255,255,.6)}
+.dicon svg{width:42px;height:42px;display:block;margin:0 auto 3px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+
+/* ---- windows (Bluecurve-style frame) ---- */
+.win{position:fixed;z-index:10;display:flex;flex-direction:column;min-width:260px;min-height:140px;
+  background:var(--grey);border:1px solid #29466f;border-radius:4px 4px 0 0;box-shadow:2px 4px 14px rgba(0,0,0,.45);
+  resize:both;overflow:hidden}
+.win[hidden]{display:none}
+.win .tb{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px 0 6px;flex:none;cursor:default;user-select:none;touch-action:none;
+  background:linear-gradient(180deg,#9aa9bf,#7d8ea8);color:#eef;border-bottom:1px solid #4a5d7c}
+.win.active .tb{background:linear-gradient(180deg,#6f97cf 0%,#3d6aa8 50%,#2f5b98 51%,#3a68a8 100%);color:#fff}
+.win .tb h2{flex:1;margin:0;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.win .tb svg.ic{width:16px;height:16px;flex:none}
+.wbtn{width:20px;height:18px;padding:0;border:1px solid rgba(0,0,0,.35);border-radius:3px;background:linear-gradient(180deg,#f0f4fa,#c3d0e3);color:#203a63;cursor:pointer;font-size:11px;line-height:16px;font-weight:bold}
+.wbtn:hover{background:linear-gradient(180deg,#fff,#dbe5f2)}
+.wbtn.x:hover{background:linear-gradient(180deg,#ff7a7a,var(--red));color:#fff}
+.win .bd{flex:1;min-height:0;overflow:auto;background:var(--grey)}
+.win.max{left:0!important;top:var(--panel-h)!important;width:100vw!important;height:calc(100vh - 2*var(--panel-h))!important;border-radius:0;resize:none}
+.mbar{display:flex;gap:2px;padding:2px 4px;border-bottom:1px solid #bbb;background:var(--grey);flex:none}
+.mbar button{border:1px solid transparent;background:none;padding:2px 8px;cursor:pointer;border-radius:2px}
+.mbar button:hover{border-color:#999;background:#fff}
+.status{padding:2px 8px;border-top:1px solid #bbb;font-size:11px;color:#333;background:var(--grey);flex:none}
+
+/* ---- file browser ---- */
+.fx{display:flex;flex-direction:column;height:100%}
+.fx .tools{display:flex;align-items:center;gap:4px;padding:4px;border-bottom:1px solid #bbb;flex:none;flex-wrap:wrap}
+.fx .tools button{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #999;border-radius:3px;background:linear-gradient(180deg,#fff,#dedede);cursor:pointer}
+.fx .tools button svg{width:16px;height:16px}
+.fx .tools button[disabled]{opacity:.5;cursor:default}
+.fx .loc{flex:1;min-width:120px;display:flex;align-items:center;gap:4px}
+.fx .loc input{flex:1;font:12px var(--mono);padding:3px 5px;border:1px solid #888;background:#fff}
+.fx .split{flex:1;display:flex;min-height:0}
+.fx nav.side{width:150px;flex:none;border-right:1px solid #bbb;background:#f2f2f2;overflow:auto;padding:4px 0}
+.fx nav.side h3{margin:4px 8px;font-size:11px;color:#555;text-transform:uppercase}
+.fx nav.side button{display:flex;align-items:center;gap:6px;width:100%;padding:3px 10px;border:0;background:none;cursor:pointer;text-align:left}
+.fx nav.side button:hover,.fx nav.side button.cur{background:var(--sel);color:#fff}
+.fx nav.side svg{width:16px;height:16px;flex:none}
+.fx .grid{flex:1;overflow:auto;background:#fff;padding:8px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}
+.fx .item{width:96px;padding:6px 2px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;text-align:center;font-size:12px;word-break:break-word}
+.fx .item:hover,.fx .item:focus{border-color:#9fb6d8;background:#dfe8f5}
+.fx .item svg{width:40px;height:40px;display:block;margin:0 auto 3px}
+.fx .empty{color:#666;padding:12px}
+.fx pre.view{margin:0;padding:10px;white-space:pre-wrap;font:12px/1.5 var(--mono);background:#fff;width:100%}
+
+/* ---- terminal ---- */
+.term{height:100%;background:#000;color:#d8d8d8;font:13px/1.35 var(--mono);padding:6px 8px;overflow:auto;cursor:text}
+.term .out{white-space:pre-wrap;word-break:break-word;margin:0}
+.term .ps1{color:#6bd36b} .term .dir{color:#6fa8ff} .term .err{color:#ff6b6b} .term .hl{color:#ffcc33}
+.term .line{display:flex;gap:6px}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;caret-color:#fff;padding:0}
+
+/* ---- emulator ---- */
+.emu{display:flex;flex-direction:column;height:100%}
+.emu .info{padding:8px 10px;margin:0;font-size:12px;background:#fffbe6;border-bottom:1px solid #d9cf9a}
+.emu .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid #bbb}
+.emu .ctl button{padding:3px 12px;border:1px solid #888;border-radius:3px;background:linear-gradient(180deg,#fff,#d8d8d8);cursor:pointer}
+.emu .ctl button.go{background:linear-gradient(180deg,#e94b4b,var(--red2));color:#fff;border-color:#6d0000;font-weight:bold}
+.emu .ctl button[disabled]{opacity:.5;cursor:default}
+.emu .ctl .st{font-size:12px;color:#333}
+.emu .scr{flex:1;min-height:200px;background:#000;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:6px}
+.emu .scr:focus{outline:2px solid #ffcc33;outline-offset:-2px}
+.emu .scr > div{white-space:pre;font:14px monospace;line-height:14px;color:#c0c0c0}
+.emu .scr canvas{display:none;image-rendering:pixelated}
+.emu .boot-art{color:#9fb6d8;text-align:center;padding:30px 10px;font:13px var(--mono)}
+
+/* ---- editor ---- */
+.ed{display:flex;flex-direction:column;height:100%}
+.ed textarea{flex:1;width:100%;border:0;border-top:1px solid #bbb;padding:8px;font:13px/1.5 var(--mono);resize:none;background:#fff;color:#111}
+
+/* ---- posts (Blog1) ---- */
+.posts{background:#fff;min-height:100%;display:flex}
+.posts main{flex:1;min-width:0;padding:14px 20px}
+.posts aside{width:200px;flex:none;border-left:1px solid #ccc;background:#f4f4f4;padding:10px;font-size:12px}
+.posts aside h2,.posts aside h3{font-size:12px;margin:8px 0 4px;color:var(--blue2);text-transform:uppercase}
+.posts aside ul{padding-left:16px;margin:0}
+.post-outer{margin:0 0 26px;padding-bottom:16px;border-bottom:1px dashed #bbb}
+.post-title{margin:0 0 2px;font-size:20px;color:var(--blue2)}
+.post-title a{color:var(--blue2);text-decoration:none} .post-title a:hover{color:var(--red)}
+.byline{font-size:11px;color:#666;margin:0 0 8px}
+.post-body{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.post-body img,.post-body video,.post-body iframe{max-width:100%;height:auto}
+.post-footer{font-size:11px;color:#555;margin-top:8px}
+.blog-pager{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.blog-pager a{padding:3px 12px;border:1px solid #888;border-radius:3px;background:linear-gradient(180deg,#fff,#dedede);color:#111;text-decoration:none}
+.comments{margin-top:16px;font-size:13px}
+
+/* ---- about / lock ---- */
+.about{padding:16px 20px;background:#fff;min-height:100%}
+.about h3{margin:0 0 6px;color:var(--blue2)}
+.about dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}
+.about dt{font-weight:bold}
+.lock{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;
+  background:radial-gradient(ellipse at center,#3d6aa8,#0e1f3a)}
+.lock[hidden]{display:none}
+.lock button{padding:6px 18px;border:1px solid #fff;border-radius:3px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.lock .big{font-size:40px;font-weight:bold}
+
+/* ---- small screens: windows fill the screen, no dragging ---- */
+@media (max-width:720px){
+  .desk{flex-direction:row;bottom:auto;right:10px}
+  .dicon{width:72px}
+  .win{left:0!important;top:var(--panel-h)!important;width:100vw!important;height:calc(100vh - 2*var(--panel-h))!important;resize:none;border-radius:0}
+  .posts{flex-direction:column} .posts aside{width:auto;border-left:0;border-top:1px solid #ccc}
+  .fx nav.side{display:none}
+  .panel .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.noscript{position:fixed;left:50%;top:40px;transform:translateX(-50%);z-index:99999;background:#fffbe6;border:1px solid #c9b84a;padding:6px 12px}
+
+]]></b:skin>
+</head>
+<body>
+<a class='skip' href='#posts-main'>Skip to the blog posts</a>
+<noscript><p class='noscript'>Smart Tower Linux needs JavaScript for its desktop. The posts below still work without it.</p></noscript>
+
+<svg aria-hidden='true' focusable='false' style='position:absolute;width:0;height:0;overflow:hidden'>
+  <defs>
+    <linearGradient id='g-fold' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='#a9c4ea'/><stop offset='1' stop-color='#5c86bd'/></linearGradient>
+    <linearGradient id='g-red' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='#ef4b4b'/><stop offset='1' stop-color='#8f0000'/></linearGradient>
+    <linearGradient id='g-mon' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='#eeeeee'/><stop offset='1' stop-color='#b5b5b5'/></linearGradient>
+  </defs>
+  <symbol id='i-folder' viewBox='0 0 48 48'><path d='M4 12h15l4 4h21v24H4z' fill='url(#g-fold)' stroke='#2f5b98' stroke-width='1.5'/><path d='M4 18h40' stroke='#ffffff' stroke-opacity='.6'/></symbol>
+  <symbol id='i-home' viewBox='0 0 48 48'><path d='M6 24 24 8l18 16' fill='none' stroke='#8f0000' stroke-width='4' stroke-linejoin='round'/><path d='M11 22v18h26V22L24 11z' fill='url(#g-mon)' stroke='#555'/><rect fill='#3d6aa8' height='12' width='8' x='20' y='28'/></symbol>
+  <symbol id='i-term' viewBox='0 0 48 48'><rect fill='url(#g-mon)' height='32' rx='3' stroke='#555' width='40' x='4' y='8'/><rect fill='#111' height='24' width='34' x='7' y='11'/><path d='M11 17l5 4-5 4M18 27h8' fill='none' stroke='#6bd36b' stroke-width='2'/></symbol>
+  <symbol id='i-emu' viewBox='0 0 48 48'><rect fill='#2b2b2b' height='34' rx='2' stroke='#000' width='34' x='7' y='7'/><rect fill='#d9d9d9' height='12' width='20' x='14' y='7'/><rect fill='#2b2b2b' height='8' width='5' x='26' y='9'/><rect fill='#f4f4f4' height='13' width='26' x='11' y='25'/><text fill='#cc0000' font-family='monospace' font-size='9' font-weight='bold' x='13' y='35'>DOS</text></symbol>
+  <symbol id='i-posts' viewBox='0 0 48 48'><rect fill='#ffffff' height='34' stroke='#555' width='32' x='8' y='7'/><rect fill='url(#g-red)' height='7' width='26' x='11' y='10'/><path d='M12 22h24M12 27h24M12 32h16' stroke='#3d6aa8' stroke-width='2'/></symbol>
+  <symbol id='i-globe' viewBox='0 0 48 48'><circle cx='24' cy='24' fill='url(#g-fold)' r='17' stroke='#24497f' stroke-width='1.5'/><path d='M7 24h34M24 7c-8 9-8 25 0 34M24 7c8 9 8 25 0 34M10 15h28M10 33h28' fill='none' stroke='#ffffff' stroke-opacity='.8'/></symbol>
+  <symbol id='i-file' viewBox='0 0 48 48'><path d='M11 5h19l9 9v29H11z' fill='#ffffff' stroke='#555'/><path d='M30 5v9h9' fill='#dddddd' stroke='#555'/><path d='M15 20h19M15 25h19M15 30h19M15 35h12' stroke='#8a8a8a'/></symbol>
+  <symbol id='i-edit' viewBox='0 0 48 48'><path d='M9 6h22l8 8v28H9z' fill='#ffffff' stroke='#555'/><path d='M16 34l3-8 15-15 5 5-15 15z' fill='#ffcc33' stroke='#7a5a00'/><path d='M16 34l3-8 5 5z' fill='#333'/></symbol>
+  <symbol id='i-info' viewBox='0 0 48 48'><circle cx='24' cy='24' fill='url(#g-fold)' r='18' stroke='#24497f' stroke-width='1.5'/><rect fill='#ffffff' height='14' width='5' x='21.5' y='21'/><circle cx='24' cy='15' fill='#ffffff' r='3'/></symbol>
+  <symbol id='i-hat' viewBox='0 0 48 48'><ellipse cx='24' cy='34' fill='url(#g-red)' rx='20' ry='6'/><path d='M12 33c0-10 3-19 12-19s12 9 12 19z' fill='url(#g-red)'/><path d='M12.5 29h23' stroke='#111' stroke-width='4'/></symbol>
+  <symbol id='i-link' viewBox='0 0 48 48'><circle cx='24' cy='24' fill='url(#g-fold)' r='17' stroke='#24497f' stroke-width='1.5'/><path d='M17 31l14-14M22 17h9v9' fill='none' stroke='#fff' stroke-width='3'/></symbol>
+</svg>
+
+<div aria-label='Top panel' class='panel top' role='navigation'>
+  <button aria-controls='m-apps' aria-expanded='false' aria-haspopup='true' class='pbtn' id='b-apps' type='button'><span aria-hidden='true' class='hat'></span><span>Applications</span></button>
+  <button aria-controls='m-places' aria-expanded='false' aria-haspopup='true' class='pbtn' id='b-places' type='button'><span>Places</span></button>
+  <button aria-controls='m-system' aria-expanded='false' aria-haspopup='true' class='pbtn' id='b-system' type='button'><span>System</span></button>
+  <span aria-hidden='true' class='psep'></span>
+  <button aria-label='File Browser' class='pbtn' data-open='files' title='File Browser' type='button'><svg aria-hidden='true'><use href='#i-folder'/></svg></button>
+  <button aria-label='Terminal' class='pbtn' data-open='term' title='Terminal' type='button'><svg aria-hidden='true'><use href='#i-term'/></svg></button>
+  <button aria-label='DOS core Emulator' class='pbtn' data-open='emu' title='Emulator (DOS core, FreeDOS)' type='button'><svg aria-hidden='true'><use href='#i-emu'/></svg></button>
+  <button aria-label='Posts' class='pbtn' data-open='posts' title='Posts' type='button'><svg aria-hidden='true'><use href='#i-posts'/></svg></button>
+  <span class='pspacer'></span>
+  <span class='pbtn lbl'><data:blog.title/></span>
+  <span aria-hidden='true' class='psep'></span>
+  <span aria-live='off' class='clock' id='clock'>--:--</span>
+</div>
+
+<ul aria-label='Applications' class='menu' hidden='hidden' id='m-apps' role='menu'></ul>
+<ul aria-label='Places' class='menu' hidden='hidden' id='m-places' role='menu'></ul>
+<ul aria-label='System' class='menu' hidden='hidden' id='m-system' role='menu'></ul>
+
+<div aria-label='Desktop' class='desk' id='desk' role='group'>
+  <button class='dicon' data-open='home' type='button'><svg aria-hidden='true'><use href='#i-home'/></svg>Home</button>
+  <button class='dicon' data-open='posts' type='button'><svg aria-hidden='true'><use href='#i-posts'/></svg>Posts</button>
+  <button class='dicon' data-open='files' type='button'><svg aria-hidden='true'><use href='#i-folder'/></svg>Computer</button>
+  <button class='dicon' data-open='term' type='button'><svg aria-hidden='true'><use href='#i-term'/></svg>Terminal</button>
+  <button class='dicon' data-open='emu' type='button'><svg aria-hidden='true'><use href='#i-emu'/></svg>DOS core</button>
+  <button class='dicon' data-open='edit' type='button'><svg aria-hidden='true'><use href='#i-edit'/></svg>Text Editor</button>
+  <button class='dicon' data-open='about' type='button'><svg aria-hidden='true'><use href='#i-info'/></svg>About</button>
+</div>
+
+<section aria-labelledby='t-posts' class='win active' data-app='posts' id='win-posts' role='region'>
+  <div class='tb'>
+    <svg aria-hidden='true' class='ic'><use href='#i-posts'/></svg>
+    <h2 id='t-posts'>Posts &#8212; <data:blog.title/></h2>
+    <button aria-label='Minimize' class='wbtn' data-act='min' title='Minimize' type='button'>_</button>
+    <button aria-label='Maximize' class='wbtn' data-act='max' title='Maximize' type='button'>&#9633;</button>
+    <button aria-label='Close' class='wbtn x' data-act='close' title='Close' type='button'>&#215;</button>
+  </div>
+  <div class='bd'>
+    <div class='posts'>
+      <main id='posts-main' role='main' tabindex='-1'>
+        <b:section class='main' id='main' showaddelement='yes'>
+          <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
+            <b:widget-settings>
+              <b:widget-setting name='showDateHeader'>true</b:widget-setting>
+              <b:widget-setting name='showShareButtons'>false</b:widget-setting>
+              <b:widget-setting name='showComments'>true</b:widget-setting>
+              <b:widget-setting name='showAuthor'>true</b:widget-setting>
+              <b:widget-setting name='showLabels'>true</b:widget-setting>
+            </b:widget-settings>
+            <b:includable id='main'>
+              <b:loop values='data:posts' var='post'>
+                <article class='post-outer'>
+                  <div class='post' expr:data-id='data:post.id'>
+                    <h3 class='post-title'><a expr:href='data:post.url'><data:post.title/></a></h3>
+                    <div class='byline'><data:post.date/> <b:if cond='data:post.author'>&#183; <data:post.author.name/></b:if></div>
+                    <div class='post-body'><data:post.body/></div>
+                    <div class='post-footer'>
+                      <b:if cond='data:post.labels'>Labels: <b:loop values='data:post.labels' var='label'><a expr:href='data:label.url'><data:label.name/></a><b:if cond='not data:label.isLast'>, </b:if></b:loop></b:if>
+                    </div>
+                  </div>
+                  <b:if cond='data:view.isSingleItem'>
+                    <div class='comments'><b:include data='post' name='commentPicker'/></div>
+                  </b:if>
+                </article>
+              </b:loop>
+              <b:if cond='data:view.isMultipleItems and not data:posts'><p>No posts yet. The tower is quiet.</p></b:if>
+              <nav aria-label='More posts' class='blog-pager'>
+                <b:if cond='data:newerPageUrl'><a expr:href='data:newerPageUrl'>&#8592; Newer posts</a></b:if>
+                <a expr:href='data:blog.homepageUrl'>Home</a>
+                <b:if cond='data:olderPageUrl'><a expr:href='data:olderPageUrl'>Older posts &#8594;</a></b:if>
+              </nav>
+            </b:includable>
+          </b:widget>
+        </b:section>
+      </main>
+      <aside aria-label='Blog sidebar'>
+        <b:section class='sidebar' id='sidebar' showaddelement='yes'>
+          <b:widget id='PageList1' locked='false' title='Pages' type='PageList' version='2' visible='true'>
+            <b:includable id='main'>
+              <b:if cond='data:links'>
+                <h2><data:title/></h2>
+                <ul class='pagelist'>
+                  <b:loop values='data:links' var='link'><li><a expr:href='data:link.href'><data:link.title/></a></li></b:loop>
+                </ul>
+              </b:if>
+            </b:includable>
+          </b:widget>
+          <b:widget id='Label1' locked='false' title='Labels' type='Label' version='2' visible='true'/>
+          <b:widget id='BlogArchive1' locked='false' title='Archive' type='BlogArchive' version='2' visible='true'/>
+        </b:section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div aria-label='Bottom panel' class='panel bottom' role='navigation'>
+  <button aria-label='Show desktop' class='pbtn' id='b-desk' title='Show desktop' type='button'><svg aria-hidden='true' viewBox='0 0 16 16'><rect fill='#5c86bd' height='10' stroke='#24497f' width='14' x='1' y='3'/></svg></button>
+  <span aria-hidden='true' class='psep'></span>
+  <div aria-label='Open windows' class='tasks' id='tasks' role='toolbar'></div>
+  <div aria-label='Workspaces' class='ws' id='ws' role='group'></div>
+</div>
+
+<div aria-label='Screen locked' class='lock' hidden='hidden' id='lock' role='dialog'>
+  <span aria-hidden='true' class='hat big'></span>
+  <div class='big'>Smart Tower Linux</div>
+  <div id='lock-time'></div>
+  <button id='lock-off' type='button'>Unlock</button>
+</div>
+
+<script type='text/javascript'>
+//<![CDATA[
+/* Smart Tower Linux shell v1 - window manager, GNOME-2-style panels and menus,
+   File Browser (adapted from the NEXUS .space NX:\ explorer), Terminal (adapted
+   from Nexus Shell), Text Editor, About, and the Emulator app: a DOS core that
+   boots FreeDOS on the v86 x86 emulator. Nothing is fetched at page load:
+   the emulator, its BIOS and the FreeDOS disk download only when Boot is
+   pressed; blog posts load only when "Load posts" is pressed (JSONP, cached
+   in sessionStorage for this visit). */
+(function () {
+  'use strict';
+  if (window.STL && window.STL.v) { return; }
+  var D = document, W = window;
+  var BLOG = 'https://smarttowerlogistics.blogspot.com';
+  var SITE = 'https://frionel-loveless.github.io/nexus-logistics/smart-tower/';
+  var REPO = 'https://github.com/FRIONEL-LOVELESS/nexus-logistics/tree/main/smart-tower-logistics';
+  var V86_VER = '0.5.494';
+  var V86_BIOS_SHA = '3d290f2fcdde31e41a70374fc87fc6ba19bc6849';
+  var DISK_SHA = '7add6a0f256d7b0af7c41cd9aac2f56b292366b2';
+  var EMU = {
+    lib: 'https://cdn.jsdelivr.net/npm/v86@' + V86_VER + '/build/libv86.js',
+    wasm: 'https://cdn.jsdelivr.net/npm/v86@' + V86_VER + '/build/v86.wasm',
+    bios: 'https://cdn.jsdelivr.net/gh/copy/v86@' + V86_BIOS_SHA + '/bios/seabios.bin',
+    vga: 'https://cdn.jsdelivr.net/gh/copy/v86@' + V86_BIOS_SHA + '/bios/vgabios.bin',
+    disk: 'https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@' + DISK_SHA + '/smart-tower-logistics/dos/freedos722.img'
+  };
+  function $(id) { return D.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&' + '#39;' }[c];
+    });
+  }
+  function ico(n, cls) { return '<svg aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '><use href="#i-' + n + '"></use></svg>'; }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var live = null;
+  function say(t) {
+    try {
+      if (!live) { live = D.createElement('div'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); D.body.appendChild(live); }
+      live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30);
+    } catch (e) {}
+  }
+  var small = function () { return W.innerWidth <= 720; };
+
+  /* ----------------------------------------------------------------
+     Posts: from Blog1 in the page (Blogger version) or loaded on press
+  ---------------------------------------------------------------- */
+  var POSTS = { list: [], loaded: false };
+  function scanDomPosts() {
+    var out = [];
+    try {
+      var as = D.querySelectorAll('#posts-main .post-title a');
+      for (var i = 0; i < as.length; i++) { out.push({ t: as[i].textContent.trim() || '(untitled)', u: as[i].href, d: '', inPage: true }); }
+    } catch (e) {}
+    return out;
+  }
+  function loadFeed(cb) {
+    var key = 'stl-feed:' + BLOG;
+    try {
+      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (c && c.at && Date.now() - c.at < 30 * 60 * 1000) { POSTS.list = c.items; POSTS.loaded = true; cb(null, c.items); return; }
+    } catch (e) {}
+    var name = 'stlFeed' + Math.floor(Math.random() * 1e9);
+    var s = D.createElement('script'), done = false;
+    var timer = setTimeout(function () { fin(null); }, 12000);
+    function fin(json) {
+      if (done) { return; } done = true; clearTimeout(timer);
+      try { delete W[name]; } catch (e) { W[name] = undefined; }
+      if (s.parentNode) { s.parentNode.removeChild(s); }
+      if (!json) { cb('The post feed did not answer. Check your connection and press Load posts again.'); return; }
+      var items = [];
+      try {
+        var en = (json.feed && json.feed.entry) || [];
+        for (var i = 0; i < en.length; i++) {
+          var e = en[i], u = '';
+          for (var j = 0; j < (e.link || []).length; j++) { if (e.link[j].rel === 'alternate') { u = e.link[j].href; } }
+          var sum = ((e.summary && e.summary.$t) || '').replace(/\s+/g, ' ').slice(0, 280);
+          items.push({ t: (e.title && e.title.$t) || '(untitled)', u: u, d: ((e.published && e.published.$t) || '').slice(0, 10), s: sum });
+        }
+      } catch (e2) { items = []; }
+      POSTS.list = items; POSTS.loaded = true;
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), items: items })); } catch (e3) {}
+      cb(null, items);
+    }
+    W[name] = function (j) { try { fin(j); } catch (e) { fin(null); } };
+    s.onerror = function () { fin(null); };
+    s.src = BLOG + '/feeds/posts/summary?alt=json-in-script&max-results=25&callback=' + name;
+    D.body.appendChild(s);
+  }
+
+  /* ----------------------------------------------------------------
+     Virtual file system (the Smart Tower drive)
+  ---------------------------------------------------------------- */
+  function dir(c) { return { t: 'dir', c: c }; }
+  var FS = dir({
+    home: dir({
+      jonathan: dir({
+        Desktop: dir({
+          'Posts': { t: 'app', a: 'posts' }, 'Terminal': { t: 'app', a: 'term' }, 'DOS core': { t: 'app', a: 'emu' }, 'Text Editor': { t: 'app', a: 'edit' }
+        }),
+        Documents: dir({
+          'welcome.txt': { t: 'file', s: 'Welcome to Smart Tower Linux.\n\nThis desktop is the home of Smart-Tower Logistics.\n- Posts: the blog, loaded when you ask for it.\n- Terminal: type "help".\n- DOS core: press Boot to start FreeDOS inside a window.\n- Text Editor: notes saved in this browser only.\n' },
+          'notes.txt': { t: 'note' }
+        })
+      })
+    }),
+    posts: { t: 'posts' },
+    sites: dir({
+      'NEXUS .space': { t: 'link', u: 'https://www.nexuslogistics.space/' },
+      'NEXUS .life': { t: 'link', u: 'https://www.nexuslogistics.life/' },
+      'Alexandria': { t: 'link', u: 'https://frionel-loveless.github.io/nexus-logistics/alexandria/' },
+      'Smart Tower (this desktop)': { t: 'link', u: SITE },
+      'Source on GitHub': { t: 'link', u: REPO }
+    }),
+    dos: dir({
+      'Boot FreeDOS': { t: 'app', a: 'emu' },
+      'README.txt': { t: 'file', s: 'DOS core (FreeDOS)\n\nThe Emulator app runs a FreeDOS 720K boot floppy on v86, an x86 emulator written in JavaScript and WebAssembly.\nNothing downloads until you press Boot (about 2.9 MB from cdn.jsdelivr.net).\n\nFreeDOS is free software under the GNU GPL. Source: https://www.freedos.org/ and https://github.com/FDOS\nv86 is BSD-2-Clause: https://github.com/copy/v86\n\nAt the A:\\> prompt try: dir, ver, cal, clock, pi, primes, hello, edit, vim\n' },
+      'License (GPL) on freedos.org': { t: 'link', u: 'https://www.freedos.org/' }
+    }),
+    etc: dir({
+      'os-release': { t: 'file', s: 'NAME="Smart Tower Linux"\nVERSION="1.0 (Tower)"\nID=smarttower\nPRETTY_NAME="Smart Tower Linux 1.0"\nHOME_URL="' + SITE + '"\n' },
+      'motd': { t: 'file', s: 'Smart Tower Linux 1.0 - logistics in the tower.\nType "help" for commands.\n' }
+    })
+  });
+  var PLACES = [['Home', '/home/jonathan', 'home'], ['Desktop', '/home/jonathan/Desktop', 'folder'], ['Documents', '/home/jonathan/Documents', 'folder'], ['Posts', '/posts', 'posts'], ['Sites', '/sites', 'globe'], ['DOS core', '/dos', 'emu'], ['Computer', '/', 'folder']];
+  function norm(p, cwd) {
+    if (!p || p === '~') { return '/home/jonathan'; }
+    if (p.indexOf('~/') === 0) { p = '/home/jonathan/' + p.slice(2); }
+    var parts = (p.charAt(0) === '/' ? p : (cwd || '/') + '/' + p).split('/'), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var x = parts[i];
+      if (!x || x === '.') { continue; }
+      if (x === '..') { out.pop(); } else { out.push(x); }
+    }
+    return '/' + out.join('/');
+  }
+  function children(node) {
+    if (!node) { return null; }
+    if (node.t === 'posts') {
+      var src = POSTS.list.length ? POSTS.list : scanDomPosts(), c = {};
+      for (var i = 0; i < src.length; i++) {
+        var nm = (src[i].t || 'post').replace(/\//g, '-'), k = nm, n = 2;
+        while (c[k]) { k = nm + ' (' + (n++) + ')'; }
+        c[k] = { t: 'post', u: src[i].u, d: src[i].d, s: src[i].s };
+      }
+      return c;
+    }
+    return node.t === 'dir' ? node.c : null;
+  }
+  function lookup(path) {
+    var node = FS, parts = path.split('/');
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) { continue; }
+      var ch = children(node);
+      if (!ch || !Object.prototype.hasOwnProperty.call(ch, parts[i])) { return null; }
+      node = ch[parts[i]];
+    }
+    return node;
+  }
+  function isDir(n) { return n && (n.t === 'dir' || n.t === 'posts'); }
+  function iconFor(n) { return isDir(n) ? (n.t === 'posts' ? 'posts' : 'folder') : ({ app: 'hat', link: 'link', post: 'posts', note: 'edit' }[n.t] || 'file'); }
+  function readText(n) { return n.t === 'note' ? lsGet('stl-notes', '') : (n.s || ''); }
+  function openNode(n, path) {
+    if (!n) { return; }
+    if (isDir(n)) { openApp('files', { path: path }); return; }
+    if (n.t === 'app') { openApp(n.a); return; }
+    if (n.t === 'link' || n.t === 'post') { if (n.u) { W.open(n.u, '_blank', 'noopener'); } return; }
+    if (n.t === 'note') { openApp('edit'); return; }
+    openApp('files', { path: path, view: true });
+  }
+
+  /* ----------------------------------------------------------------
+     Window manager
+  ---------------------------------------------------------------- */
+  var WM = { z: 20, ws: 1, wins: {} };
+  var APPS = {};
+  function focusWin(w) {
+    if (!w) { return; }
+    var all = D.querySelectorAll('.win');
+    for (var i = 0; i < all.length; i++) { all[i].classList.remove('active'); }
+    w.classList.add('active'); w.hidden = false; w.removeAttribute('data-min');
+    w.style.zIndex = ++WM.z;
+    var app = APPS[w.getAttribute('data-app')];
+    if (app && app.focus) { try { app.focus(w); } catch (e) {} }
+    blurOthers(w);
+    renderTasks();
+  }
+  function blurOthers(w) {
+    for (var k in WM.wins) {
+      if (WM.wins[k] !== w) { var a = APPS[k]; if (a && a.blur) { try { a.blur(WM.wins[k]); } catch (e) {} } }
+    }
+  }
+  function frame(key, title, icon) {
+    var w = D.createElement('section');
+    w.className = 'win'; w.id = 'win-' + key; w.setAttribute('data-app', key); w.setAttribute('role', 'region');
+    w.setAttribute('aria-labelledby', 't-' + key);
+    w.innerHTML = '<div class="tb">' + ico(icon, 'ic') + '<h2 id="t-' + key + '">' + esc(title) + '</h2>' +
+      '<button aria-label="Minimize" class="wbtn" data-act="min" title="Minimize" type="button">_</button>' +
+      '<button aria-label="Maximize" class="wbtn" data-act="max" title="Maximize" type="button">&#9633;</button>' +
+      '<button aria-label="Close" class="wbtn x" data-act="close" title="Close" type="button">&#215;</button></div><div class="bd"></div>';
+    D.body.insertBefore(w, $('tasks') ? $('tasks').parentNode : null);
+    return w;
+  }
+  function place(w, a) {
+    var n = Object.keys(WM.wins).length;
+    var vw = W.innerWidth, vh = W.innerHeight;
+    var ww = Math.min(a.w || 640, vw - 40), hh = Math.min(a.h || 420, vh - 80);
+    w.style.width = ww + 'px'; w.style.height = hh + 'px';
+    w.style.left = Math.max(10, Math.min(110 + n * 26, vw - ww - 10)) + 'px';
+    w.style.top = Math.max(34, Math.min(40 + n * 22, vh - hh - 34)) + 'px';
+  }
+  function wire(w) {
+    var tb = w.querySelector('.tb');
+    tb.addEventListener('dblclick', function (e) { if (e.target.closest('button')) { return; } toggleMax(w); });
+    tb.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button') || small() || w.classList.contains('max')) { focusWin(w); return; }
+      focusWin(w);
+      var sx = e.clientX, sy = e.clientY, ox = w.offsetLeft, oy = w.offsetTop;
+      try { tb.setPointerCapture(e.pointerId); } catch (er) {}
+      function mv(ev) {
+        var nx = Math.max(-w.offsetWidth + 80, Math.min(W.innerWidth - 80, ox + ev.clientX - sx));
+        var ny = Math.max(28, Math.min(W.innerHeight - 52, oy + ev.clientY - sy));
+        w.style.left = nx + 'px'; w.style.top = ny + 'px';
+      }
+      function up() { tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up); }
+      tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
+    });
+    w.addEventListener('pointerdown', function () { if (!w.classList.contains('active')) { focusWin(w); } }, true);
+    w.addEventListener('focusin', function () { if (!w.classList.contains('active')) { focusWin(w); } });
+    var btns = tb.querySelectorAll('[data-act]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function (e) {
+        var act = e.currentTarget.getAttribute('data-act');
+        if (act === 'min') { minimize(w); } else if (act === 'max') { toggleMax(w); } else { closeWin(w); }
+      });
+    }
+  }
+  function minimize(w) { w.hidden = true; w.setAttribute('data-min', '1'); w.classList.remove('active'); var a = APPS[w.getAttribute('data-app')]; if (a && a.blur) { try { a.blur(w); } catch (e) {} } renderTasks(); }
+  function toggleMax(w) { w.classList.toggle('max'); focusWin(w); }
+  function closeWin(w) {
+    var k = w.getAttribute('data-app'), a = APPS[k];
+    if (a && a.close) { try { a.close(w); } catch (e) {} }
+    if (k === 'posts') { w.hidden = true; } else { w.parentNode.removeChild(w); }
+    delete WM.wins[k]; renderTasks(); say((a ? a.title : k) + ' closed');
+  }
+  function openApp(key, arg) {
+    var a = APPS[key];
+    if (!a) { return; }
+    if (a.alias) { return openApp(a.alias, a.arg); }
+    var w = WM.wins[key];
+    if (!w) {
+      w = $('win-' + key) || frame(key, a.title, a.icon);
+      if (!w.getAttribute('data-wired')) { wire(w); w.setAttribute('data-wired', '1'); }
+      if (!w.style.width) { place(w, a); }
+      w.setAttribute('data-ws', WM.ws);
+      WM.wins[key] = w;
+      if (a.mount) { try { a.mount(w, w.querySelector('.bd'), arg || {}); } catch (e) { w.querySelector('.bd').innerHTML = '<p style="padding:12px">This app hit a snag: ' + esc(e.message) + '</p>'; } }
+    } else if (a.reopen) { try { a.reopen(w, arg || {}); } catch (e) {} }
+    w.setAttribute('data-ws', WM.ws);
+    focusWin(w); closeMenus();
+    if (small()) { w.classList.add('max'); }
+    return w;
+  }
+  function renderTasks() {
+    var t = $('tasks'); if (!t) { return; }
+    var html = '';
+    for (var k in WM.wins) {
+      var w = WM.wins[k];
+      if (+w.getAttribute('data-ws') !== WM.ws) { continue; }
+      var on = w.classList.contains('active') && !w.hidden, mn = w.hasAttribute('data-min');
+      html += '<button class="pbtn task' + (on ? ' on' : '') + (mn ? ' min' : '') + '" data-task="' + k + '" type="button" aria-pressed="' + on + '">' + ico(APPS[k].icon) + '<span>' + esc(APPS[k].title) + '</span></button>';
+    }
+    t.innerHTML = html;
+  }
+  function setWs(n) {
+    WM.ws = n;
+    for (var k in WM.wins) { var w = WM.wins[k]; if (!w.hasAttribute('data-min')) { w.hidden = +w.getAttribute('data-ws') !== n; } }
+    var b = D.querySelectorAll('#ws button');
+    for (var i = 0; i < b.length; i++) { b[i].setAttribute('aria-pressed', String(+b[i].getAttribute('data-ws') === n)); }
+    renderTasks(); say('Workspace ' + n);
+  }
+
+  /* ----------------------------------------------------------------
+     Menus (Applications / Places / System)
+  ---------------------------------------------------------------- */
+  function mi(label, icon, attr) { return '<li role="none"><button role="menuitem" type="button" ' + attr + '>' + (icon ? ico(icon) : '') + esc(label) + '</button></li>'; }
+  function buildMenus() {
+    $('m-apps').innerHTML =
+      '<li class="cat" role="presentation">Accessories</li>' + mi('Text Editor', 'edit', 'data-open="edit"') + mi('Terminal', 'term', 'data-open="term"') +
+      '<li class="cat" role="presentation">System Tools</li>' + mi('File Browser', 'folder', 'data-open="files"') + mi('Emulator (DOS core, FreeDOS)', 'emu', 'data-open="emu"') +
+      '<li class="cat" role="presentation">Internet</li>' + mi('Posts', 'posts', 'data-open="posts"') + mi('NEXUS .space', 'link', 'data-url="https://www.nexuslogistics.space/"') + mi('NEXUS .life', 'link', 'data-url="https://www.nexuslogistics.life/"') + mi('Alexandria', 'link', 'data-url="https://frionel-loveless.github.io/nexus-logistics/alexandria/"');
+    var p = '';
+    for (var i = 0; i < PLACES.length; i++) { p += mi(PLACES[i][0], PLACES[i][2], 'data-path="' + PLACES[i][1] + '"'); }
+    $('m-places').innerHTML = p;
+    $('m-system').innerHTML = mi('About Smart Tower Linux', 'info', 'data-open="about"') + mi('Help (Terminal: help)', 'term', 'data-open="term"') +
+      '<li role="separator"><hr/></li>' + mi('Lock Screen', 'hat', 'data-sys="lock"') + mi('Reset Desktop Layout', 'folder', 'data-sys="reset"') + mi('View Source on GitHub', 'link', 'data-url="' + REPO + '"');
+  }
+  function closeMenus() {
+    var ms = D.querySelectorAll('.menu');
+    for (var i = 0; i < ms.length; i++) { ms[i].hidden = true; }
+    var bs = D.querySelectorAll('.panel [aria-haspopup]');
+    for (var j = 0; j < bs.length; j++) { bs[j].setAttribute('aria-expanded', 'false'); }
+  }
+  function toggleMenu(btn) {
+    var m = $(btn.getAttribute('aria-controls')), open = m.hidden;
+    closeMenus();
+    if (!open) { return; }
+    var r = btn.getBoundingClientRect();
+    m.style.left = Math.min(r.left, W.innerWidth - 230) + 'px';
+    m.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    var f = m.querySelector('button'); if (f) { f.focus(); }
+  }
+  function menuKeys(e) {
+    var m = e.target.closest('.menu'); if (!m) { return; }
+    var items = [].slice.call(m.querySelectorAll('button')), i = items.indexOf(e.target);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape') { var b = D.querySelector('[aria-controls="' + m.id + '"]'); closeMenus(); if (b) { b.focus(); } }
+  }
+
+  /* ----------------------------------------------------------------
+     App: Posts (Blog1 in the Blogger theme; Load posts on GitHub Pages)
+  ---------------------------------------------------------------- */
+  function renderFeed(box, items) {
+    if (!items || !items.length) { box.innerHTML = '<p>No posts found yet.</p>'; return; }
+    var h = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      h += '<article class="post-outer"><h3 class="post-title"><a href="' + esc(it.u) + '" rel="noopener" target="_blank">' + esc(it.t) + '</a></h3>' +
+        '<div class="byline">' + esc(it.d) + '</div>' + (it.s ? '<div class="post-body"><p>' + esc(it.s) + (it.s.length >= 280 ? '&#8230;' : '') + '</p></div>' : '') + '</article>';
+    }
+    box.innerHTML = h;
+  }
+  function wirePostsLoader() {
+    var btn = $('posts-load'), box = $('posts-feed');
+    if (!btn || !box) { return; }
+    btn.addEventListener('click', function () {
+      btn.disabled = true; box.innerHTML = '<p>Loading posts from the Smart-Tower Logistics blog&#8230;</p>'; say('Loading posts');
+      loadFeed(function (err, items) {
+        btn.disabled = false;
+        if (err) { box.innerHTML = '<p>' + esc(err) + '</p>'; say(err); return; }
+        renderFeed(box, items); say(items.length + ' posts loaded'); btn.textContent = 'Reload posts';
+      });
+    });
+  }
+  APPS.posts = { title: 'Posts', icon: 'posts', w: 860, h: 560 };
+
+  /* ----------------------------------------------------------------
+     App: File Browser
+  ---------------------------------------------------------------- */
+  APPS.files = {
+    title: 'File Browser', icon: 'folder', w: 700, h: 440,
+    mount: function (w, bd, arg) {
+      var st = { path: arg.path || '/home/jonathan', hist: [], view: !!arg.view };
+      w._fx = st;
+      bd.innerHTML = '<div class="fx"><div class="tools"><button data-f="back" type="button" aria-label="Back">&#8592; Back</button><button data-f="up" type="button" aria-label="Up one folder">&#8593; Up</button>' +
+        '<button data-f="home" type="button">' + ico('home') + 'Home</button><label class="loc"><span>Location:</span><input aria-label="Location" spellcheck="false" type="text"/></label></div>' +
+        '<div class="split"><nav aria-label="Places" class="side"></nav><div aria-live="polite" class="grid" role="list"></div></div><div class="status"></div></div>';
+      var side = bd.querySelector('.side'), sh = '<h3>Places</h3>';
+      for (var i = 0; i < PLACES.length; i++) { sh += '<button data-path="' + PLACES[i][1] + '" type="button">' + ico(PLACES[i][2]) + esc(PLACES[i][0]) + '</button>'; }
+      side.innerHTML = sh;
+      var input = bd.querySelector('.loc input');
+      function go(p, push) {
+        p = norm(p, st.path);
+        var n = lookup(p);
+        if (!n) { bd.querySelector('.status').textContent = 'Not found: ' + p; return; }
+        if (push !== false && p !== st.path) { st.hist.push(st.path); }
+        st.path = p; render();
+      }
+      w._fxGo = go;
+      function render() {
+        var n = lookup(st.path), grid = bd.querySelector('.grid');
+        input.value = st.path;
+        w.querySelector('.tb h2').textContent = (st.path.split('/').pop() || 'Computer') + ' - File Browser';
+        var sb = side.querySelectorAll('button');
+        for (var j = 0; j < sb.length; j++) { sb[j].classList.toggle('cur', sb[j].getAttribute('data-path') === st.path); }
+        bd.querySelector('[data-f="back"]').disabled = !st.hist.length;
+        bd.querySelector('[data-f="up"]').disabled = st.path === '/';
+        if (n && !isDir(n)) {
+          grid.innerHTML = '<pre class="view" tabindex="0">' + esc(readText(n)) + '</pre>';
+          bd.querySelector('.status').textContent = 'Viewing ' + st.path; return;
+        }
+        var ch = children(n) || {}, keys = Object.keys(ch), h = '';
+        if (n && n.t === 'posts' && !keys.length && POSTS.loaded) { grid.innerHTML = '<p class="empty">No posts on the blog yet.</p>'; bd.querySelector('.status').textContent = '0 items'; return; }
+        if (n && n.t === 'posts' && !keys.length) {
+          grid.innerHTML = '<div class="empty"><p>Posts load only when you ask, so nothing is fetched until then.</p><button class="item" data-load="1" type="button">' + ico('posts') + 'Load posts</button></div>';
+          bd.querySelector('.status').textContent = 'Posts not loaded yet'; return;
+        }
+        for (var k = 0; k < keys.length; k++) {
+          var c = ch[keys[k]];
+          h += '<button class="item" data-name="' + esc(keys[k]) + '" role="listitem" title="' + esc(keys[k]) + '" type="button">' + ico(iconFor(c)) + esc(keys[k]) + '</button>';
+        }
+        grid.innerHTML = h || '<p class="empty">This folder is empty.</p>';
+        bd.querySelector('.status').textContent = keys.length + ' item' + (keys.length === 1 ? '' : 's') + ' - double-click or press Enter to open';
+      }
+      bd.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        var f = b.getAttribute('data-f');
+        if (f === 'back') { if (st.hist.length) { st.path = st.hist.pop(); render(); } return; }
+        if (f === 'up') { go('..'); return; }
+        if (f === 'home') { go('/home/jonathan'); return; }
+        if (b.getAttribute('data-path')) { go(b.getAttribute('data-path')); return; }
+        if (b.getAttribute('data-load')) {
+          b.disabled = true; bd.querySelector('.status').textContent = 'Loading posts...';
+          loadFeed(function (err) { b.disabled = false; if (err) { bd.querySelector('.status').textContent = err; return; } render(); syncPostsWindow(); });
+          return;
+        }
+        if (b.getAttribute('data-name') && e.detail === 0) { openItem(b.getAttribute('data-name')); }
+      });
+      bd.addEventListener('dblclick', function (e) { var b = e.target.closest('[data-name]'); if (b) { openItem(b.getAttribute('data-name')); } });
+      function openItem(name) {
+        var p = norm(name, st.path), n = lookup(p);
+        if (!n) { return; }
+        if (isDir(n)) { go(p); } else if (n.t === 'file') { st.hist.push(st.path); st.path = p; render(); } else { openNode(n, p); }
+      }
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { go(input.value); } });
+      render();
+    },
+    reopen: function (w, arg) { if (arg.path && w._fxGo) { w._fxGo(arg.path); } }
+  };
+  APPS.home = { alias: 'files', arg: { path: '/home/jonathan' }, title: 'Home', icon: 'home' };
+
+  /* ----------------------------------------------------------------
+     App: Terminal (bash-like)
+  ---------------------------------------------------------------- */
+  APPS.term = {
+    title: 'Terminal', icon: 'term', w: 640, h: 380,
+    mount: function (w, bd) {
+      var cwd = '/home/jonathan', hist = lsGet('stl-hist', []), hi = hist.length;
+      bd.innerHTML = '<div class="term" role="log" aria-label="Terminal output"><pre class="out"></pre><div class="line"><label class="ps1" for="ti-' + (++WM.z) + '"></label><input autocomplete="off" autocapitalize="off" id="ti-' + WM.z + '" spellcheck="false" type="text"/></div></div>';
+      var term = bd.querySelector('.term'), out = bd.querySelector('.out'), inp = bd.querySelector('input'), ps1 = bd.querySelector('.ps1');
+      function prompt() { return 'jonathan@smarttower:' + (cwd.indexOf('/home/jonathan') === 0 ? '~' + cwd.slice(14) : cwd) + '$'; }
+      function print(html) { out.insertAdjacentHTML('beforeend', html + '\n'); term.scrollTop = term.scrollHeight; }
+      function p(t, cls) { print(cls ? '<span class="' + cls + '">' + esc(t) + '</span>' : esc(t)); }
+      ps1.textContent = prompt();
+      p(readText(lookup('/etc/motd')).trim(), 'hl');
+      var CMDS = {
+        help: function () { p('Commands: ls [-l] [path], cd <path>, pwd, cat <file>, open <name>, tree [path], echo <text>, date, uname [-a], whoami,\n          hostname, clear, history, posts, explorer [path], edit, dosboot, about, sites, neofetch, exit'); },
+        ls: function (a) {
+          var long = a[0] === '-l'; if (long) { a = a.slice(1); }
+          var path = norm(a[0] || '.', cwd), n = lookup(path);
+          if (!n) { p('ls: cannot access \'' + (a[0] || '') + '\': No such file or directory', 'err'); return; }
+          if (!isDir(n)) { p(path.split('/').pop()); return; }
+          var ch = children(n), ks = Object.keys(ch);
+          if (n.t === 'posts' && !ks.length) { p('(posts not loaded - run "posts" to load them)'); return; }
+          print(ks.map(function (k) {
+            var c = ch[k], d = isDir(c), nm = /\s/.test(k) ? "'" + k + "'" : k;
+            var s = d ? '<span class="dir">' + esc(nm) + '</span>' : (c.t === 'app' || c.t === 'link' || c.t === 'post' ? '<span class="ps1">' + esc(nm) + '</span>' : esc(nm));
+            return long ? (d ? 'drwxr-xr-x' : '-rw-r--r--') + ' jonathan tower ' + s : s;
+          }).join(long ? '\n' : '  '));
+        },
+        cd: function (a) { var t = norm(a[0] || '~', cwd), n = lookup(t); if (!isDir(n)) { p('cd: ' + (a[0] || '') + ': Not a directory', 'err'); return; } cwd = t; },
+        pwd: function () { p(cwd); },
+        cat: function (a) {
+          if (!a[0]) { p('cat: missing file operand', 'err'); return; }
+          var n = lookup(norm(a.join(' '), cwd));
+          if (!n) { p('cat: ' + a.join(' ') + ': No such file or directory', 'err'); return; }
+          if (isDir(n)) { p('cat: ' + a.join(' ') + ': Is a directory', 'err'); return; }
+          if (n.t === 'file' || n.t === 'note') { p(readText(n) || '(empty)'); return; }
+          p((n.t === 'post' ? n.d + '  ' : '') + (n.u || '') + (n.s ? '\n' + n.s : ''));
+        },
+        open: function (a) { var path = norm(a.join(' ') || '.', cwd), n = lookup(path); if (!n) { p('open: ' + a.join(' ') + ': not found', 'err'); return; } openNode(n, path); },
+        xdg: function (a) { CMDS.open(a); },
+        tree: function (a) {
+          var root = norm(a[0] || '.', cwd), lines = [root];
+          (function walk(path, pre, depth) {
+            var ch = children(lookup(path)); if (!ch || depth > 3) { return; }
+            var ks = Object.keys(ch);
+            ks.forEach(function (k, i) { var last = i === ks.length - 1; lines.push(pre + (last ? '`-- ' : '|-- ') + k); if (isDir(ch[k])) { walk(norm(k, path), pre + (last ? '    ' : '|   '), depth + 1); } });
+          })(root, '', 0);
+          p(lines.join('\n'));
+        },
+        echo: function (a) { p(a.join(' ')); },
+        date: function () { p(new Date().toString()); },
+        uname: function (a) { p(a[0] === '-a' ? 'Linux smarttower 2.4.20-stl #1 Fri Dec 4 2026 i686 i686 i386 GNU/Linux (in-page shell)' : 'Linux'); },
+        whoami: function () { p('jonathan'); },
+        hostname: function () { p('smarttower'); },
+        clear: function () { out.innerHTML = ''; },
+        history: function () { p(hist.map(function (h, i) { return '  ' + (i + 1) + '  ' + h; }).join('\n')); },
+        posts: function () {
+          p('Loading Smart-Tower Logistics posts...');
+          loadFeed(function (err, items) {
+            if (err) { p(err, 'err'); return; }
+            p(items.map(function (it) { return it.d + '  ' + it.t; }).join('\n') || 'No posts yet.'); p('Browse them with: cd /posts', 'hl'); syncPostsWindow();
+          });
+        },
+        explorer: function (a) { openApp('files', { path: norm(a[0] || '.', cwd) }); },
+        nautilus: function (a) { CMDS.explorer(a); },
+        edit: function () { openApp('edit'); }, gedit: function () { openApp('edit'); },
+        dosboot: function () { openApp('emu'); p('Opened the Emulator. Press Boot to start FreeDOS.'); },
+        dosbox: function () { CMDS.dosboot(); }, emu: function () { CMDS.dosboot(); },
+        about: function () { openApp('about'); },
+        sites: function () { CMDS.ls(['/sites']); },
+        neofetch: function () {
+          print('<span class="err">    .--.     </span>  <span class="ps1">jonathan@smarttower</span>\n<span class="err">   /____\\    </span>  OS: Smart Tower Linux 1.0 (Tower)\n<span class="err">  ========   </span>  Shell: stl-bash (in-page)\n<span class="err"> (________)  </span>  DE: GNOME-2 style, Bluecurve-like\n               Apps: File Browser, Terminal, Text Editor, Emulator\n               DOS core: FreeDOS on v86 (boots on press)');
+        },
+        exit: function () { closeWin(w); }
+      };
+      CMDS.dir = CMDS.ls; CMDS.cls = CMDS.clear; CMDS.type = CMDS.cat;
+      function run(line) {
+        print('<span class="ps1">' + esc(prompt()) + '</span> ' + esc(line));
+        var t = line.trim(); if (!t) { return; }
+        hist.push(t); if (hist.length > 100) { hist = hist.slice(-100); } lsSet('stl-hist', hist); hi = hist.length;
+        var parts = t.match(/'[^']*'|"[^"]*"|\S+/g) || [], cmd = parts.shift().toLowerCase();
+        parts = parts.map(function (x) { return x.replace(/^['"]|['"]$/g, ''); });
+        if (cmd === 'sudo') { p('jonathan is not in the sudoers file. This incident will be reported to the tower.', 'err'); return; }
+        if (cmd === 'xdg-open') { cmd = 'open'; }
+        var f = CMDS[cmd];
+        if (!f) { p('bash: ' + cmd + ': command not found (try "help")', 'err'); return; }
+        try { f(parts); } catch (e) { p('error: ' + e.message, 'err'); }
+        ps1.textContent = prompt();
+      }
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { var v = inp.value; inp.value = ''; run(v); ps1.textContent = prompt(); }
+        else if (e.key === 'ArrowUp') { if (hi > 0) { inp.value = hist[--hi] || ''; } e.preventDefault(); }
+        else if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ''; e.preventDefault(); }
+        else if (e.key === 'l' && e.ctrlKey) { out.innerHTML = ''; e.preventDefault(); }
+      });
+      term.addEventListener('click', function () { if (!W.getSelection || !String(W.getSelection())) { inp.focus(); } });
+      w._ti = inp;
+    },
+    focus: function (w) { if (w._ti) { setTimeout(function () { try { w._ti.focus({ preventScroll: true }); } catch (e) {} }, 0); } }
+  };
+
+  /* ----------------------------------------------------------------
+     App: Text Editor (notes kept in this browser)
+  ---------------------------------------------------------------- */
+  APPS.edit = {
+    title: 'Text Editor - notes.txt', icon: 'edit', w: 560, h: 380,
+    mount: function (w, bd) {
+      bd.innerHTML = '<div class="ed"><div class="mbar"><button data-e="save" type="button">Save</button><button data-e="dl" type="button">Download</button><button data-e="clear" type="button">New</button></div>' +
+        '<label class="sr" for="ed-ta">Notes</label><textarea id="ed-ta" spellcheck="true"></textarea><div class="status" aria-live="polite">Saved in this browser only.</div></div>';
+      var ta = bd.querySelector('textarea'), st = bd.querySelector('.status'), t;
+      ta.value = lsGet('stl-notes', '');
+      ta.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { lsSet('stl-notes', ta.value); st.textContent = 'Saved ' + new Date().toLocaleTimeString(); }, 600); });
+      bd.querySelector('.mbar').addEventListener('click', function (e) {
+        var a = e.target.getAttribute('data-e');
+        if (a === 'save') { lsSet('stl-notes', ta.value); st.textContent = 'Saved ' + new Date().toLocaleTimeString(); }
+        if (a === 'clear' && (!ta.value || W.confirm('Start a new empty note? The current note will be cleared.'))) { ta.value = ''; lsSet('stl-notes', ''); st.textContent = 'New note'; }
+        if (a === 'dl') {
+          try { var u = URL.createObjectURL(new Blob([ta.value], { type: 'text/plain' })), l = D.createElement('a'); l.href = u; l.download = 'notes.txt'; D.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); } catch (er) { st.textContent = 'Download is not available here.'; }
+        }
+      });
+      w._ta = ta;
+    },
+    focus: function (w) { if (w._ta) { setTimeout(function () { try { w._ta.focus({ preventScroll: true }); } catch (e) {} }, 0); } }
+  };
+
+  /* ----------------------------------------------------------------
+     App: Emulator - DOS core (FreeDOS) on v86, loaded only on Boot
+  ---------------------------------------------------------------- */
+  var libPromise = null;
+  function loadLib() {
+    if (W.V86) { return Promise.resolve(); }
+    if (libPromise) { return libPromise; }
+    libPromise = new Promise(function (res, rej) {
+      var s = D.createElement('script');
+      s.src = EMU.lib; s.async = true; s.crossOrigin = 'anonymous';
+      s.onload = function () { if (W.V86) { try { sessionStorage.setItem('stl-v86', V86_VER); } catch (e) {} res(); } else { rej(new Error('emulator script loaded but did not start')); } };
+      s.onerror = function () { libPromise = null; rej(new Error('could not download the emulator from cdn.jsdelivr.net')); };
+      D.head.appendChild(s);
+    });
+    return libPromise;
+  }
+  APPS.emu = {
+    title: 'Emulator - DOS core (FreeDOS)', icon: 'emu', w: 760, h: 520,
+    mount: function (w, bd) {
+      bd.innerHTML = '<div class="emu"><p class="info">The DOS core runs FreeDOS (free software, GNU GPL) on v86, an x86 PC emulator. ' +
+        'Nothing is downloaded until you press <strong>Boot</strong> (about 2.9&#160;MB from cdn.jsdelivr.net). Click the black screen, then type. ' +
+        '<a href="https://www.freedos.org/" rel="noopener" target="_blank">FreeDOS source and license</a>.</p>' +
+        '<div class="ctl"><button class="go" data-m="boot" type="button">Boot</button><button data-m="dir" disabled="disabled" type="button">Type DIR</button>' +
+        '<button data-m="cad" disabled="disabled" type="button">Restart</button><button data-m="off" disabled="disabled" type="button">Power off</button>' +
+        '<span aria-live="polite" class="st">Powered off.</span></div>' +
+        '<div aria-label="DOS screen. Click here, then type to use the DOS prompt." class="scr" data-nx-allow="1" role="application" tabindex="0"><div><span class="boot-art">[ DOS core ]\n\nPress Boot to start FreeDOS.</span></div><canvas></canvas></div></div>';
+      var st = bd.querySelector('.st'), scr = bd.querySelector('.scr');
+      function btn(m) { return bd.querySelector('[data-m="' + m + '"]'); }
+      function setRun(on) { btn('boot').disabled = on; btn('dir').disabled = !on; btn('cad').disabled = !on; btn('off').disabled = !on; }
+      function status(t) { st.textContent = t; }
+      w._emu = null;
+      function boot() {
+        btn('boot').disabled = true; status('Downloading the emulator...'); say('Booting the DOS core');
+        loadLib().then(function () {
+          status('Starting the PC and loading the FreeDOS disk...');
+          scr.firstChild.innerHTML = '';
+          try {
+            w._emu = new W.V86({
+              wasm_path: EMU.wasm, memory_size: 32 * 1024 * 1024, vga_memory_size: 2 * 1024 * 1024,
+              screen_container: scr, bios: { url: EMU.bios }, vga_bios: { url: EMU.vga }, fda: { url: EMU.disk },
+              autostart: true, disable_mouse: true
+            });
+            w._emu.add_listener('emulator-ready', function () { status('Running FreeDOS. Click the screen, then type.'); });
+            w._emu.add_listener('emulator-started', function () { setRun(true); });
+            w._emu.add_listener('download-error', function () { status('A download failed. Press Power off, then Boot to try again.'); setRun(true); });
+            setRun(true);
+            try { scr.focus(); } catch (e) {}
+          } catch (e) { status('The DOS core could not start: ' + e.message); btn('boot').disabled = false; }
+        }).catch(function (e) { status('Boot failed: ' + e.message + '. Press Boot to try again.'); btn('boot').disabled = false; });
+      }
+      function off() {
+        try { if (w._emu) { var e = w._emu; w._emu = null; e.stop(); if (e.destroy) { e.destroy(); } } } catch (er) {}
+        scr.firstChild.innerHTML = '<span class="boot-art">[ DOS core ]\n\nPowered off. Press Boot to start again.</span>';
+        var c = scr.querySelector('canvas'); if (c) { c.style.display = 'none'; }
+        setRun(false); status('Powered off.');
+      }
+      w._emuOff = off;
+      bd.querySelector('.ctl').addEventListener('click', function (e) {
+        var m = e.target.getAttribute('data-m'); if (!m) { return; }
+        try {
+          if (m === 'boot') { boot(); }
+          else if (m === 'dir' && w._emu) { w._emu.keyboard_send_text('dir\n'); scr.focus(); }
+          else if (m === 'cad' && w._emu) { w._emu.restart(); status('Restarting...'); }
+          else if (m === 'off') { off(); }
+        } catch (er) { status('That did not work: ' + er.message); }
+      });
+      scr.addEventListener('focus', function () { try { if (w._emu) { w._emu.keyboard_set_enabled(true); } } catch (e) {} });
+      scr.addEventListener('blur', function () { try { if (w._emu) { w._emu.keyboard_set_enabled(false); } } catch (e) {} });
+    },
+    blur: function (w) { try { if (w._emu) { w._emu.keyboard_set_enabled(false); } } catch (e) {} },
+    close: function (w) { if (w._emuOff) { w._emuOff(); } }
+  };
+
+  /* ----------------------------------------------------------------
+     App: About
+  ---------------------------------------------------------------- */
+  APPS.about = {
+    title: 'About Smart Tower Linux', icon: 'info', w: 520, h: 400,
+    mount: function (w, bd) {
+      bd.innerHTML = '<div class="about"><h3><span aria-hidden="true" class="hat"></span> Smart Tower Linux 1.0</h3>' +
+        '<p>The desktop of Smart-Tower Logistics: an early-2000s style Linux workstation in your browser, by Jonathan Kelly.</p><dl>' +
+        '<dt>Desktop</dt><dd>GNOME 2 style panels, Bluecurve-like windows (original CSS art)</dd>' +
+        '<dt>Apps</dt><dd>File Browser, Terminal, Text Editor, Posts, Emulator</dd>' +
+        '<dt>DOS core</dt><dd>FreeDOS (GNU GPL) on <a href="https://github.com/copy/v86" rel="noopener" target="_blank">v86</a> (BSD-2-Clause), loaded only when you press Boot</dd>' +
+        '<dt>Privacy</dt><dd>No trackers and nothing fetched at page load. Notes and terminal history stay in this browser.</dd>' +
+        '<dt>Source</dt><dd><a href="' + REPO + '" rel="noopener" target="_blank">FRIONEL-LOVELESS/nexus-logistics</a></dd>' +
+        '<dt>Blog</dt><dd><a href="' + BLOG + '/" rel="noopener" target="_blank">smarttowerlogistics.blogspot.com</a></dd></dl>' +
+        '<p><small>Smart Tower Linux is an independent fan desktop. It is not affiliated with any Linux vendor; FreeDOS is a trademark of Jim Hall.</small></p></div>';
+    }
+  };
+
+  function syncPostsWindow() {
+    var box = $('posts-feed');
+    if (box && POSTS.loaded) { renderFeed(box, POSTS.list); var b = $('posts-load'); if (b) { b.textContent = 'Reload posts'; } }
+  }
+
+  /* ----------------------------------------------------------------
+     Boot the desktop
+  ---------------------------------------------------------------- */
+  function tick() {
+    var d = new Date(), t = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    if ($('clock')) { $('clock').textContent = t; }
+    if ($('lock-time')) { $('lock-time').textContent = t; }
+  }
+  function init() {
+    buildMenus();
+    var ws = $('ws');
+    if (ws) { var h = ''; for (var i = 1; i <= 4; i++) { h += '<button aria-label="Workspace ' + i + '" aria-pressed="' + (i === 1) + '" data-ws="' + i + '" type="button">' + i + '</button>'; } ws.innerHTML = h; }
+    var pw = $('win-posts');
+    if (pw) {
+      wire(pw); pw.setAttribute('data-wired', '1'); pw.setAttribute('data-ws', '1'); WM.wins.posts = pw;
+      var vw = W.innerWidth, vh = W.innerHeight;
+      pw.style.width = Math.min(900, vw - 130) + 'px'; pw.style.height = Math.max(300, vh - 100) + 'px'; pw.style.left = Math.max(10, Math.min(120, vw - 300)) + 'px'; pw.style.top = '42px';
+      pw.style.zIndex = ++WM.z;
+      if (small() || D.body.getAttribute('data-single') === '1') { pw.classList.add('max'); }
+    }
+    wirePostsLoader();
+    D.addEventListener('click', function (e) {
+      var t = e.target.closest('button,a'); if (!t) { if (!e.target.closest('.menu')) { closeMenus(); } return; }
+      if (t.hasAttribute('aria-haspopup')) { toggleMenu(t); return; }
+      var o = t.getAttribute('data-open'), path = t.getAttribute('data-path'), url = t.getAttribute('data-url'), sys = t.getAttribute('data-sys'), task = t.getAttribute('data-task'), wsn = t.getAttribute('data-ws');
+      if (o) { openApp(o); return; }
+      if (path && t.closest('.menu')) { openApp('files', { path: path }); return; }
+      if (url) { closeMenus(); W.open(url, '_blank', 'noopener'); return; }
+      if (sys === 'lock') { closeMenus(); $('lock').hidden = false; tick(); $('lock-off').focus(); return; }
+      if (sys === 'reset') { closeMenus(); try { localStorage.removeItem('stl-hist'); } catch (er) {} W.location.reload(); return; }
+      if (task) { var w = WM.wins[task]; if (w.classList.contains('active') && !w.hidden) { minimize(w); } else { focusWin(w); } return; }
+      if (wsn && t.closest('#ws')) { setWs(+wsn); return; }
+      if (t.id === 'b-desk') { for (var k in WM.wins) { if (!WM.wins[k].hidden) { minimize(WM.wins[k]); } } return; }
+      if (t.id === 'lock-off') { $('lock').hidden = true; return; }
+      if (!t.closest('.menu')) { closeMenus(); }
+    });
+    D.addEventListener('keydown', function (e) {
+      if (e.target.closest && e.target.closest('.menu')) { menuKeys(e); return; }
+      if (e.key === 'F1' && e.altKey) { e.preventDefault(); toggleMenu($('b-apps')); }
+      if (e.key === 'Escape') { closeMenus(); if (!$('lock').hidden) { $('lock').hidden = true; } }
+    });
+    renderTasks(); tick(); setInterval(tick, 30000);
+  }
+  W.STL = { v: 1, openApp: openApp, fs: FS, emu: EMU };
+  if (D.readyState === 'loading') { D.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+
+//]]>
+</script>
+</body>
+</html>

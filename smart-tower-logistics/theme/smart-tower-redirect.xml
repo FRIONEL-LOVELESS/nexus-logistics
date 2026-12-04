@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.0.0' lang='en' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title>Smart-Tower Logistics &#8212; moved to Smart Tower Linux</title>
+<meta content='0; url=https://frionel-loveless.github.io/nexus-logistics/smart-tower/' http-equiv='refresh'/>
+<link href='https://frionel-loveless.github.io/nexus-logistics/smart-tower/' rel='canonical'/>
+<meta content='Smart-Tower Logistics now lives at https://frionel-loveless.github.io/nexus-logistics/smart-tower/' name='description'/>
+<b:skin version='1.0.0'><![CDATA[
+body{margin:0;font:15px/1.5 Verdana,Tahoma,Arial,sans-serif;background:#3d6aa8;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+a{color:#ffcc33}
+.box{padding:24px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.4);border-radius:4px;max-width:560px}
+]]></b:skin>
+<script type='text/javascript'>
+//<![CDATA[
+(function(){ try { var u = 'https://frionel-loveless.github.io/nexus-logistics/smart-tower/'; if (location.href.indexOf(u) !== 0) { location.replace(u); } } catch (e) {} })();
+//]]>
+</script>
+</head>
+<body>
+<div class='box'>
+  <h1>Smart-Tower Logistics has moved</h1>
+  <p>The Smart Tower Linux desktop now lives at <a href='https://frionel-loveless.github.io/nexus-logistics/smart-tower/'>https://frionel-loveless.github.io/nexus-logistics/smart-tower/</a>.</p>
+  <p>Taking you there now. If nothing happens, press the link above.</p>
+</div>
+<b:section class='main' id='main' showaddelement='no'>
+  <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
+    <b:includable id='main'>
+      <noscript><ul><b:loop values='data:posts' var='post'><li><a expr:href='data:post.url'><data:post.title/></a></li></b:loop></ul></noscript>
+    </b:includable>
+  </b:widget>
+</b:section>
+</body>
+</html>
