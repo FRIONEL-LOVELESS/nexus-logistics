@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.0.0' expr:dir='data:blog.languageDirection' lang='en' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title><data:view.title.escaped/></title>
+<b:include data='blog' name='all-head-content'/>
+<meta content='The Mausoleum of Justice: a quest-journal relay for NEXUS .space, NEXUS .life and the Alexandria library.' name='description'/>
+<b:skin version='1.0.0'><![CDATA[
+/* The Mausoleum of Justice - Quest Journal theme (original CSS/SVG art) */
+:root{
+  --parch:#e8d8b0; --parch2:#d9c391; --ink:#2b1d0e; --ink2:#5a4220;
+  --gold:#c9a24a; --gold2:#f1d27a; --wood:#2a1a0e; --wood2:#4a2e17; --iron:#3b3b3b;
+  --blood:#7a1f12;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--wood);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 23px),
+    linear-gradient(180deg,#3a2413,#1c1008);
+  color:var(--ink);
+  font-family:Georgia,'Times New Roman',Times,serif;
+  font-size:17px; line-height:1.6;
+}
+a{color:var(--blood)} a:hover{color:#a8321f}
+a:focus,button:focus{outline:3px solid var(--gold2);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold2);color:var(--ink);padding:8px}
+.skip:focus{left:8px;z-index:99}
+h1,h2,h3,.gold{font-family:Georgia,'Times New Roman',Times,serif;color:var(--gold);font-weight:normal;letter-spacing:.04em}
+/* Frame: carved wood + iron rivets */
+.frame{
+  position:relative; border:10px solid var(--wood2);
+  border-image:linear-gradient(135deg,#6b4423,#2a1a0e 30%,#5a3a1c 55%,#1c1008 80%,#6b4423) 1;
+  box-shadow:0 0 0 2px #000,0 0 0 4px var(--iron),0 8px 24px rgba(0,0,0,.6);
+}
+.frame::before,.frame::after{
+  content:''; position:absolute; width:10px; height:10px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#9a9a9a,#2b2b2b); top:-10px;
+}
+.frame::before{left:-10px} .frame::after{right:-10px}
+.parch{
+  background:var(--parch);
+  background-image:
+    radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 50%),
+    radial-gradient(ellipse at 80% 90%,rgba(120,80,30,.25),transparent 55%),
+    radial-gradient(ellipse at center,transparent 60%,rgba(90,60,20,.35));
+  color:var(--ink);
+}
+/* Compass header */
+.compass{
+  max-width:1200px; margin:18px auto 0; padding:14px 18px 10px; text-align:center;
+  background:linear-gradient(180deg,#24160b,#120a04);
+}
+.compass h1{margin:0;font-size:2.2em;color:var(--gold2);text-shadow:0 2px 0 #000,0 0 12px rgba(201,162,74,.35)}
+.compass h1 a{color:inherit;text-decoration:none}
+.compass .tag{color:var(--parch2);font-style:italic;margin:2px 0 8px}
+.bar{
+  position:relative; height:34px; margin:6px auto 0; max-width:760px;
+  border:2px solid var(--gold); border-radius:3px;
+  background:linear-gradient(180deg,#1a0f06,#2f1d0e);
+  display:flex; justify-content:space-around; align-items:center;
+  color:var(--gold2); font-size:.9em; letter-spacing:.3em; overflow:hidden;
+}
+.bar::after{content:'';position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+  border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--gold2)}
+.bar span{opacity:.85} .bar .pip{color:var(--gold);letter-spacing:0}
+.nav{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.nav a{display:inline-block;padding:4px 12px;color:var(--gold2);text-decoration:none;border:1px solid var(--gold);background:rgba(0,0,0,.35)}
+.nav a:hover{background:rgba(201,162,74,.2)}
+/* Layout */
+.wrap{max-width:1200px;margin:18px auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:0 12px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.journal{padding:24px 28px}
+.journal>h2{margin:0 0 4px;font-size:1.7em;color:var(--ink2);border-bottom:2px solid var(--gold);padding-bottom:4px}
+.journal .sub{font-style:italic;color:var(--ink2);margin:0 0 14px}
+.quest{position:relative;margin:0 0 20px;padding:14px 16px 14px 56px;border:1px solid rgba(90,66,32,.5);background:rgba(255,248,225,.35)}
+.quest svg.seal{position:absolute;left:10px;top:14px;width:36px;height:36px}
+.quest h3{margin:0;color:var(--blood);font-size:1.3em}
+.quest .stage{font-size:.85em;color:var(--ink2);text-transform:uppercase;letter-spacing:.12em}
+.quest p{margin:6px 0}
+.btn{
+  font-family:Georgia,'Times New Roman',serif; font-size:.95em; cursor:pointer;
+  padding:5px 14px; margin:4px 8px 0 0; color:var(--gold2); text-decoration:none; display:inline-block;
+  background:linear-gradient(180deg,#5a3a1c,#2a1a0e); border:2px solid var(--gold); border-radius:2px;
+}
+.btn:hover{background:linear-gradient(180deg,#6b4423,#3a2413)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.feed{list-style:none;padding:0;margin:8px 0 0}
+.feed li{padding:4px 0;border-bottom:1px dotted var(--ink2)}
+.feed li::before{content:'\2756  ';color:var(--gold)}
+.feed .d{font-size:.8em;color:var(--ink2)}
+.note{font-size:.9em;font-style:italic;color:var(--ink2)}
+/* Posts (Blog1) */
+.posts{margin-top:26px}
+.post-outer,.post{margin:0 0 22px}
+.post-title{font-size:1.4em;color:var(--blood)!important;margin:0}
+.post-title a{color:var(--blood);text-decoration:none}
+.post-body{color:var(--ink)} .post-body img{max-width:100%;height:auto;border:4px solid var(--wood2)}
+.post-footer,.byline{font-size:.85em;color:var(--ink2)}
+.blog-pager{text-align:center;margin:12px 0}
+.blog-pager a{color:var(--blood)}
+/* Map sidebar */
+.map{padding:18px 16px}
+.map h2{color:var(--ink2);margin:0 0 8px;font-size:1.3em;border-bottom:1px solid var(--gold)}
+.map svg{width:100%;height:auto;display:block;margin:0 0 10px}
+.map .widget{margin:0 0 16px}
+.map .widget h3,.map .widget .title{color:var(--ink2);font-size:1.1em}
+.legend{list-style:none;padding:0;margin:0 0 12px}
+.legend li{margin:4px 0}
+.legend a{text-decoration:none}
+footer.foot{max-width:1200px;margin:0 auto 24px;padding:12px 18px;text-align:center;color:var(--parch2);font-size:.85em}
+footer.foot a{color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+]]></b:skin>
+</head>
+<body>
+<a class='skip' href='#journal'>Skip to the quest journal</a>
+
+<header class='compass frame' role='banner'>
+  <h1><a expr:href='data:blog.homepageUrl'><data:blog.title/></a></h1>
+  <p class='tag'>A Hall of Records &#8212; relaying the best of three halls</p>
+  <div aria-label='Compass bearings (decorative)' class='bar' role='img'>
+    <span>W</span><span class='pip'>&#183; &#183; &#183;</span><span>N</span><span class='pip'>&#183; &#183; &#183;</span><span>E</span><span class='pip'>&#183; &#183; &#183;</span><span>S</span>
+  </div>
+  <ul class='nav'>
+    <li><a href='#q-space'>NEXUS .space</a></li>
+    <li><a href='#q-life'>NEXUS .life</a></li>
+    <li><a href='#q-alex'>ALEXANDRIA</a></li>
+    <li><a href='#posts'>Chronicles</a></li>
+  </ul>
+</header>
+
+<div class='wrap'>
+<main class='journal frame parch' id='journal' role='main'>
+  <h2>Quest Journal</h2>
+  <p class='sub'>Active quests: three halls of the Nexus. Press &#8220;Load latest&#8221; to read their newest entries.</p>
+
+  <article class='quest' id='q-space'>
+    <svg aria-hidden='true' class='seal' viewBox='0 0 40 40'><circle cx='20' cy='20' fill='#7a1f12' r='17' stroke='#c9a24a' stroke-width='2'/><path d='M20 7 L24 20 L20 33 L16 20 Z' fill='#f1d27a'/></svg>
+    <span class='stage'>Quest I &#183; Active</span>
+    <h3>NEXUS .space</h3>
+    <p>The workstation hall: a retro desktop of apps, tools and logistics consoles, with the latest dispatches from the Nexus.</p>
+    <a class='btn' href='https://www.nexuslogistics.space/' rel='noopener'>Travel to NEXUS .space</a>
+    <button class='btn' data-feed='https://www.nexuslogistics.space' data-target='f-space' type='button'>Load latest</button>
+    <ul aria-live='polite' class='feed' id='f-space'></ul>
+  </article>
+
+  <article class='quest' id='q-life'>
+    <svg aria-hidden='true' class='seal' viewBox='0 0 40 40'><circle cx='20' cy='20' fill='#2f4a2a' r='17' stroke='#c9a24a' stroke-width='2'/><path d='M20 8 C28 14 28 26 20 32 C12 26 12 14 20 8 Z' fill='#f1d27a'/></svg>
+    <span class='stage'>Quest II &#183; Active</span>
+    <h3>NEXUS .life</h3>
+    <p>The living chronicle: daily posts, the A-Positive Protocol, study notes and the Nexus time machine.</p>
+    <a class='btn' href='https://www.nexuslogistics.life/' rel='noopener'>Travel to NEXUS .life</a>
+    <button class='btn' data-feed='https://www.nexuslogistics.life' data-target='f-life' type='button'>Load latest</button>
+    <ul aria-live='polite' class='feed' id='f-life'></ul>
+  </article>
+
+  <article class='quest' id='q-alex'>
+    <svg aria-hidden='true' class='seal' viewBox='0 0 40 40'><circle cx='20' cy='20' fill='#24304a' r='17' stroke='#c9a24a' stroke-width='2'/><rect fill='#f1d27a' height='16' width='18' x='11' y='12'/><path d='M20 12 V28' stroke='#24304a' stroke-width='2'/></svg>
+    <span class='stage'>Quest III &#183; Active</span>
+    <h3>ALEXANDRIA</h3>
+    <p>The library hall: the Alexandria interface on GitHub Pages, the archive and reading room of the Nexus.</p>
+    <a class='btn' href='https://frionel-loveless.github.io/nexus-logistics/alexandria/' rel='noopener'>Travel to ALEXANDRIA</a>
+  </article>
+
+  <section class='posts' id='posts'>
+    <h2>Chronicles</h2>
+    <b:section class='main' id='main' showaddelement='yes'>
+      <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
+        <b:widget-settings>
+          <b:widget-setting name='showDateHeader'>true</b:widget-setting>
+          <b:widget-setting name='showShareButtons'>false</b:widget-setting>
+          <b:widget-setting name='showComments'>true</b:widget-setting>
+          <b:widget-setting name='showAuthor'>true</b:widget-setting>
+          <b:widget-setting name='showLabels'>true</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <b:loop values='data:posts' var='post'>
+            <article class='post-outer'>
+              <div class='post'>
+                <h3 class='post-title'><a expr:href='data:post.url'><data:post.title/></a></h3>
+                <div class='byline'><data:post.date/> <b:if cond='data:post.author'>&#183; <data:post.author.name/></b:if></div>
+                <div class='post-body'><data:post.body/></div>
+                <div class='post-footer'>
+                  <b:if cond='data:post.labels'>Labels: <b:loop values='data:post.labels' var='label'><a expr:href='data:label.url'><data:label.name/></a><b:if cond='not data:label.isLast'>, </b:if></b:loop></b:if>
+                </div>
+              </div>
+              <b:if cond='data:view.isSingleItem'>
+                <b:include data='post' name='commentPicker'/>
+              </b:if>
+            </article>
+          </b:loop>
+          <div class='blog-pager'>
+            <b:if cond='data:newerPageUrl'><a class='btn' expr:href='data:newerPageUrl'>Newer chronicles</a></b:if>
+            <b:if cond='data:olderPageUrl'><a class='btn' expr:href='data:olderPageUrl'>Older chronicles</a></b:if>
+          </div>
+        </b:includable>
+      </b:widget>
+    </b:section>
+  </section>
+</main>
+
+<aside aria-label='Map of the halls' class='map frame parch'>
+  <h2>Map of the Halls</h2>
+  <svg role='img' viewBox='0 0 260 200'>
+    <title>Hand-drawn style map showing three halls connected by roads</title>
+    <desc>An original parchment map: NEXUS .space in the north-west, NEXUS .life in the east, ALEXANDRIA in the south, joined by dotted roads around a central mausoleum, with a compass rose.</desc>
+    <rect fill='#e2cf9e' height='200' width='260'/>
+    <path d='M10 160 C60 120 90 180 140 150 S230 110 250 140' fill='none' stroke='#6e8fa8' stroke-width='6' opacity='.6'/>
+    <path d='M60 50 L130 100 L210 70 M130 100 L130 160' fill='none' stroke='#5a4220' stroke-dasharray='4 4' stroke-width='2'/>
+    <g fill='#5a4220'><path d='M30 120 l8 -14 l8 14 z'/><path d='M44 126 l8 -14 l8 14 z'/><path d='M190 160 l8 -14 l8 14 z'/></g>
+    <rect fill='#3b3b3b' height='16' stroke='#c9a24a' width='20' x='120' y='92'/>
+    <circle cx='60' cy='50' fill='#7a1f12' r='7'/><circle cx='210' cy='70' fill='#2f4a2a' r='7'/><circle cx='130' cy='160' fill='#24304a' r='7'/>
+    <g font-family='Georgia,serif' font-size='11' fill='#2b1d0e'>
+      <text x='72' y='46'>.space</text><text x='160' y='62'>.life</text><text x='142' y='176'>Alexandria</text><text x='96' y='88'>Mausoleum</text>
+    </g>
+    <g transform='translate(228,28)'><circle fill='none' r='14' stroke='#5a4220'/><path d='M0 -14 L4 0 L0 14 L-4 0 Z' fill='#7a1f12'/><text font-family='Georgia,serif' font-size='9' text-anchor='middle' y='-17'>N</text></g>
+  </svg>
+  <ul class='legend'>
+    <li><a href='#q-space'>&#9679; NEXUS .space</a></li>
+    <li><a href='#q-life'>&#9679; NEXUS .life</a></li>
+    <li><a href='#q-alex'>&#9679; ALEXANDRIA</a></li>
+  </ul>
+  <b:section class='sidebar' id='sidebar' showaddelement='yes'>
+    <b:widget id='BlogArchive1' locked='false' title='Archive' type='BlogArchive' version='2' visible='true'/>
+  </b:section>
+  <p class='note'>Feeds load only when you press a button, and are kept for this visit only.</p>
+</aside>
+</div>
+
+<footer class='foot frame' role='contentinfo'>
+  <p><data:blog.title/> &#183; a relay of NEXUS .space, NEXUS .life and ALEXANDRIA.</p>
+  <p>About: this hall is the upgrade to Joel&#8217;s Dragora Linux build, now kept as a quest journal. Original art and styles; fan-styled, unaffiliated with any game publisher.</p>
+</footer>
+
+<script type='text/javascript'>
+//<![CDATA[
+(function(){
+  var TTL = 30 * 60 * 1000;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function render(ul, items){
+    if (!items || !items.length) { ul.innerHTML = '<li>No entries found in this hall yet.</li>'; return; }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      html += '<li><a href="' + esc(it.u) + '" rel="noopener">' + esc(it.t) + '</a> <span class="d">' + esc(it.d) + '</span></li>';
+    }
+    ul.innerHTML = html;
+  }
+  function parse(json){
+    var out = [];
+    try {
+      var entries = (json && json.feed && json.feed.entry) || [];
+      for (var i = 0; i < entries.length && i < 5; i++) {
+        var e = entries[i], url = '';
+        var links = e.link || [];
+        for (var j = 0; j < links.length; j++) { if (links[j].rel === 'alternate') { url = links[j].href; } }
+        out.push({ t: (e.title && e.title.$t) || '(untitled)', u: url, d: ((e.published && e.published.$t) || '').slice(0, 10) });
+      }
+    } catch (err) { out = []; }
+    return out;
+  }
+  function load(btn){
+    var base = btn.getAttribute('data-feed');
+    var ul = document.getElementById(btn.getAttribute('data-target'));
+    if (!base || !ul) { return; }
+    var key = 'moj-feed:' + base;
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (cached && cached.at && (Date.now() - cached.at) < TTL) { render(ul, cached.items); return; }
+    } catch (e) {}
+    btn.disabled = true;
+    ul.innerHTML = '<li>Consulting the scrolls...</li>';
+    var cb = 'mojFeed' + Math.floor(Math.random() * 1e9);
+    var s = document.createElement('script');
+    var timer = setTimeout(function(){ finish(null); }, 10000);
+    function finish(json){
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (s.parentNode) { s.parentNode.removeChild(s); }
+      btn.disabled = false;
+      if (!json) { ul.innerHTML = '<li>The courier did not return. Try again later.</li>'; return; }
+      var items = parse(json);
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), items: items })); } catch (e) {}
+      render(ul, items);
+    }
+    window[cb] = function(json){ try { finish(json); } catch (e) { btn.disabled = false; } };
+    s.onerror = function(){ finish(null); };
+    s.src = base + '/feeds/posts/summary?alt=json-in-script&max-results=5&callback=' + cb;
+    document.body.appendChild(s);
+  }
+  try {
+    var btns = document.querySelectorAll('button[data-feed]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function(ev){ try { load(ev.currentTarget); } catch (e) {} });
+    }
+  } catch (e) {}
+})();
+//]]>
+</script>
+</body>
+</html>
