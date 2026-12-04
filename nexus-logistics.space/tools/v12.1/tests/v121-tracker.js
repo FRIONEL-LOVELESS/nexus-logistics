@@ -1,0 +1,12 @@
+const L=require('./audit-lib.js');const fs=require('fs');
+(async()=>{const b=await L.launch();const {p,log}=await L.openPage(b,'https://www.nexuslogistics.space/');await L.sleep(8000);const R={};
+R.load3p=L.thirdParty(log.requests,'nexuslogistics.space').map(r=>r.url.slice(0,100));R.trackerReqAtLoad=log.requests.filter(r=>/github\.io/.test(r.url)).length;
+R.icon=await p.evaluate(()=>!!document.querySelector('#nx-desk [data-k=tracker]'));R.classic=await p.evaluate(()=>/openApp\(["']tracker/.test((document.getElementById('all-progs-menu')||document.getElementById('ml')||{}).innerHTML||''));
+await p.click('[data-nx-start]');await L.sleep(500);R.gardenPin=await p.evaluate(()=>[...document.querySelectorAll('#nxs-menu [role=menuitem],#nxs-menu button')].some(e=>/Work & Tax Tracker/.test(e.innerText)));
+await p.locator('#nxs-menu [role=menuitem], #nxs-menu button').filter({hasText:'Work & Tax Tracker'}).first().click();await L.sleep(5000);
+R.window=await p.evaluate(()=>document.getElementById('wt').innerText);R.iframe=await p.evaluate(()=>{const f=document.getElementById('nx-trk-f');return f?{src:f.src,allow:f.getAttribute('data-nx-allow'),h:Math.round(f.getBoundingClientRect().height)}:null});
+const fr=p.frames().find(f=>/apps\/tracker/.test(f.url()));R.frameTitle=fr?await fr.title():null;R.frameHasName=fr?await fr.evaluate(()=>/Jonathan M\. Kelly/.test(document.body.innerText)):null;
+R.fullLink=await p.evaluate(()=>{const a=document.querySelector('.nx-trk a');return a&&a.href});
+R.pagesStatus=(log.requests.filter(r=>/github\.io/.test(r.url)).length);R.errors=log.errors.map(e=>e.msg);
+await p.screenshot({path:'./out-tracker.png'});
+fs.writeFileSync('./out-tracker.json',JSON.stringify(R,null,1));console.log(JSON.stringify(R));await b.close();})().catch(e=>console.log('ERR',String(e.message).split('\n')[0]));
