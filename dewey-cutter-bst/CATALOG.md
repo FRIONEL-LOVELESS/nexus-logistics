@@ -37,3 +37,17 @@ Every node of the [`dewey-cutter-bst`](README.md) binary search tree, sorted by 
 | `794.8_K29g` | Nexus Games | 5 | [`nexus-logistics.space/modules/games.js`](../nexus-logistics.space/modules/games.js) | [node](right/800-900_Technical_Archives_Dossiers/left/600-621_Electrical_OffGrid_Telemetry/right/658.872_K29o_OWAKAS_Shop_Widget/right/794.8_K29n_Navi_Grid_Battles/left/794.8_K29g_Nexus_Games/README.md) | 794.8 Electronic (video) games |
 | `794.8_K29n` | Navi Grid Battles (Nexus PET) | 4 | [`nexus-logistics.space/modules/navi.js`](../nexus-logistics.space/modules/navi.js) | [node](right/800-900_Technical_Archives_Dossiers/left/600-621_Electrical_OffGrid_Telemetry/right/658.872_K29o_OWAKAS_Shop_Widget/right/794.8_K29n_Navi_Grid_Battles/README.md) | 794.8 Electronic (video) games |
 | `808.066_K29d` | Technical Documentation & Institutional Dossiers | 1 | [`index.html`](../index.html), [`nexus-logistics.space/docs/MOARZILLA-FOUNDATION.md`](../nexus-logistics.space/docs/MOARZILLA-FOUNDATION.md), [`README.md`](../README.md) | [node](right/800-900_Technical_Archives_Dossiers/README.md) | 808.066 Professional & technical writing |
+
+## 🗄️ Repository shelf (account level)
+
+Call numbers for whole repositories and sites of the `FRIONEL-LOVELESS` account, using the same scheme (`K29` + work letter). Added 2026-12-04.
+
+| Call number | Repository / site | DDC class meaning | Note |
+|---|---|---|---|
+| `005.2762_K29r` | [red-roxas-xiii](https://github.com/FRIONEL-LOVELESS/red-roxas-xiii) | 005.2762 Web programming (JavaScript) | new |
+| `005.43_K29g` | [gearx-canvas-stream](https://github.com/FRIONEL-LOVELESS/gearx-canvas-stream) | 005.43 Systems programs (command-line shells) | new |
+| `006.76_K29l` | [www.nexuslogistics.life](https://www.nexuslogistics.life) | 006.76 Web design & development | same as node above |
+| `006.76_K29n` | [www.nexuslogistics.space](https://www.nexuslogistics.space) | 006.76 Web design & development | same as node above |
+| `025.431 .K255p-2026` | [Alexandria Logistics · THESE-US](https://frionel-loveless.github.io/nexus-logistics/alexandria/) ([`theseus/`](../theseus/)) | 025.431 Dewey Decimal Classification | number given in `THESIS_THESE-US.md` |
+| `658.872_K29n` | [nexus-logistics](https://github.com/FRIONEL-LOVELESS/nexus-logistics) (this repo) | 658.872 Electronic commerce | same as node above |
+| `808.066_K29p` | [FRIONEL-LOVELESS](https://github.com/FRIONEL-LOVELESS/FRIONEL-LOVELESS) (profile README) | 808.066 Professional & technical writing | new |
