@@ -37,7 +37,7 @@
     <meta expr:content='data:blog.pageName' property='og:title'/>
   </b:if>
   <meta content='A retro Nexus XP desktop that runs in your browser: about 70 small programs (games, a notepad, Paint, a SQL studio, a code playground and the Mastery XP learning tracker) plus the O&#39;WAKA&#39;S shop. No install, no sign-up.' property='og:description'/>
-  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@6d04e6d60c87e70c9c0a3bc4f73a19ef68e04bd7/nexus-logistics.space/og-image.png' property='og:image'/>
+  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@9943971d7d30a8236d9ce0fe2d50be5dfda1ee14/nexus-logistics.space/og-image.png' property='og:image'/>
   <meta content='1200' property='og:image:width'/>
   <meta content='630' property='og:image:height'/>
   <meta content='The Nexus Logistics Space desktop: a blue XP-style window on a green-hill wallpaper' property='og:image:alt'/>
@@ -45,14 +45,14 @@
   <meta content='@TOMATOLOVELESS' name='twitter:site'/>
   <meta content='Nexus Logistics Space' name='twitter:title'/>
   <meta content='A retro Nexus XP desktop that runs in your browser: about 70 small programs (games, a notepad, Paint, a SQL studio, a code playground and the Mastery XP learning tracker) plus the O&#39;WAKA&#39;S shop. No install, no sign-up.' name='twitter:description'/>
-  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@6d04e6d60c87e70c9c0a3bc4f73a19ef68e04bd7/nexus-logistics.space/og-image.png' name='twitter:image'/>
+  <meta content='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@9943971d7d30a8236d9ce0fe2d50be5dfda1ee14/nexus-logistics.space/og-image.png' name='twitter:image'/>
   <script type='application/ld+json'>
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Nexus Logistics Space",
     "url": "https://www.nexuslogistics.space/",
-    "image": "https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@6d04e6d60c87e70c9c0a3bc4f73a19ef68e04bd7/nexus-logistics.space/og-image.png",
+    "image": "https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@9943971d7d30a8236d9ce0fe2d50be5dfda1ee14/nexus-logistics.space/og-image.png",
     "applicationCategory": "EntertainmentApplication",
     "operatingSystem": "Any modern web browser",
     "browserRequirements": "Requires JavaScript",
@@ -62,7 +62,7 @@
   }
   </script>
   <link href='https://cdn.jsdelivr.net' rel='preconnect'/>
-  <link href='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@6d04e6d60c87e70c9c0a3bc4f73a19ef68e04bd7/nexus-logistics.space/nexus-xp.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@9943971d7d30a8236d9ce0fe2d50be5dfda1ee14/nexus-logistics.space/nexus-xp.css' rel='stylesheet'/>
 
   <!-- AUTHENTIC NEXUS XP LUNA SKIN &amp; CONTROLS -->
   <b:skin><![CDATA[
@@ -4919,6 +4919,6 @@ SELECT id, name, category, stock_level, unit_price FROM tbl_inventory WHERE stoc
     });
   //]]>
   </script>
-<script src='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@6d04e6d60c87e70c9c0a3bc4f73a19ef68e04bd7/nexus-logistics.space/nexus-modules.js' defer='defer'></script>
+<script src='https://cdn.jsdelivr.net/gh/FRIONEL-LOVELESS/nexus-logistics@9943971d7d30a8236d9ce0fe2d50be5dfda1ee14/nexus-logistics.space/nexus-modules.js' defer='defer'></script>
 </body>
 </html>
