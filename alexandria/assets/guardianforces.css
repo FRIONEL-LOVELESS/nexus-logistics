@@ -1,0 +1,148 @@
+<style id="guardianforces-css-gadget">
+  :root {
+    --vc-bg: #081018;
+    --vc-card: #0f1c29;
+    --vc-card-2: #152738;
+    --vc-line: #284966;
+    --vc-ink: #eef6fc;
+    --vc-sub: #9cb8cf;
+    --vc-accent: #38bdf8;
+    --vc-warm: #f59e0b;
+    --vc-ok: #34d399;
+    --vc-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --vc-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .vc-gadget {
+    font-family: var(--vc-sans);
+    background: linear-gradient(165deg, var(--vc-card) 0%, var(--vc-bg) 100%);
+    color: var(--vc-ink);
+    border: 1px solid var(--vc-line);
+    border-radius: 12px;
+    padding: 1.15rem;
+    margin: 1rem 0;
+  }
+
+  .vc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid var(--vc-line);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .vc-title {
+    margin: 0;
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .vc-badge {
+    font-family: var(--vc-mono);
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: var(--vc-card-2);
+    border: 1px solid var(--vc-accent);
+    color: var(--vc-accent);
+  }
+
+  .vc-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .vc-zone {
+    background: var(--vc-card-2);
+    border: 1px solid var(--vc-line);
+    border-radius: 8px;
+    padding: 0.8rem;
+  }
+
+  .vc-zone h4 {
+    margin: 0 0 0.35rem;
+    font-size: 0.9rem;
+    color: var(--vc-warm);
+  }
+
+  .vc-zone p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--vc-sub);
+    line-height: 1.45;
+  }
+
+  .vc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--vc-sub);
+  }
+
+  .vc-field input,
+  .vc-field select,
+  .vc-field textarea {
+    background: var(--vc-bg);
+    color: var(--vc-ink);
+    border: 1px solid var(--vc-line);
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    font-family: var(--vc-mono);
+    font-size: 0.8rem;
+  }
+
+  .vc-btn {
+    margin-top: 0.75rem;
+    background: var(--vc-accent);
+    color: #041018;
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 0.9rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .vc-btn-alt {
+    background: transparent;
+    color: var(--vc-ink);
+    border: 1px solid var(--vc-line);
+    margin-left: 0.4rem;
+  }
+
+  .vc-ledger {
+    margin-top: 0.85rem;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-line);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: var(--vc-mono);
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow: auto;
+  }
+
+  .vc-meter-bar {
+    height: 8px;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.35rem;
+  }
+
+  .vc-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--vc-warm), var(--vc-ok));
+    transition: width 0.2s ease;
+  }
+</style>

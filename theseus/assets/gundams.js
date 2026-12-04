@@ -3,7 +3,7 @@
   "use strict";
 
   const CENTER_SPEC = {
-    hostBlog: "alexandrialogistics.blogspot.com",
+    hostBlog: "frionel-loveless.github.io/nexus-logistics/alexandria/",
     venueName: "Multicultural Southeast U.S.A. Youth Welcome Visitors Center",
     totalSqFt: 140000,
     policy: "NO ONE ISN'T COUNTED",

@@ -3100,7 +3100,7 @@ margin-left:40px
                     <b:section class='clearboth' id='page_list_top' name='Page List (Top)' showaddelement='false'>
                       <b:widget cond='!data:view.isPost' id='PageList1' locked='true' title='' type='PageList' visible='false'>
                         <b:widget-settings>
-                          <b:widget-setting name='pageListJson'><![CDATA[{"home":{"href":"http://alexandrialogistics.blogspot.com/","position":0,"title":"Home"}}]]></b:widget-setting>
+                          <b:widget-setting name='pageListJson'><![CDATA[{"home":{"href":"http://frionel-loveless.github.io/nexus-logistics/alexandria/","position":0,"title":"Home"}}]]></b:widget-setting>
                           <b:widget-setting name='homeTitle'>Home</b:widget-setting>
                         </b:widget-settings>
                         <b:includable id='main'>
@@ -3338,7 +3338,7 @@ margin-left:40px
   "use strict";
 
   const CENTER_SPEC = {
-    hostBlog: "alexandrialogistics.blogspot.com",
+    hostBlog: "frionel-loveless.github.io/nexus-logistics/alexandria/",
     venueName: "Multicultural Southeast U.S.A. Youth Welcome Visitors Center",
     totalSqFt: 140000,
     policy: "NO ONE ISN'T COUNTED",
@@ -4278,7 +4278,7 @@ margin-left:40px
       dcsCall: options.dcsCall || "025.431 .K255p-2026",
       lifeTarget: options.lifeTarget || "nexuslogistics.life",
       spaceSource: options.spaceSource || "nexuslogistics.space",
-      alexandriaTarget: options.alexandriaTarget || "alexandrialogistics.blogspot.com",
+      alexandriaTarget: options.alexandriaTarget || "frionel-loveless.github.io/nexus-logistics/alexandria/",
       vibe: "HALF-METAL / HALF-HIP-HOP",
       purpose: "REST, RELAXATION & RECUPERATION FOR PROFESSIONALS & MUSICIAN FAMILIES",
       indexingRole: "PLACEHOLDER_FOR_GOOGLE_INDEXING"
@@ -4320,7 +4320,7 @@ margin-left:40px
       };
     }
 
-    // Syringe (needle) extractor: pulls XP SF4 state from .space -> .life -> alexandrialogistics.blogspot.com
+    // Syringe (needle) extractor: pulls XP SF4 state from .space -> .life -> frionel-loveless.github.io/nexus-logistics/alexandria/
     function syringeExtractXpSf4(xpPayload = {}) {
       const telemetry = monitorCookies();
       const needlePacket = {

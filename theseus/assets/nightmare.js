@@ -51,7 +51,7 @@
       dcsCall: options.dcsCall || "025.431 .K255p-2026",
       lifeTarget: options.lifeTarget || "nexuslogistics.life",
       spaceSource: options.spaceSource || "nexuslogistics.space",
-      alexandriaTarget: options.alexandriaTarget || "alexandrialogistics.blogspot.com",
+      alexandriaTarget: options.alexandriaTarget || "frionel-loveless.github.io/nexus-logistics/alexandria/",
       vibe: "HALF-METAL / HALF-HIP-HOP",
       purpose: "REST, RELAXATION & RECUPERATION FOR PROFESSIONALS & MUSICIAN FAMILIES",
       indexingRole: "PLACEHOLDER_FOR_GOOGLE_INDEXING"
@@ -93,7 +93,7 @@
       };
     }
 
-    // Syringe (needle) extractor: pulls XP SF4 state from .space -> .life -> alexandrialogistics.blogspot.com
+    // Syringe (needle) extractor: pulls XP SF4 state from .space -> .life -> frionel-loveless.github.io/nexus-logistics/alexandria/
     function syringeExtractXpSf4(xpPayload = {}) {
       const telemetry = monitorCookies();
       const needlePacket = {
