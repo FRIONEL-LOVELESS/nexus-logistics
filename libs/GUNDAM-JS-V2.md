@@ -38,3 +38,9 @@ Snackbar at the bottom center: `{ action, onAction, timeout (4000), dismiss (tru
 Injects one `<style id="gd-v2-css">` (prefix `.gd-`). Every color, radius, shadow and focus ring reads a `--gfs-*` token from `libs/gfs.css` with a built-in fallback, so the menus match gfs.css when it is loaded and still look right when it is not. Honors `prefers-reduced-motion`.
 
 `Gundam.menuCss` exposes the CSS string; `Gundam.Menu.hand` is the cursor SVG; `Gundam.Menu.gamepad.subscribe(fn)` lets other code receive the same gamepad key events.
+
+## 2.1.0 (Dec 4 2026): PART 10, `Gundam.StartMenu` and `Gundam.Sound`
+
+- `Gundam.StartMenu.bind(button, menu, opts)`: a touch-safe Start or menu toggle. One toggle per tap, click or Enter/Space, drags ignored, outside tap and Escape close it, `aria-expanded` kept in sync, z-index raised above the given elements. Returns `unbind()`.
+- `Gundam.Sound`: `click`, `chime`, `tone`, `speak`, `speech`, `mute`, `bindMuteButton`, `onChange`, `stopSpeech`. Soft enveloped sine and triangle sounds that play only right after a user gesture. Speech is opt-in, and the master mute is remembered.
+- `Gundam.version` is `2.1.0`. Every 1.x and 2.0 API is unchanged. Full reference: `libs/GUNDAM-JS.md`.

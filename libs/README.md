@@ -5,7 +5,7 @@ Design libraries for both Blogger sites. Material Design 3 foundations (tokens, 
 | File | For | What it is |
 |---|---|---|
 | `gfs.css`, `gfs.min.css` | both | FFX-inspired CSS library: blue gradient menu windows, gold/white text, sphere-grid accents. `.gfs-window .gfs-card .gfs-button .gfs-list .gfs-tabs .gfs-dialog .gfs-chip .gfs-progress .gfs-input` (+ toast, sphere, badge). Light/dark, reduced motion, focus-visible, 44 px targets, WCAG AA. |
-| `gundam.js` | .space (menus usable anywhere) | Gundam.js 2.0: every 1.x API plus `Gundam.Menu` (FFVIII Garden-style command menu, cursor hand, keyboard/gamepad, submenus, junction slot lists), `Gundam.Dialog`, `Gundam.Toast`. Uses gfs.css tokens when present. |
+| `gundam.js` | .space (menus usable anywhere) | Gundam.js 2.1: every 1.x API plus `Gundam.StartMenu` (touch-safe Start toggle), `Gundam.Sound` (soft gesture-only UI sounds, opt-in speech, master mute), `Gundam.Menu` (FFVIII Garden-style command menu, cursor hand, keyboard/gamepad, submenus, junction slot lists), `Gundam.Dialog`, `Gundam.Toast`. Uses gfs.css tokens when present. |
 | `navi-plus.js` | .space | Upgrade layer for `navi.js`: welcome account picker (Jonathan = Rock Man NT, Joel = Proto Man NT, Patrick = Guts Man NT, Alethea = Zero NT) with per-person `nxu_<name>_` saves, Zero.EXE and Roll.EXE, chat personalities, Navi GIF cinema, Firewall Patrol minigame. |
 | `ash2k.js` | .life sidebar | ASH2K & MY & WORK Matrix widget for `div#ash2k-host`: training drills + risk notes, single-view client/personal board, checklists with progress. localStorage, Ubuntu Yaru colors, no XP. |
 | `eidolons.html` | docs | FFXIV-style dark documentation hub with live demos, the index of every theme XML for both blogs, and the redirect map. |
