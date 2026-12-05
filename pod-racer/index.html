@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POD-RACER SIMULATOR // PHOSPHOR CRT &amp; GARAGE TELEMETRY WORKBENCH</title>
+  <meta name="description" content="Pod-Racer: a fictional sci-fi hover-pod simulator and telemetry workbench by Jonathan M. Kelly (Nexus Logistics). Runs entirely in the browser." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-700.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-800.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/latin-400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/latin-600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/latin-700.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/latin-800.css" />
+  <style id="tw">/* Tailwind CSS v3 (MIT), precompiled for this page */
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.col-span-2{grid-column:span 2/span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2\.5{margin-bottom:.625rem}.mt-0\.5{margin-top:.125rem}.mt-3{margin-top:.75rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-2{height:.5rem}.h-\[380px\]{height:380px}.max-h-64{max-height:16rem}.w-2{width:.5rem}.w-full{width:100%}.min-w-\[820px\]{min-width:820px}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-teal-950\/80>:not([hidden])~:not([hidden]){border-color:rgba(4,47,46,.8)}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t-2{border-top-width:2px}.border-amber-400\/40{border-color:rgba(251,191,36,.4)}.border-amber-400\/50{border-color:rgba(251,191,36,.5)}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0/var(--tw-border-opacity,1))}.border-black\/30{border-color:rgba(0,0,0,.3)}.border-black\/80{border-color:rgba(0,0,0,.8)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/50{border-color:rgba(52,211,153,.5)}.border-emerald-500\/40{border-color:rgba(16,185,129,.4)}.border-emerald-500\/50{border-color:rgba(16,185,129,.5)}.border-rose-500\/40{border-color:rgba(244,63,94,.4)}.border-teal-800{--tw-border-opacity:1;border-color:rgb(17 94 89/var(--tw-border-opacity,1))}.border-teal-800\/75{border-color:rgba(17,94,89,.75)}.border-teal-800\/80{border-color:rgba(17,94,89,.8)}.border-teal-900{--tw-border-opacity:1;border-color:rgb(19 78 74/var(--tw-border-opacity,1))}.border-teal-900\/80{border-color:rgba(19,78,74,.8)}.border-teal-900\/90{border-color:rgba(19,78,74,.9)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-amber-900\/75{background-color:rgba(120,53,15,.75)}.bg-amber-950\/55{background-color:rgba(69,26,3,.55)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/10{background-color:rgba(0,0,0,.1)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-950{--tw-bg-opacity:1;background-color:rgb(2 44 34/var(--tw-bg-opacity,1))}.bg-emerald-950\/60{background-color:rgba(2,44,34,.6)}.bg-emerald-950\/85{background-color:rgba(2,44,34,.85)}.bg-rose-500\/15{background-color:rgba(244,63,94,.15)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-950\/40{background-color:rgba(2,6,23,.4)}.bg-slate-950\/70{background-color:rgba(2,6,23,.7)}.bg-slate-950\/75{background-color:rgba(2,6,23,.75)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-slate-950\/95{background-color:rgba(2,6,23,.95)}.bg-teal-900\/80{background-color:rgba(19,78,74,.8)}.bg-teal-900\/90{background-color:rgba(19,78,74,.9)}.bg-teal-950{--tw-bg-opacity:1;background-color:rgb(4 47 46/var(--tw-bg-opacity,1))}.bg-teal-950\/65{background-color:rgba(4,47,46,.65)}.bg-teal-950\/90{background-color:rgba(4,47,46,.9)}.bg-yellow-200{--tw-bg-opacity:1;background-color:rgb(254 240 138/var(--tw-bg-opacity,1))}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pl-4{padding-left:1rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-100{--tw-text-opacity:1;color:rgb(204 251 241/var(--tw-text-opacity,1))}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-200\/70{color:rgba(153,246,228,.7)}.text-teal-200\/80{color:rgba(153,246,228,.8)}.text-teal-200\/85{color:rgba(153,246,228,.85)}.text-teal-200\/90{color:rgba(153,246,228,.9)}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212/var(--tw-text-opacity,1))}.text-teal-300\/75{color:rgba(94,234,212,.75)}.text-teal-300\/80{color:rgba(94,234,212,.8)}.text-teal-400\/80{color:rgba(45,212,191,.8)}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.opacity-80{opacity:.8}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-amber-500\/20{--tw-shadow-color:rgba(245,158,11,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/15{--tw-shadow-color:rgba(16,185,129,.15);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgba(16,185,129,.2);--tw-shadow:var(--tw-shadow-colored)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:border-teal-600:hover{--tw-border-opacity:1;border-color:rgb(13 148 136/var(--tw-border-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-500\/25:hover{background-color:rgba(245,158,11,.25)}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500\/\[0\.04\]:hover{background-color:rgba(16,185,129,.04)}.hover\:bg-neutral-900:hover{--tw-bg-opacity:1;background-color:rgb(23 23 23/var(--tw-bg-opacity,1))}.hover\:bg-rose-500\/25:hover{background-color:rgba(244,63,94,.25)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-teal-800:hover{--tw-bg-opacity:1;background-color:rgb(17 94 89/var(--tw-bg-opacity,1))}.hover\:bg-teal-900:hover{--tw-bg-opacity:1;background-color:rgb(19 78 74/var(--tw-bg-opacity,1))}.hover\:bg-yellow-100:hover{--tw-bg-opacity:1;background-color:rgb(254 249 195/var(--tw-bg-opacity,1))}@media (min-width:640px){.sm\:col-span-1{grid-column:span 1/span 1}.sm\:h-\[440px\]{height:440px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:h-\[480px\]{height:480px}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-8{grid-template-columns:repeat(8,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:p-7{padding:1.75rem}}@media (min-width:1280px){.xl\:flex-row{flex-direction:row}.xl\:items-center{align-items:center}.xl\:justify-between{justify-content:space-between}}</style>
+  <style>
+    /* Theme & visual tokens fusing phosphor CRT arcade HUD + bold industrial garage log cards */
+    :root {
+      --bg-void: #050c0b;
+      --bg-panel: #091715;
+      --bg-card: #0c1d1a;
+      --border-crt: #1f5c50;
+      --phosphor-emerald: #5cf5bd;
+      --phosphor-teal: #34d1bf;
+      --phosphor-amber: #ffbe3b;
+      --garage-yellow: #facc15;
+      --garage-amber: #eab308;
+      --garage-ink: #090c08;
+      --text-primary: #dcfaf0;
+      --text-muted: #7eb5a6;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(52, 209, 191, 0.09), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(255, 190, 59, 0.08), transparent 45%),
+        linear-gradient(rgba(31, 92, 80, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 92, 80, 0.13) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-hud {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .crt-panel {
+      background: linear-gradient(180deg, rgba(11, 27, 25, 0.95) 0%, rgba(6, 16, 15, 0.98) 100%);
+      border: 1px solid var(--border-crt);
+      box-shadow: 0 0 0 1px rgba(92, 245, 189, 0.08), 0 14px 36px rgba(0, 0, 0, 0.65);
+      border-radius: 14px;
+    }
+
+    /* High-contrast yellow & bold black industrial garage log card motif */
+    .garage-card {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      color: var(--garage-ink);
+      border: 3px solid var(--garage-ink);
+      box-shadow: 5px 5px 0px var(--garage-ink);
+      border-radius: 10px;
+    }
+
+    .garage-badge {
+      background-color: var(--garage-ink);
+      color: var(--garage-yellow);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 4px;
+    }
+
+    .crt-canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #266d5f;
+      background: #040909;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Subtle CRT scanline overlay across the visual pane */
+    .crt-canvas-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+    }
+
+    canvas#podCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#podCanvas:active {
+      cursor: grabbing;
+    }
+
+    .hud-input {
+      background-color: #061211;
+      border: 1px solid #246457;
+      color: var(--text-primary);
+      border-radius: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .hud-input:focus {
+      outline: none;
+      border-color: var(--phosphor-emerald);
+      box-shadow: 0 0 0 2px rgba(92, 245, 189, 0.2);
+    }
+
+    .cell-edit {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: inherit;
+      padding: 5px 7px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .cell-edit:hover {
+      border-color: rgba(92, 245, 189, 0.35);
+      background: rgba(92, 245, 189, 0.05);
+    }
+
+    .cell-edit:focus {
+      outline: none;
+      border-color: var(--phosphor-amber);
+      background: rgba(5, 14, 13, 0.95);
+      box-shadow: 0 0 0 2px rgba(255, 190, 59, 0.2);
+    }
+
+    .hud-slider {
+      width: 100%;
+      accent-color: #5cf5bd;
+      cursor: pointer;
+    }
+
+    .btn-hud {
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-hud:active {
+      transform: scale(0.98);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050d0c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1d574c;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2c7c6d;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-7">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Top Arcade HUD Header -->
+    <header class="crt-panel p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-hud uppercase tracking-wider bg-emerald-950/85 text-emerald-300 border border-emerald-500/40">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          FICTIONAL SCI-FI GAME SIMULATOR // PHOSPHOR CRT &amp; GARAGE WORKBENCH
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-50 font-hud">
+          POD-RACER SIMULATOR <span class="text-amber-300">//</span> ARC &amp; VECTOR HUD
+        </h1>
+        <p class="text-sm text-teal-200/85 max-w-3xl">
+          Fictional pod-racer flight &amp; telemetry HUD combining dual pod nacelles, Monte Carlo arc-gap sampling with <span class="font-hud text-emerald-300">1/r²</span> falloff, <span class="font-hud text-amber-300">g = 10 m/s²</span> lift balance, vent ignition bursts, turbo-fan/vacuum toggle, safe altitude band, train-cab controls, garage log cards, and live CSV telemetry.
+        </p>
+      </div>
+
+      <!-- Primary Simulation & Pulse Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          id="ignitionBtn"
+          type="button"
+          class="btn-hud font-hud text-xs sm:text-sm px-4 py-2.5 bg-emerald-400 text-slate-950 hover:bg-emerald-300 shadow-lg shadow-emerald-500/20"
+        >
+          ⚡ IGNITION SWITCH
+        </button>
+        <button
+          id="pulseBtn"
+          type="button"
+          class="btn-hud font-hud text-xs sm:text-sm px-4 py-2.5 bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-lg shadow-amber-500/20"
+        >
+          ✦ HARMONY / SURGE PULSE
+        </button>
+        <button
+          id="resetSimBtn"
+          type="button"
+          class="btn-hud font-hud text-xs sm:text-sm px-3.5 py-2.5 bg-teal-950/90 text-emerald-200 border border-emerald-500/50 hover:bg-teal-900"
+        >
+          RESET SIM
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / Event Banner (replaces alert/confirm) -->
+    <div
+      id="statusBanner"
+      role="status"
+      aria-live="polite"
+      class="hidden items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-amber-400/50 bg-amber-950/55 text-amber-200 font-hud text-xs sm:text-sm"
+    >
+      <span id="statusMessage">Pod-racer telemetry workbench ready.</span>
+      <button
+        id="dismissBannerBtn"
+        type="button"
+        class="px-2.5 py-0.5 rounded bg-amber-900/75 hover:bg-amber-800 text-amber-100 text-xs"
+      >
+        HIDE
+      </button>
+    </div>
+
+    <!-- Pilot / Character Preset Selector Strip -->
+    <section class="crt-panel p-3.5 sm:p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
+        <span class="font-hud text-xs uppercase tracking-wider text-emerald-300">
+          PILOT &amp; POD RIG PRESETS (SPACE ACE ROSTER + POD PROFILES)
+        </span>
+        <span id="activePilotBadge" class="font-hud text-xs text-amber-300 font-semibold">
+          ACTIVE: DEXTER // TWIN-ARC VANGUARD POD
+        </span>
+      </div>
+      <div id="pilotTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- Train Simulator-Style Cab Bar -->
+    <section aria-label="Train Cab Readout Strip" class="crt-panel p-3 sm:px-4">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 font-hud">
+        <div class="bg-slate-950/75 border border-teal-900/80 rounded-lg px-3 py-2">
+          <span class="block text-[10px] text-teal-400/80 uppercase">REVERSER / VECTOR</span>
+          <span id="cabReverser" class="text-sm font-bold text-emerald-300">NEUTRAL</span>
+        </div>
+        <div class="bg-slate-950/75 border border-teal-900/80 rounded-lg px-3 py-2">
+          <span class="block text-[10px] text-teal-400/80 uppercase">THROTTLE NOTCH (0-8)</span>
+          <span id="cabNotch" class="text-sm font-bold text-amber-300">N0</span>
+        </div>
+        <div class="bg-slate-950/75 border border-teal-900/80 rounded-lg px-3 py-2">
+          <span class="block text-[10px] text-teal-400/80 uppercase">SIM SPEED</span>
+          <span id="cabSpeed" class="text-sm font-bold text-teal-200">0 KM/H</span>
+        </div>
+        <div class="bg-slate-950/75 border border-teal-900/80 rounded-lg px-3 py-2">
+          <span class="block text-[10px] text-teal-400/80 uppercase">BRAKE / RETARD</span>
+          <span id="cabBrake" class="text-sm font-bold text-emerald-300">RELEASED</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-slate-950/75 border border-teal-900/80 rounded-lg px-3 py-2">
+          <span class="block text-[10px] text-teal-400/80 uppercase">SECTOR / WAYPOINT MARK</span>
+          <span id="cabMarker" class="text-sm font-bold text-amber-300">KP +0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Pod-Racer Visual Pane + Telemetry Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Visual Canvas Pane -->
+      <section class="crt-panel p-3 sm:p-4 lg:col-span-8 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1 font-hud text-xs text-teal-300">
+          <span>VIEWPORT: DUAL POD NACELLES · MONTE CARLO ARC GAP · SAFE ALT BAND</span>
+          <span id="pointerReadout" class="text-amber-300">DRAG / TAP PANE TO STEER &amp; TILT</span>
+        </div>
+
+        <div id="canvasContainer" class="crt-canvas-wrap w-full h-[380px] sm:h-[440px] lg:h-[480px]">
+          <canvas id="podCanvas" role="img" aria-label="Animated pod-racer viewport: two engine nacelles towing a cockpit over a track, with an arc gap and a safe altitude band. Drag or tap to steer and tilt."></canvas>
+        </div>
+
+        <div class="mt-3 px-1 flex flex-wrap items-center justify-between gap-2 text-xs font-hud text-teal-200/85">
+          <span>
+            <span class="text-emerald-300">● WAYPOINT NODES</span> ·
+            <span class="text-amber-300">◆ RELAY BEACONS</span> ·
+            <span class="text-teal-300">≋ SAFE ALT BAND</span>
+          </span>
+          <span id="pulseCounterReadout">PULSES: 0 · MC SAMPLES: 220/TICK</span>
+        </div>
+      </section>
+
+      <!-- Pod Physics & Flight Tuning Panel -->
+      <aside class="crt-panel p-4 sm:p-5 lg:col-span-4 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="border-b border-teal-800/80 pb-2 flex items-center justify-between">
+            <h2 class="font-hud text-sm font-bold uppercase tracking-wider text-emerald-300">
+              POD TELEMETRY &amp; LIFT (g = 10 m/s²)
+            </h2>
+            <span id="ventStateBadge" class="font-hud text-[11px] px-2 py-0.5 rounded bg-teal-950 text-amber-300 border border-amber-400/40">
+              STANDBY
+            </span>
+          </div>
+
+          <!-- Readout Cards -->
+          <div class="grid grid-cols-2 gap-2.5 font-hud">
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">HOVER REQ (m·g)</div>
+              <div id="hoverReqVal" class="text-lg font-bold text-amber-300 mt-0.5">120 kN</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">POD THRUST / MAX CAP</div>
+              <div id="thrustCapVal" class="text-lg font-bold text-emerald-300 mt-0.5">0 / 180 kN</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">SIM ALTITUDE</div>
+              <div id="altVal" class="text-base font-bold text-teal-200 mt-0.5">120 m</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">SAFE ALT / ZONE</div>
+              <div id="zoneVal" class="text-base font-bold text-emerald-300 mt-0.5">SAFE BAND</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">ARC GAP STABILITY</div>
+              <div id="stabilityVal" class="text-base font-bold text-amber-300 mt-0.5">0.0%</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-950/65 border border-teal-800/75">
+              <div class="text-[10px] text-teal-300/80">FAN / VAC VECTOR</div>
+              <div id="fanVacVal" class="text-base font-bold text-emerald-300 mt-0.5">FAN BLOW</div>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 pt-1">
+            <div>
+              <div class="flex justify-between text-xs font-hud mb-1">
+                <label for="throttleSlider" class="text-teal-200">VTOL / POD THROTTLE</label>
+                <span id="throttleLabel" class="text-amber-300 font-semibold">100%</span>
+              </div>
+              <input id="throttleSlider" type="range" min="0" max="150" step="1" value="100" class="hud-slider" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-hud mb-1">
+                <label for="spreadSlider" class="text-teal-200">ARC GAP SPREAD (1/r² FADE)</label>
+                <span id="spreadLabel" class="text-emerald-300 font-semibold">34</span>
+              </div>
+              <input id="spreadSlider" type="range" min="10" max="85" step="1" value="34" class="hud-slider" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-hud mb-1">
+                <label for="steerSlider" class="text-teal-200">POD STEER / TILT BIAS</label>
+                <span id="steerLabel" class="text-teal-200 font-semibold">0.00</span>
+              </div>
+              <input id="steerSlider" type="range" min="-1" max="1" step="0.05" value="0" class="hud-slider" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button
+            id="hoverLockBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3 py-2.5 bg-teal-900/80 text-emerald-200 border border-emerald-500/50 hover:bg-teal-800"
+          >
+            AUTO-HOVER (10 m/s²)
+          </button>
+          <button
+            id="vacToggleBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3 py-2.5 bg-amber-500/15 text-amber-300 border border-amber-400/50 hover:bg-amber-500/25"
+          >
+            TOGGLE FAN / VAC
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- High-Contrast Yellow & Bold Black Garage / Mechanical Log Cards -->
+    <section aria-label="Garage Mechanical Diagnostics & Acoustic Log" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="font-hud text-sm sm:text-base font-extrabold uppercase tracking-wider text-amber-300">
+          GARAGE BAY LOG // MECHANICAL RESILIENCE &amp; DIAGNOSTICS
+        </h2>
+        <span class="font-hud text-xs text-teal-300">
+          BAY STATUS: LOG ACTIVE // HIGH-CONTRAST FIELD NOTES
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Card 1: Machinery of Resilience & Chassis Specs -->
+        <article class="garage-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="garage-badge text-[11px] px-2.5 py-0.5">MACHINERY &amp; CHASSIS</span>
+              <span class="font-hud text-[11px] font-bold">LOG #01</span>
+            </div>
+            <h3 class="text-lg font-extrabold leading-tight">
+              Resilient Rig &amp; Drivetrain Specs
+            </h3>
+            <p class="text-xs sm:text-sm font-medium leading-relaxed">
+              Steady diagnostics, clean electrical routing, and calm throttle control keep both fictional pod rigs and shop bay logs running smoothly.
+            </p>
+            <div class="bg-black/10 border-2 border-black/80 rounded-lg p-2.5 font-hud text-xs space-y-1">
+              <div class="flex justify-between"><span>DRIVE REF:</span><span class="font-bold">3.5L V6 / 4x4 RIG</span></div>
+              <div class="flex justify-between"><span>GRAV REF:</span><span class="font-bold">10.0 m/s² VTOL</span></div>
+              <div class="flex justify-between"><span>ARC FALLOFF:</span><span class="font-bold">INVERSE-SQUARE (1/r²)</span></div>
+            </div>
+          </div>
+          <div class="font-hud text-[11px] font-bold border-t-2 border-black/30 pt-2">
+            BAY CHECK: STRUCTURAL &amp; ELECTRICAL NOMINAL
+          </div>
+        </article>
+
+        <!-- Card 2: Service Queue & Power/Routing Telemetry -->
+        <article class="garage-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="garage-badge text-[11px] px-2.5 py-0.5">SERVICE &amp; POWER</span>
+              <span class="font-hud text-[11px] font-bold">LOG #02</span>
+            </div>
+            <h3 class="text-lg font-extrabold leading-tight">
+              Starter, Bus &amp; Vacuum Rig Notes
+            </h3>
+            <ul class="text-xs sm:text-sm font-semibold space-y-1.5 list-disc pl-4">
+              <li>Starter &amp; relay bus checked for clean crank/ignition switching.</li>
+              <li>14-gauge / 16-gauge fused lines &amp; AGM reserve battery profiled.</li>
+              <li>Turbo-fan &amp; air-vacuum duct valves switch cleanly between blow and intake.</li>
+            </ul>
+          </div>
+          <div class="font-hud text-[11px] font-bold border-t-2 border-black/30 pt-2">
+            SAFETY NOTE: NON-COMBUSTIBLE SIM MODE ONLY
+          </div>
+        </article>
+
+        <!-- Card 3: Acoustic Garage Synth Toggle (Web Audio, generated in the browser; starts only on a tap; Mute + caption) -->
+        <article class="garage-card p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="garage-badge text-[11px] px-2.5 py-0.5">ACOUSTIC MODULE</span>
+              <span id="synthStateLabel" class="font-hud text-[11px] font-extrabold">SYNTH: OFF</span>
+            </div>
+            <h3 class="text-lg font-extrabold leading-tight">
+              Garage &amp; Pod Synth Drone
+            </h3>
+            <p class="text-xs sm:text-sm font-medium leading-relaxed">
+              Optional synthesized low-pass harmonic hum generated locally in-browser—responds to throttle notch and pulse triggers without external audio files.
+            </p>
+          </div>
+          <div class="pt-1 flex items-center gap-2">
+            <button
+              id="acousticToggleBtn"
+              type="button"
+              class="btn-hud w-full font-hud text-xs px-3.5 py-2.5 bg-black text-yellow-300 border-2 border-black hover:bg-neutral-900"
+            >
+              ▶ TOGGLE ACOUSTIC SYNTH
+            </button>
+            <button
+              id="muteBtn"
+              type="button"
+              aria-pressed="false"
+              class="btn-hud font-hud text-xs px-3.5 py-2.5 bg-yellow-200 text-black border-2 border-black hover:bg-yellow-100"
+            >
+              🔇 MUTE
+            </button>
+          </div>
+          <p id="soundCaption" aria-live="polite" class="font-hud text-[11px] font-bold">Caption: [silence] Sound is off. It starts only when you tap the synth button.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Space Ace & Pod-Racer Live CSV Telemetry Builder & Previewer -->
+    <section aria-label="Space Ace and Pod-Racer Telemetry CSV Builder" class="crt-panel p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-teal-800/80 pb-3">
+        <div>
+          <h2 class="font-hud text-sm sm:text-base font-bold text-emerald-300 uppercase tracking-wide">
+            SPACE ACE &amp; POD-RACER TELEMETRY CSV BUILDER
+          </h2>
+          <p class="text-xs sm:text-sm text-teal-200/80">
+            Edit any cell live, filter by pilot, append new telemetry rows, and export or copy <span class="font-hud text-amber-300">pod_racer_space_ace_telemetry.csv</span>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="logCurrentSnapshotBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3.5 py-2 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+          >
+            + LOG LIVE POD SNAPSHOT
+          </button>
+          <button
+            id="downloadCsvBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3.5 py-2 bg-amber-400 text-slate-950 hover:bg-amber-300"
+          >
+            ⬇ DOWNLOAD CSV
+          </button>
+          <button
+            id="copyCsvBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3.5 py-2 bg-teal-900/90 text-emerald-200 border border-emerald-500/50 hover:bg-teal-800"
+          >
+            ⧉ COPY CSV
+          </button>
+          <button
+            id="resetCsvBtn"
+            type="button"
+            class="btn-hud font-hud text-xs px-3 py-2 bg-slate-900 text-teal-200 border border-teal-800 hover:bg-slate-800"
+          >
+            RESET CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Append Row Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label for="csvSearchInput" class="block font-hud text-[11px] text-teal-300 uppercase mb-1">
+            SEARCH LOGS
+          </label>
+          <input
+            id="csvSearchInput"
+            type="text"
+            placeholder="Filter by Dexter, Kimberly, Borf, Infanto, Notch..."
+            class="hud-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+        <div>
+          <label for="csvPilotFilter" class="block font-hud text-[11px] text-amber-300 uppercase mb-1">
+            PILOT FILTER
+          </label>
+          <select id="csvPilotFilter" class="hud-input w-full px-3 py-2 text-xs sm:text-sm font-hud">
+            <option value="ALL">ALL PILOTS</option>
+            <option value="Dexter">Dexter</option>
+            <option value="Kimberly">Kimberly</option>
+            <option value="Commander Borf">Commander Borf</option>
+            <option value="Infanto">Infanto</option>
+          </select>
+        </div>
+        <div>
+          <label for="csvScopeSelect" class="block font-hud text-[11px] text-emerald-300 uppercase mb-1">
+            EXPORT SCOPE
+          </label>
+          <select id="csvScopeSelect" class="hud-input w-full px-3 py-2 text-xs sm:text-sm font-hud">
+            <option value="filtered">FILTERED ROWS</option>
+            <option value="all">ALL ROWS</option>
+          </select>
+        </div>
+      </div>
+
+      <form id="appendRowForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2 pt-1">
+        <input id="newSceneId" aria-label="New row ID" type="text" placeholder="ID (PR-09)" class="hud-input px-2.5 py-2 text-xs font-hud" required />
+        <input id="newPilot" aria-label="Pilot" type="text" list="pilotDatalist" placeholder="Pilot" class="hud-input px-2.5 py-2 text-xs" required />
+        <datalist id="pilotDatalist">
+          <option value="Dexter"></option>
+          <option value="Kimberly"></option>
+          <option value="Commander Borf"></option>
+          <option value="Infanto"></option>
+        </datalist>
+        <input id="newSector" aria-label="Sector or scene" type="text" placeholder="Sector / Scene" class="hud-input px-2.5 py-2 text-xs lg:col-span-2" required />
+        <input id="newThrust" aria-label="Thrust in kilonewtons" type="number" step="0.1" placeholder="Thrust kN" class="hud-input px-2.5 py-2 text-xs font-hud" required />
+        <input id="newAlt" aria-label="Altitude in metres" type="number" step="1" placeholder="Alt (m)" class="hud-input px-2.5 py-2 text-xs font-hud" required />
+        <select id="newNotch" aria-label="Throttle notch" class="hud-input px-2 py-2 text-xs font-hud">
+          <option value="N0">N0</option>
+          <option value="N1">N1</option>
+          <option value="N2">N2</option>
+          <option value="N3">N3</option>
+          <option value="N4">N4</option>
+          <option value="N5">N5</option>
+          <option value="N6">N6</option>
+          <option value="N7">N7</option>
+          <option value="N8">N8</option>
+        </select>
+        <button
+          type="submit"
+          class="btn-hud font-hud text-xs px-3 py-2 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+        >
+          + ADD ROW
+        </button>
+      </form>
+
+      <!-- Editable Telemetry Table -->
+      <div class="overflow-x-auto rounded-xl border border-teal-900/90">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-950/90 border-b border-teal-900 font-hud text-[11px] uppercase text-emerald-300">
+              <th class="py-2.5 px-2.5">Row ID</th>
+              <th class="py-2.5 px-2.5">Pilot</th>
+              <th class="py-2.5 px-2.5">Sector / Scene</th>
+              <th class="py-2.5 px-2.5">Rig Profile</th>
+              <th class="py-2.5 px-2.5">Thrust (kN)</th>
+              <th class="py-2.5 px-2.5">Alt (m)</th>
+              <th class="py-2.5 px-2.5">Notch</th>
+              <th class="py-2.5 px-2.5">Status</th>
+              <th class="py-2.5 px-2.5 text-center">Del</th>
+            </tr>
+          </thead>
+          <tbody id="csvTableBody" class="divide-y divide-teal-950/80 text-xs sm:text-sm bg-slate-950/40"></tbody>
+        </table>
+      </div>
+
+      <!-- Live Raw CSV Preview -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5 font-hud text-xs text-amber-300">
+          <span>LIVE CSV PREVIEW (pod_racer_space_ace_telemetry.csv)</span>
+          <span id="csvStatsLabel" class="text-teal-300">0 ROWS · 0 B</span>
+        </div>
+        <pre
+          id="csvPreviewBox"
+          class="font-hud text-xs leading-relaxed p-3.5 rounded-xl bg-slate-950/95 border border-teal-900 text-emerald-300 overflow-x-auto max-h-64"
+        ></pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * POD-RACER SIMULATOR // PHOSPHOR CRT & GARAGE TELEMETRY WORKBENCH
+     * Purely fictional sci-fi game HUD combining phosphor CRT orbital/waypoint visuals,
+     * high-contrast yellow/black garage diagnostics cards, Web Audio synth drone,
+     * Monte Carlo arc-gap 1/r^2 plume falloff, g = 10 m/s^2 hover balance, safe alt band,
+     * train-cab readouts, and Space Ace live CSV editing/export.
+     */
+    (function () {
+      const PILOTS = {
+        dexter: {
+          key: 'dexter',
+          pilot: 'Dexter',
+          label: 'DEXTER // TWIN-ARC VANGUARD POD',
+          rig: 'Twin-Pod Star Skimmer',
+          mass: 11000,
+          maxCapMult: 1.55,
+          minSafeNorm: 0.22,
+          maxSafeNorm: 0.78,
+          accent: '#5cf5bd',
+          glowRgb: '92, 245, 189'
+        },
+        kimberly: {
+          key: 'kimberly',
+          pilot: 'Kimberly',
+          label: 'KIMBERLY // ORBITAL SKIFF POD',
+          rig: 'VTOL Rescue Pod-Rig',
+          mass: 8500,
+          maxCapMult: 1.65,
+          minSafeNorm: 0.18,
+          maxSafeNorm: 0.82,
+          accent: '#ffbe3b',
+          glowRgb: '255, 190, 59'
+        },
+        borf: {
+          key: 'borf',
+          pilot: 'Commander Borf',
+          label: 'COMMANDER BORF // HEAVY DREAD-POD',
+          rig: 'Borf Heavy Twin-Turbine Pod',
+          mass: 18500,
+          maxCapMult: 1.40,
+          minSafeNorm: 0.28,
+          maxSafeNorm: 0.75,
+          accent: '#34d1bf',
+          glowRgb: '52, 209, 191'
+        },
+        infanto: {
+          key: 'infanto',
+          pilot: 'Infanto',
+          label: 'INFANTO // PHASE-ARC SPIRE POD',
+          rig: 'Infanto Harmonic Arc-Pod',
+          mass: 14000,
+          maxCapMult: 1.50,
+          minSafeNorm: 0.24,
+          maxSafeNorm: 0.80,
+          accent: '#fde047',
+          glowRgb: '253, 224, 71'
+        }
+      };
+
+      const CSV_HEADERS = [
+        'row_id',
+        'pilot',
+        'sector_scene',
+        'rig_profile',
+        'thrust_kn',
+        'altitude_m',
+        'throttle_notch',
+        'status'
+      ];
+
+      const INITIAL_CSV_ROWS = [
+        {
+          row_id: 'PR-01',
+          pilot: 'Dexter',
+          sector_scene: 'Laser Trench Run',
+          rig_profile: 'Twin-Pod Star Skimmer',
+          thrust_kn: 165.0,
+          altitude_m: 180,
+          throttle_notch: 'N6',
+          status: 'Arc Gap Locked (1/r²)'
+        },
+        {
+          row_id: 'PR-02',
+          pilot: 'Kimberly',
+          sector_scene: 'Orbital Beacon Relay',
+          rig_profile: 'VTOL Rescue Pod-Rig',
+          thrust_kn: 127.5,
+          altitude_m: 225,
+          throttle_notch: 'N5',
+          status: '10 m/s² Hover Steady'
+        },
+        {
+          row_id: 'PR-03',
+          pilot: 'Commander Borf',
+          sector_scene: 'Dreadnought Canyon Gate',
+          rig_profile: 'Borf Heavy Twin-Turbine Pod',
+          thrust_kn: 259.0,
+          altitude_m: 145,
+          throttle_notch: 'N8',
+          status: 'Max Lift Envelope'
+        },
+        {
+          row_id: 'PR-04',
+          pilot: 'Infanto',
+          sector_scene: 'Harmonic Spire Ring',
+          rig_profile: 'Infanto Harmonic Arc-Pod',
+          thrust_kn: 196.0,
+          altitude_m: 260,
+          throttle_notch: 'N7',
+          status: 'Vent Burst Cleared'
+        }
+      ];
+
+      // Canvas & DOM references
+      const canvas = document.getElementById('podCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      const throttleSlider = document.getElementById('throttleSlider');
+      const spreadSlider = document.getElementById('spreadSlider');
+      const steerSlider = document.getElementById('steerSlider');
+
+      // Simulation state
+      let currentPilotKey = 'dexter';
+      let simEngaged = false;
+      let vacuumMode = false; // false = turbo-fan blow downward, true = vacuum intake
+      let ignitionBurstFrames = 0;
+      let pulseBoost = 0;
+      let pulseCount = 0;
+      let timeTick = 0;
+
+      // Pod position & dynamics (normalized coordinates inside canvas)
+      let podXNorm = 0.5;
+      let podYNorm = 0.54;
+      let velY = 0;
+      let routeKm = 0;
+
+      // Pointer drag state
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      // Canvas sizing
+      let width = 640;
+      let height = 440;
+      let dpr = 1;
+
+      // CSV state
+      let csvRows = INITIAL_CSV_ROWS.map((r) => ({ ...r }));
+      let csvSearch = '';
+      let csvPilotFilter = 'ALL';
+      let csvScope = 'filtered';
+      let bannerTimer = null;
+
+      // Optional Web Audio synthesizer state
+      let audioCtx = null;
+      let oscPrimary = null;
+      let oscSub = null;
+      let masterGain = null;
+      let synthEnabled = false;
+
+      function showBanner(msg, tone = 'info') {
+        const banner = document.getElementById('statusBanner');
+        const textEl = document.getElementById('statusMessage');
+        textEl.textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        if (tone === 'warn') {
+          banner.classList.remove('border-amber-400/50', 'bg-amber-950/55', 'text-amber-200');
+          banner.classList.add('border-emerald-400/50', 'bg-emerald-950/60', 'text-emerald-200');
+        } else {
+          banner.classList.remove('border-emerald-400/50', 'bg-emerald-950/60', 'text-emerald-200');
+          banner.classList.add('border-amber-400/50', 'bg-amber-950/55', 'text-amber-200');
+        }
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }, 3600);
+      }
+
+      function resizeCanvas() {
+        try {
+          const rect = container.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(280, rect.width);
+          height = Math.max(260, rect.height);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (err) {
+          showBanner('Canvas resize fallback applied.');
+        }
+      }
+
+      function renderPilotTabs() {
+        const tabsWrap = document.getElementById('pilotTabs');
+        tabsWrap.innerHTML = '';
+        Object.values(PILOTS).forEach((p) => {
+          const isActive = p.key === currentPilotKey;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-hud font-hud text-xs px-3 py-2.5 text-left border transition-colors ${
+            isActive
+              ? 'bg-emerald-950 text-emerald-300 border-emerald-400 shadow-md shadow-emerald-500/15'
+              : 'bg-slate-950/70 text-teal-200/80 border-teal-900 hover:border-teal-600'
+          }`;
+          btn.innerHTML = `
+            <div class="font-bold truncate">${p.pilot.toUpperCase()}</div>
+            <div class="text-[10px] opacity-80 truncate">${p.rig}</div>
+          `;
+          btn.addEventListener('click', () => {
+            currentPilotKey = p.key;
+            podYNorm = 0.52;
+            velY = 0;
+            document.getElementById('activePilotBadge').textContent = `ACTIVE: ${p.label}`;
+            renderPilotTabs();
+            showBanner(`Switched pod profile to ${p.label} (${p.mass.toLocaleString()} kg).`);
+          });
+          tabsWrap.appendChild(btn);
+        });
+      }
+
+      function triggerIgnitionSwitch() {
+        simEngaged = !simEngaged;
+        if (simEngaged) {
+          ignitionBurstFrames = 26;
+          velY = -0.014;
+          showBanner('IGNITION SWITCH ENGAGED: Localized vent burst & pod lift active.');
+        } else {
+          showBanner('IGNITION SWITCH STANDBY: Pod thrusters cut.');
+        }
+      }
+
+      function triggerHarmonyPulse() {
+        pulseCount += 1;
+        pulseBoost = 1.0;
+        ignitionBurstFrames = Math.max(ignitionBurstFrames, 14);
+        document.getElementById('pulseCounterReadout').textContent =
+          `PULSES: ${pulseCount} · MC SAMPLES: 220/TICK`;
+        if (synthEnabled && masterGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(0.08, now);
+          masterGain.gain.exponentialRampToValueAtTime(0.035, now + 0.55);
+        }
+        showBanner(`Harmony & Surge Pulse #${pulseCount} emitted across waypoint relay rings.`);
+        if (synthEnabled && !soundMuted) setCaption('[engine hum swells briefly, then settles]');
+      }
+
+      function resetSimulation() {
+        simEngaged = false;
+        vacuumMode = false;
+        ignitionBurstFrames = 0;
+        pulseBoost = 0;
+        podXNorm = 0.5;
+        podYNorm = 0.54;
+        velY = 0;
+        routeKm = 0;
+        throttleSlider.value = 100;
+        spreadSlider.value = 34;
+        steerSlider.value = 0;
+        document.getElementById('fanVacVal').textContent = 'FAN BLOW';
+        showBanner('Pod-racer simulator reset to standby.');
+      }
+
+      let soundMuted = false;
+      function setCaption(msg) {
+        const c = document.getElementById('soundCaption');
+        if (c) c.textContent = 'Caption: ' + msg;
+      }
+      function toggleMute() {
+        soundMuted = !soundMuted;
+        const b = document.getElementById('muteBtn');
+        b.setAttribute('aria-pressed', soundMuted ? 'true' : 'false');
+        b.textContent = soundMuted ? '🔊 UNMUTE' : '🔇 MUTE';
+        if (audioCtx) {
+          try { if (soundMuted) audioCtx.suspend(); else if (synthEnabled) audioCtx.resume(); } catch (e) {}
+        }
+        setCaption(soundMuted ? '[silence] Sound muted.' : (synthEnabled ? '[low engine hum; pitch follows the throttle]' : '[silence] Sound is off.'));
+      }
+
+      function toggleAcousticSynth() {
+        try {
+          if (!synthEnabled) {
+            if (soundMuted) toggleMute();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) {
+              showBanner('Web Audio synthesizer is not supported in this browser.');
+              return;
+            }
+            if (!audioCtx) {
+              audioCtx = new AudioContextClass();
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.value = 260;
+
+              masterGain = audioCtx.createGain();
+              masterGain.gain.value = 0.035;
+
+              oscPrimary = audioCtx.createOscillator();
+              oscPrimary.type = 'sawtooth';
+              oscPrimary.frequency.value = 72;
+
+              oscSub = audioCtx.createOscillator();
+              oscSub.type = 'sine';
+              oscSub.frequency.value = 108;
+
+              oscPrimary.connect(filter);
+              oscSub.connect(filter);
+              filter.connect(masterGain);
+              masterGain.connect(audioCtx.destination);
+
+              oscPrimary.start();
+              oscSub.start();
+            } else if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            if (masterGain && audioCtx) {
+              masterGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.05);
+            }
+            synthEnabled = true;
+            document.getElementById('synthStateLabel').textContent = 'SYNTH: ON';
+            document.getElementById('acousticToggleBtn').textContent = '■ STOP ACOUSTIC SYNTH';
+            showBanner('Acoustic garage synth drone enabled.');
+            setCaption('[low engine hum; pitch follows the throttle]');
+          } else {
+            if (masterGain && audioCtx) {
+              masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+            }
+            synthEnabled = false;
+            document.getElementById('synthStateLabel').textContent = 'SYNTH: OFF';
+            document.getElementById('acousticToggleBtn').textContent = '▶ TOGGLE ACOUSTIC SYNTH';
+            showBanner('Acoustic garage synth muted.');
+            setCaption('[silence] Sound is off.');
+          }
+        } catch (err) {
+          showBanner(`Audio toggle note: ${err.message}`);
+        }
+      }
+
+      /**
+       * Draw stylized dual-nacelle pod-racer with cockpit link struts & pilot accent.
+       */
+      function drawPodRacer(cx, cy, steerBias, accentColor, burstActive) {
+        const tiltAngle = steerBias * 0.22;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tiltAngle);
+
+        const leftNacelleX = -62;
+        const rightNacelleX = 62;
+        const nacelleY = -6;
+
+        // Energy binder cables between nacelles and cockpit
+        ctx.strokeStyle = 'rgba(255, 190, 59, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(leftNacelleX + 12, nacelleY);
+        ctx.lineTo(-10, 14);
+        ctx.moveTo(rightNacelleX - 12, nacelleY);
+        ctx.lineTo(10, 14);
+        ctx.stroke();
+
+        // Left & Right Pod Nacelles
+        [leftNacelleX, rightNacelleX].forEach((nx) => {
+          ctx.fillStyle = '#091f1c';
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(nx - 14, nacelleY - 22, 28, 44, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Intake / vent ring
+          ctx.strokeStyle = '#ffbe3b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(nx, nacelleY - 8, 7, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (burstActive) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(nx, nacelleY + 20, 11 + ((26 - ignitionBurstFrames) * 0.55), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+
+        // Cockpit pod hull
+        ctx.fillStyle = '#0c2723';
+        ctx.strokeStyle = '#5cf5bd';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(18, 8);
+        ctx.lineTo(13, 28);
+        ctx.lineTo(-13, 28);
+        ctx.lineTo(-18, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Canopy visor
+        ctx.fillStyle = 'rgba(255, 190, 59, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 8, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /**
+       * Render Monte Carlo arc-gap particles across dual nacelles with inverse-square law (1/r^2) falloff.
+       */
+      function drawMonteCarloArcPlumes(cx, cy, steerBias, thrPct, spreadVal, glowRgb, isVac) {
+        if (!simEngaged || thrPct <= 0) return;
+
+        const tiltAngle = steerBias * 0.22;
+        const cosT = Math.cos(tiltAngle);
+        const sinT = Math.sin(tiltAngle);
+
+        const toWorld = (lx, ly) => ({
+          x: cx + lx * cosT - ly * sinT,
+          y: cy + lx * sinT + ly * cosT
+        });
+
+        const mcSamples = 220;
+        let stableCount = 0;
+        const maxPlumeLen = Math.min(130, 32 + thrPct * 68);
+
+        for (let i = 0; i < mcSamples; i++) {
+          const isLeft = i % 2 === 0;
+          const baseLx = isLeft ? -62 : 62;
+          const baseLy = isVac ? -28 : 16;
+
+          // Box-Muller Gaussian sampling for Monte Carlo arc gap variance
+          const u1 = Math.max(1e-6, Math.random());
+          const u2 = Math.random();
+          const gauss = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+          const lateralJitter = gauss * (spreadVal * 0.26);
+
+          if (Math.abs(lateralJitter) < 13) {
+            stableCount += 1;
+          }
+
+          const distNorm = Math.random(); // 0..1 along plume
+          const distPx = 6 + distNorm * maxPlumeLen;
+
+          // Inverse-square law (1 / r^2) intensity falloff along distance
+          const rUnit = Math.max(1.0, distNorm * 4.2);
+          const invSquare = 1 / (rUnit * rUnit);
+          const alpha = Math.min(0.95, Math.max(0.08, invSquare * (0.75 + pulseBoost * 0.35)));
+
+          const localX = baseLx + lateralJitter;
+          const localY = isVac ? baseLy - distPx * 0.65 : baseLy + distPx;
+          const wp = toWorld(localX, localY);
+
+          ctx.fillStyle = `rgba(${glowRgb}, ${alpha.toFixed(2)})`;
+          const dotSize = distNorm < 0.35 ? 2.5 : 2;
+          ctx.fillRect(wp.x, wp.y, dotSize, dotSize);
+        }
+
+        const stabilityPct = ((stableCount / mcSamples) * 100).toFixed(1);
+        document.getElementById('stabilityVal').textContent = `${stabilityPct}%`;
+      }
+
+      function renderSimFrame() {
+        timeTick += 1;
+        pulseBoost = Math.max(0, pulseBoost - 0.015);
+        if (ignitionBurstFrames > 0) ignitionBurstFrames -= 1;
+
+        const profile = PILOTS[currentPilotKey];
+        const g = 10.0; // 10 m/s^2 gravity reference
+        const hoverReqKN = (profile.mass * g) / 1000;
+        const maxLiftKN = hoverReqKN * profile.maxCapMult;
+
+        const thrPct = simEngaged ? Number(throttleSlider.value) / 100 : 0;
+        const rawThrustKN = hoverReqKN * thrPct * (1 + pulseBoost * 0.12);
+        const clampedThrustKN = Math.min(maxLiftKN, rawThrustKN);
+        const netAccel = ((clampedThrustKN - hoverReqKN) * 1000) / profile.mass;
+
+        // Integrate vertical motion inside safe viewport envelope
+        velY -= netAccel * 0.00024;
+        velY *= 0.94;
+        podYNorm = Math.max(0.14, Math.min(0.84, podYNorm + velY));
+
+        // Horizontal steering bias from slider or pointer drag
+        const steerBias = Number(steerSlider.value);
+        podXNorm = Math.max(0.24, Math.min(0.76, podXNorm + steerBias * 0.0035));
+
+        if (simEngaged) {
+          routeKm += 0.015 + thrPct * 0.035;
+        }
+
+        // Update Web Audio synth pitch if active
+        if (synthEnabled && oscPrimary && oscSub && audioCtx) {
+          const baseHz = 62 + thrPct * 48 + pulseBoost * 24;
+          oscPrimary.frequency.setTargetAtTime(baseHz, audioCtx.currentTime, 0.08);
+          oscSub.frequency.setTargetAtTime(baseHz * 1.5, audioCtx.currentTime, 0.08);
+        }
+
+        // Clear canvas
+        ctx.fillStyle = '#040909';
+        ctx.fillRect(0, 0, width, height);
+
+        const groundY = height * 0.9;
+        const minSafeY = height * profile.minSafeNorm;
+        const maxSafeY = height * profile.maxSafeNorm;
+
+        // Draw non-crash safe altitude band
+        ctx.fillStyle = 'rgba(92, 245, 189, 0.07)';
+        ctx.fillRect(16, minSafeY, width - 32, Math.max(12, maxSafeY - minSafeY));
+
+        ctx.strokeStyle = 'rgba(92, 245, 189, 0.42)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(16, minSafeY);
+        ctx.lineTo(width - 16, minSafeY);
+        ctx.moveTo(16, maxSafeY);
+        ctx.lineTo(width - 16, maxSafeY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Orbital relay rings & truce/waypoint nodes in background
+        const relayCx = width * 0.5;
+        const relayCy = height * 0.45;
+        const relayR = Math.min(width, height) * 0.25;
+        for (let rIdx = 0; rIdx < 2; rIdx++) {
+          const rad = relayR + rIdx * 34 + Math.sin(timeTick * 0.03 + rIdx) * 4;
+          ctx.strokeStyle = rIdx === 0 ? 'rgba(52, 209, 191, 0.18)' : 'rgba(255, 190, 59, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(relayCx, relayCy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Waypoint & beacon nodes along track
+        const nodeCount = 5;
+        for (let n = 0; n < nodeCount; n++) {
+          const ang = (n / nodeCount) * Math.PI * 2 + timeTick * 0.005;
+          const nx = relayCx + Math.cos(ang) * (relayR * 1.15);
+          const ny = relayCy + Math.sin(ang) * (relayR * 0.55);
+          ctx.fillStyle = n % 2 === 0 ? '#5cf5bd' : '#ffbe3b';
+          ctx.beginPath();
+          ctx.arc(nx, ny, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ground track line
+        ctx.strokeStyle = '#266d5f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(14, groundY);
+        ctx.lineTo(width - 14, groundY);
+        ctx.stroke();
+
+        const cx = width * podXNorm;
+        const cy = height * podYNorm;
+
+        drawMonteCarloArcPlumes(
+          cx,
+          cy,
+          steerBias,
+          thrPct,
+          Number(spreadSlider.value),
+          profile.glowRgb,
+          vacuumMode
+        );
+        drawPodRacer(cx, cy, steerBias, profile.accent, ignitionBurstFrames > 0);
+
+        // Update HUD readouts
+        const simAltMeters = Math.max(0, Math.round(((groundY - cy) / Math.max(1, groundY - 24)) * 320));
+        const minSafeMeters = Math.round(((groundY - maxSafeY) / Math.max(1, groundY - 24)) * 320);
+        const maxSafeMeters = Math.round(((groundY - minSafeY) / Math.max(1, groundY - 24)) * 320);
+        const inSafeBand = cy >= minSafeY && cy <= maxSafeY;
+
+        document.getElementById('hoverReqVal').textContent = `${hoverReqKN.toFixed(0)} kN`;
+        document.getElementById('thrustCapVal').textContent = `${clampedThrustKN.toFixed(0)} / ${maxLiftKN.toFixed(0)} kN`;
+        document.getElementById('altVal').textContent = `${simAltMeters} m`;
+        document.getElementById('zoneVal').textContent = inSafeBand
+          ? `SAFE (${minSafeMeters}-${maxSafeMeters}m)`
+          : 'EDGE BAND';
+
+        const ventBadge = document.getElementById('ventStateBadge');
+        if (!simEngaged) {
+          ventBadge.textContent = 'STANDBY';
+          document.getElementById('stabilityVal').textContent = '0.0%';
+        } else if (ignitionBurstFrames > 0) {
+          ventBadge.textContent = 'VENT BURST';
+        } else {
+          ventBadge.textContent = 'ACTIVE';
+        }
+
+        // Train cab strip readouts
+        const notch = simEngaged
+          ? Math.min(8, Math.round((Number(throttleSlider.value) / 150) * 8))
+          : 0;
+        const simSpeedKmh = simEngaged
+          ? Math.round(thrPct * 240 + Math.abs(velY) * 1800 + Math.abs(steerBias) * 65)
+          : 0;
+
+        document.getElementById('cabReverser').textContent = !simEngaged
+          ? 'NEUTRAL'
+          : vacuumMode
+          ? 'VAC-REV'
+          : 'FWD-LIFT';
+        document.getElementById('cabNotch').textContent = `N${notch}`;
+        document.getElementById('cabSpeed').textContent = `${simSpeedKmh} KM/H`;
+        document.getElementById('cabBrake').textContent = netAccel < -2.2 ? 'DYNAMIC' : 'RELEASED';
+        document.getElementById('cabMarker').textContent = `KP +${routeKm.toFixed(2)}`;
+
+        document.getElementById('throttleLabel').textContent = `${throttleSlider.value}%`;
+        document.getElementById('spreadLabel').textContent = `${spreadSlider.value}`;
+        document.getElementById('steerLabel').textContent = Number(steerSlider.value).toFixed(2);
+
+        requestAnimationFrame(renderSimFrame);
+      }
+
+      // Pointer drag & touch steering/tilt on canvas
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        document.getElementById('pointerReadout').textContent = 'MANUAL POD VECTOR ACTIVE';
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        const nextSteer = Math.max(-1, Math.min(1, Number(steerSlider.value) + dx * 0.008));
+        steerSlider.value = nextSteer.toFixed(2);
+        podYNorm = Math.max(0.16, Math.min(0.82, podYNorm + dy / Math.max(200, height)));
+      });
+
+      const stopCanvasDrag = () => {
+        if (isDragging) {
+          isDragging = false;
+          document.getElementById('pointerReadout').textContent = 'DRAG / TAP PANE TO STEER & TILT';
+        }
+      };
+
+      canvas.addEventListener('pointerup', stopCanvasDrag);
+      canvas.addEventListener('pointercancel', stopCanvasDrag);
+
+      // CSV Builder & Export logic
+      function getFilteredCsvRows() {
+        const q = csvSearch.trim().toLowerCase();
+        return csvRows.filter((row) => {
+          const pilotOk =
+            csvPilotFilter === 'ALL' ||
+            row.pilot.toLowerCase() === csvPilotFilter.toLowerCase();
+          if (!pilotOk) return false;
+          if (!q) return true;
+          return Object.values(row).some((val) => String(val).toLowerCase().includes(q));
+        });
+      }
+
+      function escapeCsv(val) {
+        const s = val === null || val === undefined ? '' : String(val);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function buildCsvText(list) {
+        const header = CSV_HEADERS.join(',');
+        const body = list.map((r) => CSV_HEADERS.map((col) => escapeCsv(r[col])).join(','));
+        return [header, ...body].join('\n');
+      }
+
+      function escapeAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderCsvTableAndPreview() {
+        const visible = getFilteredCsvRows();
+        const tbody = document.getElementById('csvTableBody');
+        tbody.innerHTML = '';
+
+        if (visible.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-6 px-4 text-center font-hud text-xs text-teal-300/75">
+                NO TELEMETRY ROWS MATCH CURRENT FILTER.
+              </td>
+            </tr>
+          `;
+        } else {
+          visible.forEach((row) => {
+            const idx = csvRows.indexOf(row);
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-emerald-500/[0.04]';
+
+            const cell = (field, type = 'text', cls = '') => `
+              <td class="py-1 px-1.5">
+                <input
+                  type="${type}"
+                  ${type === 'number' ? 'step="any"' : ''}
+                  data-idx="${idx}"
+                  data-field="${field}"
+                  aria-label="${field} for row ${idx + 1}"
+                  value="${escapeAttr(row[field])}"
+                  class="cell-edit ${cls}"
+                />
+              </td>
+            `;
+
+            tr.innerHTML = `
+              ${cell('row_id', 'text', 'font-hud text-emerald-300 font-semibold')}
+              ${cell('pilot', 'text', 'font-semibold text-amber-200')}
+              ${cell('sector_scene', 'text', 'text-teal-100')}
+              ${cell('rig_profile', 'text', 'text-teal-200/90')}
+              ${cell('thrust_kn', 'number', 'font-hud text-emerald-300')}
+              ${cell('altitude_m', 'number', 'font-hud text-amber-300')}
+              ${cell('throttle_notch', 'text', 'font-hud text-teal-200')}
+              ${cell('status', 'text', 'text-teal-200/85')}
+              <td class="py-1 px-2 text-center">
+                <button
+                  type="button"
+                  data-del="${idx}"
+                  class="btn-hud font-hud text-xs px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25"
+                >
+                  DEL
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          tbody.querySelectorAll('.cell-edit').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              const idx = Number(e.target.dataset.idx);
+              const field = e.target.dataset.field;
+              if (!csvRows[idx] || !field) return;
+              if (field === 'thrust_kn' || field === 'altitude_m') {
+                const n = Number(e.target.value);
+                csvRows[idx][field] = e.target.value === '' || Number.isNaN(n) ? e.target.value : n;
+              } else {
+                csvRows[idx][field] = e.target.value;
+              }
+              updateCsvPreviewOnly();
+            });
+          });
+
+          tbody.querySelectorAll('[data-del]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              const idx = Number(e.currentTarget.dataset.del);
+              csvRows.splice(idx, 1);
+              renderCsvTableAndPreview();
+              showBanner('Deleted telemetry row from CSV table.');
+            });
+          });
+        }
+
+        updateCsvPreviewOnly();
+      }
+
+      function updateCsvPreviewOnly() {
+        const visible = getFilteredCsvRows();
+        const target = csvScope === 'all' ? csvRows : visible;
+        const text = buildCsvText(target);
+        document.getElementById('csvPreviewBox').textContent = text;
+        const bytes = new TextEncoder().encode(text).length;
+        document.getElementById('csvStatsLabel').textContent =
+          `${target.length} ROWS · ${bytes} B`;
+      }
+
+      function downloadCsv() {
+        try {
+          const target = csvScope === 'all' ? csvRows : getFilteredCsvRows();
+          const text = buildCsvText(target);
+          const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'pod_racer_space_ace_telemetry.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showBanner(`Exported pod_racer_space_ace_telemetry.csv (${target.length} rows).`);
+        } catch (err) {
+          showBanner(`CSV download issue: ${err.message}`);
+        }
+      }
+
+      function copyCsv() {
+        try {
+          const target = csvScope === 'all' ? csvRows : getFilteredCsvRows();
+          const text = buildCsvText(target);
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showBanner(
+            ok
+              ? `Copied ${target.length} CSV rows to clipboard.`
+              : 'Copy blocked by iframe; select text directly in the CSV preview box.'
+          );
+        } catch (err) {
+          showBanner(`Copy note: ${err.message}`);
+        }
+      }
+
+      // Bindings
+      document.getElementById('ignitionBtn').addEventListener('click', triggerIgnitionSwitch);
+      document.getElementById('pulseBtn').addEventListener('click', triggerHarmonyPulse);
+      document.getElementById('resetSimBtn').addEventListener('click', resetSimulation);
+      document.getElementById('hoverLockBtn').addEventListener('click', () => {
+        simEngaged = true;
+        throttleSlider.value = 100;
+        velY = 0;
+        showBanner('Auto-hover locked at 100% (1.0x m·g equilibrium).');
+      });
+      document.getElementById('vacToggleBtn').addEventListener('click', () => {
+        vacuumMode = !vacuumMode;
+        document.getElementById('fanVacVal').textContent = vacuumMode ? 'VAC INTAKE' : 'FAN BLOW';
+        showBanner(
+          vacuumMode
+            ? 'Switched duct vector to VACUUM INTAKE mode.'
+            : 'Switched duct vector to TURBO-FAN BLOW mode.'
+        );
+      });
+      document.getElementById('acousticToggleBtn').addEventListener('click', toggleAcousticSynth);
+      document.getElementById('muteBtn').addEventListener('click', toggleMute);
+
+      document.getElementById('csvSearchInput').addEventListener('input', (e) => {
+        csvSearch = e.target.value;
+        renderCsvTableAndPreview();
+      });
+      document.getElementById('csvPilotFilter').addEventListener('change', (e) => {
+        csvPilotFilter = e.target.value;
+        renderCsvTableAndPreview();
+      });
+      document.getElementById('csvScopeSelect').addEventListener('change', (e) => {
+        csvScope = e.target.value;
+        updateCsvPreviewOnly();
+      });
+
+      document.getElementById('appendRowForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rowId = document.getElementById('newSceneId').value.trim() || `PR-0${csvRows.length + 1}`;
+        const pilot = document.getElementById('newPilot').value.trim() || 'Dexter';
+        const sectorScene = document.getElementById('newSector').value.trim() || 'Sector Course';
+        const thrust = Number(document.getElementById('newThrust').value);
+        const alt = Number(document.getElementById('newAlt').value);
+        const notch = document.getElementById('newNotch').value;
+
+        csvRows.push({
+          row_id: rowId,
+          pilot,
+          sector_scene: sectorScene,
+          rig_profile: PILOTS[pilot.toLowerCase()]?.rig || 'Pod-Racer Rig',
+          thrust_kn: Number.isNaN(thrust) ? 140 : thrust,
+          altitude_m: Number.isNaN(alt) ? 150 : alt,
+          throttle_notch: notch,
+          status: 'Logged Manually'
+        });
+        e.target.reset();
+        renderCsvTableAndPreview();
+        showBanner(`Appended telemetry row ${rowId} (${pilot}).`);
+      });
+
+      document.getElementById('logCurrentSnapshotBtn').addEventListener('click', () => {
+        const profile = PILOTS[currentPilotKey];
+        const hoverReqKN = (profile.mass * 10.0) / 1000;
+        const thrPct = simEngaged ? Number(throttleSlider.value) / 100 : 0;
+        const thrustKN = Math.min(hoverReqKN * profile.maxCapMult, hoverReqKN * thrPct);
+        const notch = simEngaged ? `N${Math.min(8, Math.round((Number(throttleSlider.value) / 150) * 8))}` : 'N0';
+        const groundY = height * 0.9;
+        const cy = height * podYNorm;
+        const altMeters = Math.max(0, Math.round(((groundY - cy) / Math.max(1, groundY - 24)) * 320));
+
+        csvRows.push({
+          row_id: `PR-0${csvRows.length + 1}`,
+          pilot: profile.pilot,
+          sector_scene: document.getElementById('cabMarker').textContent,
+          rig_profile: profile.rig,
+          thrust_kn: Number(thrustKN.toFixed(1)),
+          altitude_m: altMeters,
+          throttle_notch: notch,
+          status: vacuumMode ? 'Vac-Intake Snapshot' : 'Fan-Blow Snapshot'
+        });
+        renderCsvTableAndPreview();
+        showBanner(`Captured live pod snapshot for ${profile.pilot}.`);
+      });
+
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadCsv);
+      document.getElementById('copyCsvBtn').addEventListener('click', copyCsv);
+      document.getElementById('resetCsvBtn').addEventListener('click', () => {
+        csvRows = INITIAL_CSV_ROWS.map((r) => ({ ...r }));
+        csvSearch = '';
+        csvPilotFilter = 'ALL';
+        csvScope = 'filtered';
+        document.getElementById('csvSearchInput').value = '';
+        document.getElementById('csvPilotFilter').value = 'ALL';
+        document.getElementById('csvScopeSelect').value = 'filtered';
+        renderCsvTableAndPreview();
+        showBanner('Reset telemetry CSV rows to initial Space Ace & Pod-Racer entries.');
+      });
+
+      document.getElementById('dismissBannerBtn').addEventListener('click', () => {
+        const banner = document.getElementById('statusBanner');
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialize workbench
+      resizeCanvas();
+      renderPilotTabs();
+      renderCsvTableAndPreview();
+      renderSimFrame();
+    })();
+  </script>
+  <p class="max-w-7xl mx-auto mt-6 text-xs text-teal-200/70 font-hud">Pod-Racer is a fictional simulator by Jonathan M. Kelly · <a class="underline" href="../docs/">Nexus Logistics docs</a> · runs entirely in your browser; nothing is sent anywhere.</p>
+</body>
+</html>
