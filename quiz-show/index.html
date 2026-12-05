@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer &amp; Question · a quiz-show game vs. W8-SON · Nexus Logistics</title>
+<meta name="description" content="Answer &amp; Question: an original answer-and-question quiz game by Nexus Logistics. Play two rounds and a Final against W8-SON, a computer contestant with three difficulty levels. Runs entirely in your browser.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.2.5/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.2.5/latin-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/latin-700.css">
+<style>
+:root{--bg:#120f1c;--panel:#1d1830;--tile:#1f4d52;--tile2:#15373b;--teal:#45d6c3;--amber:#ffc65c;--coral:#ff7a6b;--ink:#f3eefc;--mute:#b6aed0;--line:#3a3158}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2a2147,var(--bg));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+a{color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Oswald,Impact,sans-serif;letter-spacing:.04em;margin:0;text-transform:uppercase}
+h1 .amp{color:var(--amber)}
+.sub{color:var(--mute);font-size:13px;margin:2px 0 0}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.ctrls label{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+.btn.big{background:linear-gradient(180deg,var(--amber),#e9a53a);color:#241a05;font:700 18px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;padding:10px 22px}
+select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+#aq-intro p{max-width:70ch}
+#aq-intro ul{padding-left:20px;color:var(--mute)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
+.pod{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.pod .nm{font:600 14px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pod .sc{font:700 30px Oswald,sans-serif;color:var(--amber)}
+.pod .sc.neg{color:var(--coral)}
+.pod.ctl{border-color:var(--teal)}
+.pod.rang{box-shadow:0 0 0 4px var(--amber)}
+.mid{display:flex;flex-direction:column;justify-content:center;align-items:center;font:600 15px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);padding:0 6px;text-align:center}
+.hostbox{display:flex;gap:10px;align-items:flex-start;background:#17132a;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:8px 12px;margin-bottom:10px;min-height:52px}
+.hostbox b{font:600 13px Oswald,sans-serif;letter-spacing:.1em;color:var(--teal);text-transform:uppercase;white-space:nowrap;padding-top:2px}
+#aq-board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cat{background:#2b2248;border-radius:8px;padding:8px 4px;text-align:center;font:600 clamp(11px,1.5vw,15px)/1.15 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;min-height:58px}
+.tile{background:linear-gradient(160deg,var(--tile),var(--tile2));border:1px solid #2e6b70;border-radius:8px;min-height:64px;font:700 clamp(18px,3vw,30px) Oswald,sans-serif;color:var(--amber);cursor:pointer;text-shadow:0 2px 0 #0008}
+.tile:hover:not(:disabled){filter:brightness(1.18)}
+.tile:disabled{background:#1a1628;border-color:#241e38;cursor:default}
+#aq-stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:10px}
+.cluebox{background:linear-gradient(160deg,#1f4d52,#122d31);border:1px solid #2e6b70;border-radius:14px;padding:18px;min-height:300px;display:flex;flex-direction:column;gap:12px}
+#aq-ccat{font:600 14px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+#aq-clue{font:600 clamp(20px,3vw,32px)/1.3 Oswald,sans-serif;letter-spacing:.02em;flex:1}
+#aq-reveal{color:var(--amber);font-weight:700;min-height:1.5em}
+.timer{height:8px;background:#0006;border-radius:6px;overflow:hidden;position:relative}
+#aq-tbar{height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width .1s linear}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+#aq-buzz{background:#3a3158;color:var(--mute);border:0;border-radius:999px;padding:12px 24px;font:700 18px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;min-height:48px}
+#aq-buzz.live{background:var(--coral);color:#2a0905;cursor:pointer;box-shadow:0 0 0 4px #ff7a6b44}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+form label{width:100%;font-size:13px;color:var(--mute)}
+form input{flex:1;min-width:180px;background:#0e0b18;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+.err{color:var(--coral);font-size:13px;width:100%}
+.side{display:flex;flex-direction:column;gap:10px}
+.robo{display:flex;align-items:center;gap:10px}
+.robo svg{flex:none}
+#aq-mcap{font:600 13px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 70px 38px;gap:6px;align-items:center;font-size:13px;margin:5px 0}
+.bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .trk{height:10px;background:#0007;border-radius:5px;overflow:hidden}
+.bar .trk i{display:block;height:100%;background:var(--mute)}
+.bar.hot .trk i{background:var(--teal)}
+.bar .pc{text-align:right;font-variant-numeric:tabular-nums}
+.bar.think{display:block;height:10px;background:#0007;border-radius:5px;overflow:hidden}
+.bar.think i{display:block;height:100%;width:30%;background:var(--teal);animation:th 1.1s ease-in-out infinite alternate}
+@keyframes th{from{margin-left:0}to{margin-left:70%}}
+.thr{font-size:11px;color:var(--mute);border-top:1px dashed var(--line);padding-top:4px;margin-top:6px}
+#aq-cap{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 12px;border-radius:8px;font-size:14px;z-index:9;max-width:90vw}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.5}
+@media (max-width:760px){#aq-stage{grid-template-columns:1fr}.cat{font-size:10px;min-height:48px;padding:4px 2px}.tile{min-height:48px}.top{grid-template-columns:1fr 1fr}.mid{grid-column:1/3;order:-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Answer <span class="amp">&amp;</span> Question</h1><p class="sub">An original quiz-show game · you vs. W8-SON, the computer contestant · Nexus Logistics</p></div>
+  <div class="ctrls" role="group" aria-label="Game settings">
+    <label for="aq-diff">W8-SON level <select id="aq-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+    <button type="button" class="btn" id="aq-mute" aria-pressed="false">&#128266; Sound on</button>
+    <label><input type="checkbox" id="aq-capon" checked> Captions</label>
+    <label><input type="checkbox" id="aq-speak"> Host voice</label>
+    <label><input type="checkbox" id="aq-relax"> Relaxed timing</label>
+    <label><input type="checkbox" id="aq-strict"> Strict question form</label>
+  </div>
+</header>
+
+<section id="aq-intro" class="card" aria-labelledby="aq-ih">
+  <h2 id="aq-ih" style="margin-top:0;font-family:Oswald,sans-serif;letter-spacing:.04em">How to play</h2>
+  <p>The Host reads a clue, which is an answer. You reply with the question, such as <em>“What is Memphis?”</em> Spelling is forgiven within reason. Beat W8-SON, a computer contestant that rings in when it is confident enough, and watch its top three guesses on the confidence meter.</p>
+  <ul>
+    <li>Pick a clue on the board (click, or move with the arrow keys and press Enter).</li>
+    <li>When the buzzer light turns coral, ring in with <b>Space</b> or the button. Ringing in too early locks you out for a moment.</li>
+    <li>Two rounds of six categories, Daily Doubles to wager on, then a Final round.</li>
+    <li>Sound starts only after you press Start; mute any time. The Host voice is off unless you switch it on.</li>
+  </ul>
+  <button type="button" class="btn big" id="aq-start">Start the game</button>
+</section>
+
+<main id="aq-game" hidden>
+  <div class="top">
+    <div class="pod" id="aq-pod-p"><div class="nm">You</div><div class="sc" id="aq-sp" aria-live="polite" aria-label="Your score">$0</div></div>
+    <div class="mid" id="aq-round">Opening Round</div>
+    <div class="pod" id="aq-pod-ai"><div class="nm">W8-SON</div><div class="sc" id="aq-sai" aria-live="polite" aria-label="W8-SON score">$0</div></div>
+  </div>
+  <div class="hostbox"><b>The Host</b><span id="aq-host" aria-live="polite"></span></div>
+
+  <div id="aq-board" role="group" aria-label="Game board. Use arrow keys to move between clues."></div>
+
+  <div id="aq-stage" hidden>
+    <div class="cluebox">
+      <div id="aq-ccat"></div>
+      <div id="aq-clue" aria-hidden="true"></div>
+      <div id="aq-live" class="sr" aria-live="assertive"></div>
+      <div id="aq-reveal" aria-live="polite"></div>
+      <div class="trow"><div class="timer" style="flex:1" aria-hidden="true"><div id="aq-tbar"></div></div><span id="aq-tlab" aria-hidden="true"></span></div>
+      <div><button type="button" id="aq-buzz" disabled>Waiting</button></div>
+      <form id="aq-form" hidden autocomplete="off"><label id="aq-albl" for="aq-ans">Your response</label><input id="aq-ans" type="text" spellcheck="false" autocapitalize="off"><button class="btn" type="submit">Answer</button></form>
+      <form id="aq-wform" hidden autocomplete="off"><label id="aq-wlbl" for="aq-wager">Wager</label><input id="aq-wager" type="number" inputmode="numeric" step="1"><button class="btn" type="submit">Lock in wager</button><div class="err" id="aq-werr" role="alert"></div></form>
+    </div>
+    <aside class="side card" aria-label="W8-SON confidence meter">
+      <div class="robo">
+        <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="7" y="10" width="32" height="26" rx="7" fill="#2b2248" stroke="#45d6c3" stroke-width="2"/><circle cx="17" cy="23" r="4" fill="#45d6c3"/><circle cx="29" cy="23" r="4" fill="#45d6c3"/><rect x="16" y="30" width="14" height="2.5" rx="1" fill="#ffc65c"/><line x1="23" y1="10" x2="23" y2="4" stroke="#45d6c3" stroke-width="2"/><circle cx="23" cy="3.5" r="2.5" fill="#ff7a6b"/></svg>
+        <div><b style="font-family:Oswald,sans-serif;letter-spacing:.08em">W8-SON</b><div id="aq-mcap">W8-SON is waiting.</div></div>
+      </div>
+      <div id="aq-meter"></div>
+    </aside>
+  </div>
+  <p><button type="button" class="btn big" id="aq-again" hidden>Play again</button></p>
+</main>
+
+<div id="aq-cap" role="status" hidden></div>
+<footer>Answer &amp; Question is an original game by Nexus Logistics for Jonathan M. Kelly, inspired by the classic answer-and-question TV quiz format. It is not affiliated with, endorsed by or connected to any television program, network, studio or technology company, and uses no show names, logos, music or footage. W8-SON and The Host are fictional characters; all clues and lines are original. Runs entirely in your browser: nothing is saved or sent. · <a href="../docs/">Docs hub</a></footer>
+</div>
+<script>/* Answer & Question: original clues written for Nexus Logistics (Dec 2026). */
+var AQ_DATA = {
+  rounds: [
+    { name: 'Opening Round', values: [200, 400, 600, 800, 1000], dd: 1, cats: [
+      { t: 'Computing Basics', q: [
+        { c: 'Eight bits make up one of these units of data.', a: 'a byte', alt: ['byte', 'bytes'], w: 'What' },
+        { c: 'In HTML, the M stands for this word.', a: 'Markup', alt: ['markup language'], w: 'What' },
+        { c: 'His 1950 paper "Computing Machinery and Intelligence" proposed a test of whether a machine can imitate a human in conversation.', a: 'Alan Turing', alt: ['turing'], w: 'Who' },
+        { c: 'Linus Torvalds first released this operating system kernel in 1991.', a: 'Linux', alt: ['linux kernel'], w: 'What' },
+        { c: 'In 1947 a moth was found taped into the Harvard Mark II logbook as the "first actual case" of one of these computer glitches.', a: 'a bug', alt: ['bug', 'bugs', 'computer bug'], w: 'What' }
+      ] },
+      { t: 'Retro Games', q: [
+        { c: 'Mario made his first appearance, under the name Jumpman, in this 1981 Nintendo arcade game.', a: 'Donkey Kong', alt: [], w: 'What' },
+        { c: 'Blinky, Pinky, Inky and Clyde chase the hero of this 1980 Namco arcade game.', a: 'Pac-Man', alt: ['pacman', 'pac man'], w: 'What' },
+        { c: 'In North America this 1989 Nintendo handheld came bundled with Tetris.', a: 'the Game Boy', alt: ['game boy', 'gameboy'], w: 'What' },
+        { c: 'Sonic the Hedgehog debuted in 1991 on this 16-bit Sega console, called the Mega Drive outside North America.', a: 'the Sega Genesis', alt: ['genesis', 'sega genesis'], w: 'What' },
+        { c: 'Atari\'s 1972 arcade hit was this simple electronic version of table tennis.', a: 'Pong', alt: [], w: 'What' }
+      ] },
+      { t: 'Logistics 101', q: [
+        { c: 'Ocean freight is often counted in TEUs, "twenty-foot equivalent units," of these steel boxes.', a: 'shipping containers', alt: ['container', 'containers', 'shipping container', 'intermodal container'], w: 'What' },
+        { c: 'A forklift slides its forks under this flat wooden platform that holds a load.', a: 'a pallet', alt: ['pallet', 'pallets', 'skid'], w: 'What' },
+        { c: 'Abbreviated JIT, this Toyota-linked approach brings parts in only as they are needed for production.', a: 'just-in-time', alt: ['just in time', 'just in time manufacturing', 'just in time inventory'], w: 'What' },
+        { c: 'FedEx\'s main air hub, the World Hub, is at the airport of this Tennessee city.', a: 'Memphis', alt: [], w: 'What' },
+        { c: 'Abbreviated BOL, this shipping document lists the goods, the carrier and the destination.', a: 'a bill of lading', alt: ['bill of lading', 'bills of lading'], w: 'What' }
+      ] },
+      { t: 'Tennessee', q: [
+        { c: 'The state capital of Tennessee is nicknamed Music City.', a: 'Nashville', alt: [], w: 'What' },
+        { c: 'Elvis Presley\'s Memphis mansion opened to the public in 1982.', a: 'Graceland', alt: [], w: 'What' },
+        { c: 'Tennessee\'s nickname honors the many residents who signed up to fight in the War of 1812.', a: 'the Volunteer State', alt: ['volunteer state', 'volunteers'], w: 'What' },
+        { c: 'Shared with North Carolina, this national park is the most visited in the United States.', a: 'Great Smoky Mountains National Park', alt: ['great smoky mountains', 'smoky mountains', 'the smokies', 'smokies', 'great smokies'], w: 'What' },
+        { c: 'The Hermitage, near Nashville, was the plantation home of this seventh U.S. president.', a: 'Andrew Jackson', alt: ['jackson'], w: 'Who' }
+      ] },
+      { t: 'Science', q: [
+        { c: 'Iron oxide in its dust gives this planet its nickname, the Red Planet.', a: 'Mars', alt: [], w: 'What' },
+        { c: 'Plants take in this gas, CO2, during photosynthesis.', a: 'carbon dioxide', alt: ['co2'], w: 'What' },
+        { c: 'It rates a 10, the top of the Mohs hardness scale.', a: 'diamond', alt: ['diamonds'], w: 'What' },
+        { c: 'By area and weight, this is the largest organ of the human body.', a: 'the skin', alt: ['skin'], w: 'What' },
+        { c: 'Its chemical symbol, Au, comes from the Latin word aurum.', a: 'gold', alt: [], w: 'What' }
+      ] },
+      { t: 'Geography', q: [
+        { c: 'It is the largest and deepest of Earth\'s oceans.', a: 'the Pacific Ocean', alt: ['pacific', 'pacific ocean'], w: 'What' },
+        { c: 'On a map this European country is shaped like a boot.', a: 'Italy', alt: [], w: 'What' },
+        { c: 'By volume of water, this South American river is the largest in the world.', a: 'the Amazon', alt: ['amazon', 'amazon river'], w: 'What' },
+        { c: 'Not Sydney or Melbourne, this city is the capital of Australia.', a: 'Canberra', alt: [], w: 'What' },
+        { c: 'This mountain kingdom is completely surrounded by South Africa.', a: 'Lesotho', alt: [], w: 'What' }
+      ] }
+    ] },
+    { name: 'Double Round', values: [400, 800, 1200, 1600, 2000], dd: 2, cats: [
+      { t: 'Programming Languages', q: [
+        { c: 'Guido van Rossum named this language after a British comedy troupe, not a snake.', a: 'Python', alt: [], w: 'What' },
+        { c: 'Brendan Eich wrote the first version of this language in about ten days at Netscape in 1995.', a: 'JavaScript', alt: ['java script', 'js', 'ecmascript'], w: 'What' },
+        { c: 'Dennis Ritchie created this single-letter language at Bell Labs in the early 1970s.', a: 'C', alt: ['c language', 'c programming language', 'the c language'], w: 'What' },
+        { c: 'James Gosling\'s team at Sun Microsystems first called this language Oak.', a: 'Java', alt: [], w: 'What' },
+        { c: 'Its name is short for "Formula Translation," and it dates to 1957.', a: 'Fortran', alt: [], w: 'What' }
+      ] },
+      { t: 'Hardware History', q: [
+        { c: 'Before transistors, ENIAC used about 18,000 of these glass components.', a: 'vacuum tubes', alt: ['vacuum tube', 'tubes', 'valves', 'thermionic valves'], w: 'What' },
+        { c: 'Douglas Engelbart showed off this pointing device in his 1968 demonstration.', a: 'the mouse', alt: ['mouse', 'computer mouse'], w: 'What' },
+        { c: 'Named for an Intel co-founder, it observes that transistor counts on chips double about every two years.', a: 'Moore\'s Law', alt: ['moores law', 'moore law'], w: 'What' },
+        { c: 'Steve Wozniak hand-built this 1976 computer, the first product of the company he started with Steve Jobs.', a: 'the Apple I', alt: ['apple 1', 'apple one', 'apple i'], w: 'What' },
+        { c: 'A kilobyte, megabyte and gigabyte are followed by this unit of about a trillion bytes.', a: 'a terabyte', alt: ['terabyte', 'terabytes', 'tb'], w: 'What' }
+      ] },
+      { t: '8-Bit & 16-Bit', q: [
+        { c: 'Alexey Pajitnov created this falling-block puzzle game in 1984.', a: 'Tetris', alt: [], w: 'What' },
+        { c: 'Released in Japan in 1986, this Nintendo adventure introduced Link and the land of Hyrule.', a: 'The Legend of Zelda', alt: ['legend of zelda', 'zelda'], w: 'What' },
+        { c: 'This Japanese company created both Mega Man and Street Fighter.', a: 'Capcom', alt: [], w: 'What' },
+        { c: 'Bounty hunter Samus Aran stars in this Nintendo series that began in 1986.', a: 'Metroid', alt: [], w: 'What' },
+        { c: 'Square released the first game in this long-running role-playing series in Japan in 1987.', a: 'Final Fantasy', alt: [], w: 'What' }
+      ] },
+      { t: 'Supply Chain', q: [
+        { c: 'The final leg of a delivery, from a local hub to the customer\'s door.', a: 'the last mile', alt: ['last mile', 'last mile delivery', 'final mile'], w: 'What' },
+        { c: 'In inventory, FIFO stands for this.', a: 'first in, first out', alt: ['first in first out'], w: 'What' },
+        { c: 'In this warehouse practice, goods move from inbound trucks to outbound trucks with little or no time in storage.', a: 'cross-docking', alt: ['cross docking', 'crossdocking', 'cross dock'], w: 'What' },
+        { c: 'Opened in 1914, this Central American waterway links the Atlantic and Pacific oceans.', a: 'the Panama Canal', alt: ['panama canal'], w: 'What' },
+        { c: 'In the shipping term FOB, the B stands for this word.', a: 'Board', alt: ['free on board', 'on board'], w: 'What' }
+      ] },
+      { t: 'Tennessee History & Music', q: [
+        { c: 'This Nashville country music radio show first went on the air in 1925.', a: 'the Grand Ole Opry', alt: ['grand ole opry', 'the opry', 'opry', 'grand old opry'], w: 'What' },
+        { c: 'Nicknamed the Atomic City, this East Tennessee city was built in the 1940s for the Manhattan Project.', a: 'Oak Ridge', alt: [], w: 'What' },
+        { c: 'Created in 1933, this federal agency built dams for flood control and electric power in the region.', a: 'the Tennessee Valley Authority', alt: ['tennessee valley authority', 'tva'], w: 'What' },
+        { c: 'Martin Luther King Jr. was killed in 1968 at this Memphis motel, now part of the National Civil Rights Museum.', a: 'the Lorraine Motel', alt: ['lorraine motel', 'lorraine'], w: 'What' },
+        { c: 'Sam Phillips ran this Memphis studio and label, where Elvis Presley made his first records.', a: 'Sun Studio', alt: ['sun records', 'sun studios', 'sun'], w: 'What' }
+      ] },
+      { t: 'World History', q: [
+        { c: 'Christopher Columbus first reached the Americas in this year.', a: '1492', alt: ['fourteen ninety two'], w: 'What' },
+        { c: 'This barrier dividing a German city fell in November 1989.', a: 'the Berlin Wall', alt: ['berlin wall'], w: 'What' },
+        { c: 'In July 1969 he became the first person to walk on the Moon.', a: 'Neil Armstrong', alt: ['armstrong'], w: 'Who' },
+        { c: 'It is the only one of the Seven Wonders of the Ancient World still largely standing.', a: 'the Great Pyramid of Giza', alt: ['great pyramid', 'pyramid of giza', 'great pyramid of giza', 'pyramids of giza', 'the pyramids'], w: 'What' },
+        { c: 'King John of England agreed to this charter at Runnymede in 1215.', a: 'the Magna Carta', alt: ['magna carta', 'magna charta'], w: 'What' }
+      ] }
+    ] }
+  ],
+  finals: [
+    { t: 'Networks', c: 'In 1969 the first message on this network, sent from UCLA to the Stanford Research Institute, was meant to be "login" but the system crashed after two letters.', a: 'ARPANET', alt: ['arpa net', 'arpanet'], w: 'What' },
+    { t: 'Tennessee', c: 'In 1925 this Rhea County town hosted the trial of teacher John Scopes for teaching evolution.', a: 'Dayton', alt: ['dayton tennessee'], w: 'What' },
+    { t: 'Arcade Classics', c: 'Tomohiro Nishikado designed this 1978 Taito arcade game, in which rows of aliens march steadily down the screen.', a: 'Space Invaders', alt: [], w: 'What' }
+  ]
+};
+if (typeof module !== 'undefined') module.exports = AQ_DATA;
+</script>
+<script>/* Answer & Question - game engine. Original work for Nexus Logistics (Dec 2026).
+   No network calls, no storage. Sound and speech start only after a tap. */
+(function () {
+  'use strict';
+  var W = window, D = document, DATA = W.AQ_DATA;
+  var $ = function (id) { return D.getElementById(id); };
+
+  /* ---------- answer matching ---------- */
+  function norm(s) {
+    s = String(s || '').toLowerCase();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    s = s.replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  var QRE = /^(what|whats|who|whos|where|wheres|when|whens|which|how)( (is|are|was|were|s|re))?( |$)/;
+  function stripQ(s) {
+    var n = norm(s), m = n.match(QRE);
+    var form = !!(m && (m[2] || /^(whats|whos|wheres|whens)$/.test(m[1])));
+    var rest = m ? n.slice(m[0].length) : n;
+    return { form: form, rest: stripArt(rest) };
+  }
+  function stripArt(s) { return s.replace(/^(a|an|the) /, '').trim(); }
+  function lev(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length, prev = [], cur, i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur = [i];
+      for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function judge(input, clue) {
+    var r = stripQ(input), got = r.rest, ok = false;
+    if (got) {
+      var cands = [clue.a].concat(clue.alt || []).map(function (x) { return stripArt(norm(x)); });
+      var g2 = got.replace(/ /g, '');
+      ok = cands.some(function (c) {
+        if (!c) return false;
+        var c2 = c.replace(/ /g, '');
+        if (got === c || g2 === c2) return true;
+        if (c2.length >= 4 && lev(g2, c2) <= Math.floor(c2.length * 0.2)) return true;
+        if (c.length >= 4 && (' ' + got + ' ').indexOf(' ' + c + ' ') >= 0) return true;
+        return false;
+      });
+    }
+    return { correct: ok, form: r.form, said: got };
+  }
+
+  /* ---------- host lines (original) ---------- */
+  var HOST = {
+    open: ['Good evening, and welcome to Answer & Question. Tonight a human challenger takes on W8-SON, a machine that has read a great deal. Let us begin.',
+      'Welcome, one and all. One of you is a person and one of you is a very confident computer. May the better mind win.'],
+    pick: ['The board is yours. Make your choice.', 'Your selection, please.', 'You are in control. Choose a category.'],
+    aiPick: ['W8-SON has the board.', 'Control goes to W8-SON.'],
+    right: ['That is correct.', 'Yes, well done.', 'Exactly right.', 'Correct, and nicely done.'],
+    wrong: ['No, I am sorry, that is not it.', 'I am afraid not.', 'Not quite, I am sorry.'],
+    noForm: ['Correct, but please remember to phrase it as a question next time.'],
+    timeUp: ['Time is up. The answer we wanted was: ', 'No one rang in. We were looking for: '],
+    dd: ['A Daily Double. How much would you like to risk?'],
+    ddAi: ['A Daily Double for W8-SON. Let us see what the machine will wager.'],
+    r2: ['On to the Double Round, where the values double and the scores can swing quickly.'],
+    fin: ['It all comes down to the Final round. Here is the category. Make your wager.'],
+    win: ['Congratulations, a fine game well played.'],
+    lose: ['W8-SON takes it this time. You played with real style; come back for a rematch.'],
+    tie: ['A tie. Remarkable. Thank you both for a splendid game.']
+  };
+  function pickLine(k) { var a = HOST[k]; return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ---------- state ---------- */
+  var DIFF = {
+    easy: { know: 0.5, buzzMin: 1400, buzzMax: 3200, thr: 0.62, dd: 0.25 },
+    medium: { know: 0.68, buzzMin: 800, buzzMax: 2200, thr: 0.55, dd: 0.4 },
+    hard: { know: 0.86, buzzMin: 300, buzzMax: 1300, thr: 0.48, dd: 0.55 }
+  };
+  var S = {};
+  var timers = [];
+  function later(fn, ms) { var t = setTimeout(function () { var i = timers.indexOf(t); if (i < 0) return; timers.splice(i, 1); fn(); }, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; stopTick(); }
+  var tickT = null;
+  function stopTick() { if (tickT) { clearInterval(tickT); tickT = null; } }
+  function relaxed() { return $('aq-relax') && $('aq-relax').checked; }
+  function T(ms) { return relaxed() ? ms * 2 : ms; }
+
+  function newGame() {
+    clearTimers();
+    S = { round: 0, sc: { p: 0, ai: 0 }, control: 'p', used: {}, phase: 'board', cur: null, diff: ($('aq-diff') || {}).value || 'medium', lock: 0, tried: {}, final: null, log: [] };
+    placeDD();
+    renderScores(); renderBoard(); aiMeter(null);
+    host(pickLine('open'));
+    later(function () { host(pickLine('pick')); focusBoard(); }, 600);
+  }
+  function placeDD() {
+    S.dds = {};
+    DATA.rounds.forEach(function (r, ri) {
+      var placed = 0, guard = 0;
+      while (placed < r.dd && guard++ < 100) {
+        var ci = Math.floor(Math.random() * 6), vi = 1 + Math.floor(Math.random() * 4), k = ri + ':' + ci + ':' + vi;
+        if (S.dds[k]) continue;
+        if (placed && Object.keys(S.dds).some(function (x) { var p = x.split(':'); return +p[0] === ri && +p[1] === ci; })) continue;
+        S.dds[k] = 1; placed++;
+      }
+    });
+  }
+
+  /* ---------- UI helpers ---------- */
+  var capT = null;
+  function caption(txt) {
+    if (!$('aq-capon').checked) return;
+    var c = $('aq-cap'); c.textContent = txt; c.hidden = false;
+    clearTimeout(capT); capT = setTimeout(function () { c.hidden = true; }, 3500);
+  }
+  function host(txt) {
+    $('aq-host').textContent = txt;
+    S.log && S.log.push(txt);
+    if ($('aq-speak').checked && W.speechSynthesis && W.SpeechSynthesisUtterance) {
+      try { W.speechSynthesis.cancel(); var u = new W.SpeechSynthesisUtterance(txt); u.rate = 1.02; u.pitch = 0.95; W.speechSynthesis.speak(u); } catch (e) {}
+    }
+  }
+  function money(n) { return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US'); }
+  function renderScores() {
+    $('aq-sp').textContent = money(S.sc.p); $('aq-sai').textContent = money(S.sc.ai);
+    $('aq-sp').classList.toggle('neg', S.sc.p < 0); $('aq-sai').classList.toggle('neg', S.sc.ai < 0);
+    $('aq-pod-p').classList.toggle('ctl', S.control === 'p'); $('aq-pod-ai').classList.toggle('ctl', S.control === 'ai');
+    $('aq-round').textContent = S.round < 2 ? DATA.rounds[S.round].name : 'Final Round';
+  }
+  function key(ri, ci, vi) { return ri + ':' + ci + ':' + vi; }
+  function renderBoard() {
+    var b = $('aq-board'), r = DATA.rounds[S.round];
+    b.innerHTML = ''; b.hidden = false; $('aq-stage').hidden = true;
+    if (!r) return;
+    r.cats.forEach(function (c, ci) {
+      var h = D.createElement('div'); h.className = 'cat'; h.textContent = c.t; h.style.gridColumn = ci + 1; h.style.gridRow = 1; b.appendChild(h);
+    });
+    r.values.forEach(function (v, vi) {
+      r.cats.forEach(function (c, ci) {
+        var k = key(S.round, ci, vi), btn = D.createElement('button');
+        btn.type = 'button'; btn.className = 'tile'; btn.style.gridColumn = ci + 1; btn.style.gridRow = vi + 2;
+        btn.dataset.ci = ci; btn.dataset.vi = vi;
+        if (S.used[k]) { btn.disabled = true; btn.textContent = ''; btn.setAttribute('aria-label', c.t + ', ' + v + ', already played'); }
+        else { btn.textContent = '$' + v; btn.setAttribute('aria-label', c.t + ' for ' + v); }
+        btn.addEventListener('click', function () { if (S.phase === 'board' && S.control === 'p') choose(ci, vi); });
+        b.appendChild(btn);
+      });
+    });
+  }
+  function focusBoard() { var t = D.querySelector('#aq-board .tile:not(:disabled)'); if (t && S.control === 'p' && S.phase === 'board') t.focus(); }
+  function boardNav(e) {
+    var t = e.target; if (!t.classList || !t.classList.contains('tile')) return;
+    var ci = +t.dataset.ci, vi = +t.dataset.vi, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return; e.preventDefault();
+    for (var s = 1; s < 6; s++) {
+      var n = D.querySelector('#aq-board .tile[data-ci="' + (ci + d[0] * s) + '"][data-vi="' + (vi + d[1] * s) + '"]');
+      if (!n) break; if (!n.disabled) { n.focus(); return; }
+    }
+  }
+
+  /* ---------- sound (Web Audio, only after a tap) ---------- */
+  var AC = null;
+  function audio() {
+    if ($('aq-mute').getAttribute('aria-pressed') === 'true') return null;
+    if (!AC) { var C = W.AudioContext || W.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch (e) { return null; } }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(freqs, dur, type, label) {
+    if (label) caption('[' + label + ']');
+    var a = audio(); if (!a) return;
+    var t0 = a.currentTime;
+    freqs.forEach(function (f, i) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + i * dur); g.gain.exponentialRampToValueAtTime(0.18, t0 + i * dur + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (i + 1) * dur);
+      o.connect(g); g.connect(a.destination); o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + 0.05);
+    });
+  }
+  var SFX = {
+    open: function () { tone([880], 0.12, 'sine', 'soft chime: buzzers open'); },
+    buzz: function (who) { tone([330, 440], 0.08, 'square', who + ' rings in'); },
+    right: function () { tone([523, 659, 784], 0.11, 'triangle', 'bright rising notes: correct'); },
+    wrong: function () { tone([220, 196], 0.18, 'sawtooth', 'low buzz: incorrect'); },
+    time: function () { tone([392, 330, 262], 0.16, 'sine', 'three falling notes: time is up'); },
+    dd: function () { tone([440, 554, 659, 880], 0.09, 'triangle', 'sparkle: Daily Double'); },
+    think: function () { tone([294, 370, 440, 370], 0.5, 'sine', 'gentle thinking music'); }
+  };
+
+  /* ---------- AI opponent ---------- */
+  function allAnswers() {
+    var out = [];
+    DATA.rounds.forEach(function (r) { r.cats.forEach(function (c) { c.q.forEach(function (q) { out.push(q.a); }); }); });
+    DATA.finals.forEach(function (f) { out.push(f.a); });
+    return out;
+  }
+  var POOL = allAnswers();
+  function aiThink(clue, tier, ri) {
+    var d = DIFF[S.diff], p = d.know - 0.05 * tier - (ri ? 0.05 : 0) - (ri === 2 ? 0.05 : 0);
+    var knows = Math.random() < Math.max(0.12, p);
+    var others = POOL.filter(function (x) { return x !== clue.a; }).sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+    var guesses;
+    if (knows) {
+      var c1 = 0.62 + Math.random() * 0.36, c2 = Math.random() * (1 - c1) * 0.7, c3 = Math.random() * (1 - c1 - c2) * 0.6;
+      guesses = [{ a: clue.a, c: c1, ok: true }, { a: others[0], c: c2 }, { a: others[1], c: c3 }];
+    } else {
+      var w1 = 0.18 + Math.random() * 0.5, w2 = Math.random() * w1 * 0.8, w3 = Math.random() * w2;
+      var right = Math.random() < 0.5;
+      guesses = [{ a: others[0], c: w1 }, right ? { a: clue.a, c: w2, ok: true } : { a: others[1], c: w2 }, { a: right ? others[1] : clue.a, c: w3, ok: !right }];
+    }
+    guesses.sort(function (a, b) { return b.c - a.c; });
+    return { g: guesses, buzz: guesses[0].c >= d.thr, delay: d.buzzMin + Math.random() * (d.buzzMax - d.buzzMin) };
+  }
+  function aiMeter(th, reveal) {
+    var m = $('aq-meter'); m.innerHTML = '';
+    var cap = $('aq-mcap');
+    if (!th) { cap.textContent = 'W8-SON is waiting.'; return; }
+    if (!reveal) { cap.textContent = 'W8-SON is thinking\u2026'; m.innerHTML = "<div class='bar think' aria-hidden='true'><i></i></div>"; return; }
+    cap.textContent = "W8-SON's top three guesses";
+    var thr = DIFF[S.diff].thr;
+    th.g.forEach(function (x) {
+      var pc = Math.round(x.c * 100), row = D.createElement('div');
+      row.className = 'bar' + (x.c >= thr ? ' hot' : '');
+      row.innerHTML = "<span class='lbl'></span><span class='trk'><i style='width:" + pc + "%'></i></span><span class='pc'>" + pc + '%</span>';
+      row.querySelector('.lbl').textContent = x.a;
+      row.setAttribute('aria-label', x.a + ', ' + pc + ' percent confident');
+      m.appendChild(row);
+    });
+    var t = D.createElement('div'); t.className = 'thr'; t.textContent = 'Rings in at ' + Math.round(thr * 100) + '% or more'; m.appendChild(t);
+  }
+  function aiPhrase(clue, ans) { var w = clue.w || 'What'; return w + ' is ' + ans + '?'; }
+
+  /* ---------- flow ---------- */
+  function remaining() {
+    var r = DATA.rounds[S.round], out = [];
+    r.cats.forEach(function (c, ci) { r.values.forEach(function (v, vi) { if (!S.used[key(S.round, ci, vi)]) out.push([ci, vi]); }); });
+    return out;
+  }
+  function choose(ci, vi) {
+    var r = DATA.rounds[S.round], k = key(S.round, ci, vi);
+    if (S.used[k]) return;
+    S.used[k] = 1;
+    var clue = r.cats[ci].q[vi];
+    S.cur = { clue: clue, cat: r.cats[ci].t, val: r.values[vi], tier: vi, dd: !!S.dds[k], th: null };
+    S.tried = {};
+    $('aq-board').hidden = true; $('aq-stage').hidden = false;
+    $('aq-ccat').textContent = S.cur.cat + ' \u00b7 $' + S.cur.val;
+    $('aq-reveal').textContent = ''; aiMeter(null);
+    setAnswerUI(false);
+    if (S.cur.dd) return dailyDouble();
+    showClue();
+  }
+  function showClue() {
+    var c = S.cur;
+    $('aq-clue').textContent = c.clue.c;
+    $('aq-live').textContent = c.cat + ' for ' + c.val + '. ' + c.clue.c;
+    S.phase = 'reading'; setBuzz(false, 'Reading\u2026');
+    c.th = aiThink(c.clue, c.tier, S.round);
+    aiMeter(c.th, false);
+    if ($('aq-speak').checked) host(c.clue.c);
+    var read = Math.min(4500, 1200 + c.clue.c.length * 28);
+    later(openBuzzers, T(read));
+  }
+  function openBuzzers() {
+    S.phase = 'buzz'; setBuzz(true, 'Ring in! (Space)'); SFX.open();
+    $('aq-buzz').focus();
+    var c = S.cur, win = T(6000);
+    startTimer(win);
+    if (!S.tried.ai && c.th.buzz) later(function () { if (S.phase === 'buzz') ringIn('ai'); }, Math.min(c.th.delay, win - 200));
+    later(function () { if (S.phase === 'buzz') timeUp(); }, win);
+  }
+  function startTimer(ms) {
+    stopTick(); var end = Date.now() + ms, bar = $('aq-tbar'), lab = $('aq-tlab');
+    var f = function () {
+      var left = Math.max(0, end - Date.now());
+      bar.style.width = (left / ms * 100) + '%'; lab.textContent = Math.ceil(left / 1000) + 's';
+      if (!left) stopTick();
+    };
+    f(); tickT = setInterval(f, 100);
+  }
+  function setBuzz(on, txt) { var b = $('aq-buzz'); b.disabled = !on; b.textContent = txt; b.classList.toggle('live', on); }
+  function humanBuzz() {
+    if (S.phase === 'reading') { S.lock = Date.now() + 250; caption('[too early: locked out for a moment]'); return; }
+    if (S.phase !== 'buzz' || S.tried.p || Date.now() < S.lock) return;
+    ringIn('p');
+  }
+  function ringIn(who) {
+    clearTimers(); S.phase = 'answer'; S.tried[who] = 1;
+    SFX.buzz(who === 'p' ? 'You' : 'W8-SON');
+    setBuzz(false, who === 'p' ? 'You rang in' : 'W8-SON rang in');
+    $('aq-pod-' + who).classList.add('rang'); later(function () { $('aq-pod-' + who).classList.remove('rang'); }, 1200);
+    if (who === 'p') { setAnswerUI(true); startTimer(T(12000)); later(function () { if (S.phase === 'answer') submit(true); }, T(12000)); }
+    else later(aiAnswer, 900);
+  }
+  function setAnswerUI(on, label) {
+    var f = $('aq-form'); f.hidden = !on;
+    if (on) { $('aq-albl').textContent = label || 'Your response (phrase it as a question, e.g. "What is ...?")'; var i = $('aq-ans'); i.value = ''; i.focus(); }
+  }
+  function aiAnswer() {
+    var c = S.cur, g = c.th.g[0], say = aiPhrase(c.clue, g.a);
+    aiMeter(c.th, true);
+    host('W8-SON: \u201c' + say + '\u201d');
+    later(function () { resolve('ai', !!g.ok, c.val); }, 1100);
+  }
+  function submit(timeout) {
+    if (S.phase === 'final-answer') return finalSubmit();
+    if (S.phase !== 'answer' && S.phase !== 'dd-answer') return;
+    clearTimers();
+    var txt = $('aq-ans').value, j = judge(txt, S.cur.clue), strict = $('aq-strict').checked;
+    setAnswerUI(false);
+    var ok = j.correct && (!strict || j.form);
+    var val = S.phase === 'dd-answer' ? S.cur.wager : S.cur.val;
+    var isDD = S.phase === 'dd-answer';
+    if (timeout && !txt.trim()) host('Time is up on your response.');
+    else if (j.correct && !j.form) host(strict ? 'The facts are right, but it had to be phrased as a question.' : pickLine('noForm'));
+    resolve('p', ok, val, isDD, j.correct && !j.form && !strict);
+  }
+  function resolve(who, ok, val, isDD, quiet) {
+    var c = S.cur;
+    if (ok) {
+      S.sc[who] += val; S.control = who; SFX.right();
+      if (!quiet) host((who === 'ai' ? 'W8-SON is right. ' : '') + pickLine('right'));
+      reveal(); renderScores(); return later(backToBoard, T(2200));
+    }
+    S.sc[who] -= val; SFX.wrong(); renderScores();
+    host((who === 'ai' ? 'W8-SON, ' : '') + pickLine('wrong'));
+    if (isDD || (S.tried.p && S.tried.ai)) { reveal(); return later(backToBoard, T(2600)); }
+    if (who === 'ai') {
+      later(function () { S.phase = 'buzz'; setBuzz(true, 'Your chance! (Space)'); $('aq-buzz').focus(); startTimer(T(5000)); later(function () { if (S.phase === 'buzz') timeUp(); }, T(5000)); }, 900);
+    } else {
+      var th = c.th; aiMeter(th, false);
+      later(function () {
+        var same = judge($('aq-ans').value, { a: th.g[0].a, alt: [] }).correct;
+        if (th.g[0].c >= DIFF[S.diff].thr * 0.85 && !same) ringIn('ai');
+        else timeUp();
+      }, T(1300));
+    }
+  }
+  function reveal() { var c = S.cur; $('aq-reveal').textContent = 'Correct response: ' + aiPhrase(c.clue, c.clue.a); if (c.th) aiMeter(c.th, true); }
+  function timeUp() {
+    clearTimers(); S.phase = 'done'; setBuzz(false, 'Time'); SFX.time();
+    host(pickLine('timeUp') + S.cur.clue.a + '.'); reveal();
+    later(backToBoard, T(2600));
+  }
+  function backToBoard() {
+    clearTimers(); setAnswerUI(false); $('aq-tbar').style.width = '0';
+    if (!remaining().length) return nextRound();
+    S.phase = 'board'; renderBoard(); renderScores();
+    if (S.control === 'ai') { host(pickLine('aiPick')); later(aiChoose, T(1400)); }
+    else { host(pickLine('pick')); focusBoard(); }
+  }
+  function aiChoose() {
+    var rem = remaining(); if (!rem.length) return nextRound();
+    if (S.diff === 'hard') rem.sort(function (a, b) { return b[1] - a[1]; }), rem = rem.slice(0, Math.max(3, Math.ceil(rem.length / 3)));
+    else if (S.diff === 'easy') rem.sort(function (a, b) { return a[1] - b[1]; }), rem = rem.slice(0, 4);
+    var pick = rem[Math.floor(Math.random() * rem.length)], r = DATA.rounds[S.round];
+    host('W8-SON: \u201c' + r.cats[pick[0]].t + ' for ' + r.values[pick[1]] + ', please.\u201d');
+    later(function () { choose(pick[0], pick[1]); }, T(1300));
+  }
+  function maxWager(who) { return Math.max(S.sc[who], DATA.rounds[S.round].values[4]); }
+  function dailyDouble() {
+    SFX.dd(); S.phase = 'dd';
+    $('aq-clue').textContent = 'DAILY DOUBLE';
+    $('aq-live').textContent = 'Daily Double in ' + S.cur.cat + '.';
+    setBuzz(false, 'Daily Double');
+    if (S.control === 'p') {
+      host(pickLine('dd'));
+      showWager('Daily Double wager, $5 to ' + money(maxWager('p')), 5, maxWager('p'), function (w) {
+        S.cur.wager = w; host('For ' + money(w) + ', here is the clue.');
+        $('aq-clue').textContent = S.cur.clue.c; $('aq-live').textContent = S.cur.clue.c;
+        S.cur.th = aiThink(S.cur.clue, S.cur.tier, S.round);
+        S.phase = 'dd-answer'; setAnswerUI(true); startTimer(T(15000));
+        later(function () { if (S.phase === 'dd-answer') submit(true); }, T(15000));
+      });
+    } else {
+      host(pickLine('ddAi'));
+      var mx = maxWager('ai'), w = Math.max(5, Math.round(mx * DIFF[S.diff].dd * (0.7 + Math.random() * 0.6) / 100) * 100);
+      w = Math.min(w, mx); S.cur.wager = w;
+      later(function () {
+        host('W8-SON wagers ' + money(w) + '.');
+        $('aq-clue').textContent = S.cur.clue.c; $('aq-live').textContent = S.cur.clue.c;
+        S.cur.th = aiThink(S.cur.clue, S.cur.tier, S.round); S.tried.ai = 1; S.tried.p = 1;
+        aiMeter(S.cur.th, false); S.phase = 'answer';
+        later(function () {
+          var g = S.cur.th.g[0]; aiMeter(S.cur.th, true); host('W8-SON: \u201c' + aiPhrase(S.cur.clue, g.a) + '\u201d');
+          later(function () { resolve('ai', !!g.ok, w, true); }, T(1200));
+        }, T(3500));
+      }, T(1600));
+    }
+  }
+  function showWager(label, min, max, done) {
+    var f = $('aq-wform'); f.hidden = false;
+    $('aq-wlbl').textContent = label; var i = $('aq-wager'); i.min = min; i.max = max; i.value = ''; i.focus();
+    $('aq-werr').textContent = '';
+    S.wagerDone = function () {
+      var v = Math.floor(Number(i.value));
+      if (!(v >= min && v <= max)) { $('aq-werr').textContent = 'Enter a whole number from ' + min + ' to ' + max + '.'; i.focus(); return; }
+      f.hidden = true; S.wagerDone = null; done(v);
+    };
+  }
+  function nextRound() {
+    S.round++; S.control = S.sc.p <= S.sc.ai ? 'p' : 'ai';
+    if (S.round < DATA.rounds.length) {
+      host(pickLine('r2')); S.phase = 'board'; renderBoard(); renderScores();
+      if (S.control === 'ai') later(aiChoose, T(2200)); else focusBoard();
+      return;
+    }
+    finalRound();
+  }
+  function finalRound() {
+    S.round = 2; S.phase = 'final'; renderScores();
+    var f = DATA.finals[Math.floor(Math.random() * DATA.finals.length)];
+    S.cur = { clue: f, cat: f.t, val: 0, tier: 4, th: aiThink(f, 4, 2) }; S.final = { p: 0, ai: 0 };
+    $('aq-board').hidden = true; $('aq-stage').hidden = false;
+    $('aq-ccat').textContent = 'Final Round \u00b7 ' + f.t; $('aq-clue').textContent = 'Category: ' + f.t; $('aq-reveal').textContent = '';
+    $('aq-live').textContent = 'Final round. The category is ' + f.t + '.'; aiMeter(null); setBuzz(false, 'Final');
+    host(pickLine('fin'));
+    var a = S.sc.ai, p = S.sc.p, aw = 0;
+    if (a > 0) { if (a > 2 * p) aw = Math.min(a - 2 * p - 1, Math.round(a * 0.1)); else if (a >= p) aw = Math.min(a, 2 * p - a + 100); else aw = a; }
+    S.final.ai = Math.max(0, aw);
+    var go = function () {
+      $('aq-clue').textContent = f.c; $('aq-live').textContent = 'Final clue: ' + f.c;
+      S.phase = 'final-answer'; setAnswerUI(S.sc.p > 0, 'Final response (as a question)'); SFX.think();
+      aiMeter(S.cur.th, false); startTimer(T(30000));
+      later(finalSubmit, T(S.sc.p > 0 ? 30000 : 4000));
+    };
+    if (p > 0) showWager('Final wager, $0 to ' + money(p), 0, p, function (w) { S.final.p = w; go(); });
+    else { host('With no positive score, you sit this one out, but stay for the reveal.'); later(go, T(1500)); }
+  }
+  function finalSubmit() {
+    if (S.phase !== 'final-answer') return;
+    clearTimers(); S.phase = 'over';
+    var f = S.cur.clue, txt = $('aq-ans').value, j = judge(txt, f), strict = $('aq-strict').checked;
+    setAnswerUI(false);
+    var pOk = j.correct && (!strict || j.form), g = S.cur.th.g[0], aOk = !!g.ok;
+    var lines = [];
+    if (S.sc.p > 0) { lines.push('You wrote \u201c' + (txt.trim() || '(nothing)') + '\u201d and wagered ' + money(S.final.p) + '.'); S.sc.p += pOk ? S.final.p : -S.final.p; }
+    if (S.sc.ai > 0) { lines.push('W8-SON wrote \u201c' + aiPhrase(f, g.a) + '\u201d and wagered ' + money(S.final.ai) + '.'); S.sc.ai += aOk ? S.final.ai : -S.final.ai; }
+    aiMeter(S.cur.th, true); reveal(); renderScores();
+    var end = S.sc.p > S.sc.ai ? 'win' : S.sc.p < S.sc.ai ? 'lose' : 'tie';
+    host(lines.join(' ') + ' ' + pickLine(end));
+    (end === 'win' ? SFX.right : SFX.time)();
+    $('aq-again').hidden = false; $('aq-again').focus();
+  }
+
+  /* ---------- wiring ---------- */
+  function wire() {
+    $('aq-start').addEventListener('click', function () { $('aq-intro').hidden = true; $('aq-game').hidden = false; $('aq-again').hidden = true; audio(); newGame(); });
+    $('aq-again').addEventListener('click', function () { $('aq-again').hidden = true; newGame(); });
+    $('aq-buzz').addEventListener('click', humanBuzz);
+    $('aq-form').addEventListener('submit', function (e) { e.preventDefault(); submit(false); });
+    $('aq-wform').addEventListener('submit', function (e) { e.preventDefault(); if (S.wagerDone) S.wagerDone(); });
+    $('aq-board').addEventListener('keydown', boardNav);
+    $('aq-mute').addEventListener('click', function () {
+      var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on ? 'true' : 'false');
+      this.textContent = on ? '\uD83D\uDD07 Sound off' : '\uD83D\uDD0A Sound on';
+      if (on && AC) AC.suspend(); if (on && W.speechSynthesis) W.speechSynthesis.cancel();
+    });
+    $('aq-speak').addEventListener('change', function () { if (!this.checked && W.speechSynthesis) W.speechSynthesis.cancel(); });
+    $('aq-diff').addEventListener('change', function () { if (S.diff) S.diff = this.value; });
+    D.addEventListener('keydown', function (e) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      if ((e.key === ' ' || e.code === 'Space') && tag !== 'input' && tag !== 'select' && tag !== 'textarea' && !$('aq-game').hidden) {
+        if (S.phase === 'buzz' || S.phase === 'reading') { e.preventDefault(); humanBuzz(); }
+      }
+    });
+  }
+  W.AQ = { norm: norm, stripQ: stripQ, judge: judge, lev: lev, state: function () { return S; }, newGame: newGame, choose: choose, submit: submit, humanBuzz: humanBuzz, aiThink: aiThink, HOST: HOST, DIFF: DIFF, clearTimers: clearTimers };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', wire); else wire();
+})();
+</script>
+</body>
+</html>
