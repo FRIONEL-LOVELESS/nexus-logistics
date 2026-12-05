@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godot Impact VFX Pack</title>
+<link rel="canonical" href="https://frionel-loveless.github.io/nexus-logistics/godot-vfx/">
+<style>:root{--bg:#07060d;--panel:#151226;--border:#2d254d;--gold:#d4af37;--violet:#9d4edd;--cyan:#38bdf8;--ivory:#f1effa;--silver:#a8a2c4;--ash:#8d86ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--cyan)}a:hover{color:var(--gold)}a:focus-visible,pre:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}header{padding-top:36px}
+h1{font-size:1.8rem;color:var(--gold);margin:0 0 6px}h2{font-size:1.1rem;margin:0}
+.tag{color:var(--silver);margin:0 0 10px}.note{border:1px dashed var(--border);border-radius:8px;padding:10px 14px;color:var(--silver);font-size:.92rem}
+.dl{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border-radius:8px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600;min-height:44px;line-height:28px}
+.dl:hover{color:#fff;filter:brightness(1.15)}
+nav ol{margin:8px 0 0;padding-left:22px}nav li{margin:2px 0}
+section{margin:26px 0;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.fh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border)}
+.fh small{color:var(--silver)}.badge{font:12px ui-monospace,monospace;color:var(--cyan);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+.desc{padding:8px 14px 0;color:var(--silver);font-size:.92rem;margin:0}
+pre{margin:0;padding:14px;overflow:auto;max-height:70vh;font:13px/1.5 ui-monospace,"JetBrains Mono",Consolas,monospace;tab-size:4;white-space:pre}
+.t-com{color:#8d86ad;font-style:italic}.t-kw{color:#c792ea}.t-bi{color:#82aaff}.t-fn{color:#ffcb6b}.t-str{color:#c3e88d}.t-num{color:#f78c6c}.t-pre{color:#89ddff}.t-ann{color:#ff9cac}.t-sec{color:#d4af37}.t-key{color:#82aaff}
+footer{padding:30px 20px 40px;color:var(--ash);font-size:.85rem}</style>
+</head>
+<body>
+<header>
+<h1>Godot Impact VFX Pack</h1>
+<p class="tag">Godot 4 impact effects pack by Jonathan M. Kelly (Nexus Logistics): energy arcs, a barrier shield, an explosion fireball, a controller script and a starter scene. Every file is shown below exactly as it ships in the zip.</p><p class="note">To use it: download the zip, unzip it into your Godot 4 project folder, then open <code>scenes/ImpactBurst3D.tscn</code> and call <code>trigger_impact()</code> on its root node.</p>
+<div><a class="dl" href="Godot_Impact_VFX_Pack_Gundam_Style.zip" download>Download the original zip (4 KB)</a></div>
+<nav aria-label="Files"><ol><li><a href="#f0">README.txt</a> <small>(Read me)</small></li><li><a href="#f1">shaders/impact_energy_arc.gdshader</a> <small>(Godot shader · canvas_item)</small></li><li><a href="#f2">shaders/energy_barrier_shield.gdshader</a> <small>(Godot shader · spatial)</small></li><li><a href="#f3">shaders/explosion_fireball.gdshader</a> <small>(Godot shader · spatial)</small></li><li><a href="#f4">scripts/impact_vfx_controller.gd</a> <small>(GDScript)</small></li><li><a href="#f5">scenes/ImpactBurst3D.tscn</a> <small>(Godot scene)</small></li></ol></nav>
+</header>
+<main>
+<section id="f0" aria-labelledby="h0"><div class="fh"><h2 id="h0">README.txt</h2><span><span class="badge">Read me</span> <small>10 lines</small></span></div><pre tabindex="0" aria-label="README.txt, read-only source"><code># GODOT IMPACT VFX STARTER PACK (GUNDAM-INSPIRED ENERGY, BARRIER &amp; EXPLOSION)
+
+This ZIP contains ready-to-drop Godot files (`.gdshader`, `.gd`, and `.tscn`) so you can assemble impact bursts, directional beam/slash streaks, fiery explosions, and energy shield ripples directly inside Godot.
+
+### Contents
+1. `shaders/impact_energy_arc.gdshader` — Branching electric/energy arc &amp; core glow shader (CanvasItem / 2D or sprite/quad).
+2. `shaders/energy_barrier_shield.gdshader` — Translucent blue barrier/shield shader with Fresnel rim glow and animated grid/scan lines (Spatial / 3D).
+3. `shaders/explosion_fireball.gdshader` — Fiery orange/gold explosion &amp; impact flash shader with HDR emissive boost (Spatial / 3D).
+4. `scripts/impact_vfx_controller.gd` — GDScript controller for triggering burst scale, hit-stop/flash timing, and shader intensity pulses.
+5. `scenes/ImpactBurst3D.tscn` — Starter Godot 3D scene wiring a `GPUParticles3D` burst, barrier mesh, and controller script.</code></pre></section>
+<section id="f1" aria-labelledby="h1"><div class="fh"><h2 id="h1">shaders/impact_energy_arc.gdshader</h2><span><span class="badge">Godot shader · canvas_item</span> <small>59 lines</small></span></div><p class="desc">Branching energy arc with a bright core (2D sprite or quad).</p><pre tabindex="0" aria-label="shaders/impact_energy_arc.gdshader, read-only source"><code><span class="t-kw">shader_type</span> canvas_item;
+<span class="t-kw">render_mode</span> <span class="t-bi">blend_add</span>, <span class="t-bi">unshaded</span>;
+
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> core_color : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.85</span>, <span class="t-num">0.96</span>, <span class="t-num">1.0</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> mid_color : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.15</span>, <span class="t-num">0.55</span>, <span class="t-num">1.0</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> outer_color : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.45</span>, <span class="t-num">0.15</span>, <span class="t-num">0.95</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> intensity : <span class="t-bi">hint_range</span>(<span class="t-num">0.0</span>, <span class="t-num">5.0</span>) = <span class="t-num">2.4</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> speed : <span class="t-bi">hint_range</span>(<span class="t-num">0.0</span>, <span class="t-num">10.0</span>) = <span class="t-num">3.5</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> branch_scale : <span class="t-bi">hint_range</span>(<span class="t-num">1.0</span>, <span class="t-num">20.0</span>) = <span class="t-num">7.0</span>;
+
+<span class="t-kw">float</span> <span class="t-fn">hash21</span>(<span class="t-kw">vec2</span> p) {
+	p = <span class="t-bi">fract</span>(p * <span class="t-kw">vec2</span>(<span class="t-num">123.34</span>, <span class="t-num">456.21</span>));
+	p += <span class="t-bi">dot</span>(p, p + <span class="t-num">45.32</span>);
+	<span class="t-kw">return</span> <span class="t-bi">fract</span>(p.x * p.y);
+}
+
+<span class="t-kw">float</span> <span class="t-fn">noise2d</span>(<span class="t-kw">vec2</span> p) {
+	<span class="t-kw">vec2</span> i = <span class="t-bi">floor</span>(p);
+	<span class="t-kw">vec2</span> f = <span class="t-bi">fract</span>(p);
+	f = f * f * (<span class="t-num">3.0</span> - <span class="t-num">2.0</span> * f);
+	<span class="t-kw">float</span> a = <span class="t-fn">hash21</span>(i);
+	<span class="t-kw">float</span> b = <span class="t-fn">hash21</span>(i + <span class="t-kw">vec2</span>(<span class="t-num">1.0</span>, <span class="t-num">0.0</span>));
+	<span class="t-kw">float</span> c = <span class="t-fn">hash21</span>(i + <span class="t-kw">vec2</span>(<span class="t-num">0.0</span>, <span class="t-num">1.0</span>));
+	<span class="t-kw">float</span> d = <span class="t-fn">hash21</span>(i + <span class="t-kw">vec2</span>(<span class="t-num">1.0</span>, <span class="t-num">1.0</span>));
+	<span class="t-kw">return</span> <span class="t-bi">mix</span>(<span class="t-bi">mix</span>(a, b, f.x), <span class="t-bi">mix</span>(c, d, f.x), f.y);
+}
+
+<span class="t-kw">float</span> <span class="t-fn">ridged_fbm</span>(<span class="t-kw">vec2</span> p) {
+	<span class="t-kw">float</span> sum = <span class="t-num">0.0</span>;
+	<span class="t-kw">float</span> amp = <span class="t-num">0.5</span>;
+	<span class="t-kw">float</span> freq = <span class="t-num">1.0</span>;
+	<span class="t-kw">for</span> (<span class="t-kw">int</span> i = <span class="t-num">0</span>; i &lt; <span class="t-num">4</span>; i++) {
+		<span class="t-kw">float</span> n = <span class="t-num">1.0</span> - <span class="t-bi">abs</span>(<span class="t-fn">noise2d</span>(p * freq) * <span class="t-num">2.0</span> - <span class="t-num">1.0</span>);
+		sum += n * n * amp;
+		freq *= <span class="t-num">2.1</span>;
+		amp *= <span class="t-num">0.5</span>;
+	}
+	<span class="t-kw">return</span> sum;
+}
+
+<span class="t-kw">void</span> <span class="t-fn">fragment</span>() {
+	<span class="t-kw">vec2</span> centered = (<span class="t-bi">UV</span> - <span class="t-num">0.5</span>) * <span class="t-num">2.0</span>;
+	<span class="t-kw">float</span> radial = <span class="t-bi">length</span>(centered);
+	<span class="t-kw">float</span> falloff = <span class="t-bi">clamp</span>(<span class="t-num">1.0</span> - <span class="t-bi">smoothstep</span>(<span class="t-num">0.15</span>, <span class="t-num">1.0</span>, radial), <span class="t-num">0.0</span>, <span class="t-num">1.0</span>);
+
+	<span class="t-kw">float</span> t = <span class="t-bi">TIME</span> * speed;
+	<span class="t-kw">vec2</span> warp = <span class="t-kw">vec2</span>(
+		<span class="t-fn">noise2d</span>(<span class="t-bi">UV</span> * branch_scale * <span class="t-num">0.5</span> + <span class="t-kw">vec2</span>(<span class="t-num">0.0</span>, -t)),
+		<span class="t-fn">noise2d</span>(<span class="t-bi">UV</span> * branch_scale * <span class="t-num">0.5</span> + <span class="t-kw">vec2</span>(t, <span class="t-num">0.0</span>))
+	) - <span class="t-num">0.5</span>;
+
+	<span class="t-kw">float</span> ridge = <span class="t-fn">ridged_fbm</span>((<span class="t-bi">UV</span> + warp * <span class="t-num">0.18</span>) * branch_scale - <span class="t-kw">vec2</span>(<span class="t-num">0.0</span>, t * <span class="t-num">0.7</span>));
+	<span class="t-kw">float</span> arc_mask = <span class="t-bi">smoothstep</span>(<span class="t-num">0.55</span>, <span class="t-num">0.95</span>, ridge) * falloff;
+
+	<span class="t-kw">vec3</span> col = <span class="t-bi">mix</span>(outer_color.rgb, mid_color.rgb, <span class="t-bi">smoothstep</span>(<span class="t-num">0.1</span>, <span class="t-num">0.65</span>, arc_mask));
+	col = <span class="t-bi">mix</span>(col, core_color.rgb * <span class="t-num">1.8</span>, <span class="t-bi">smoothstep</span>(<span class="t-num">0.65</span>, <span class="t-num">0.98</span>, arc_mask));
+
+	<span class="t-bi">COLOR</span> = <span class="t-kw">vec4</span>(col * intensity, <span class="t-bi">clamp</span>(arc_mask * intensity, <span class="t-num">0.0</span>, <span class="t-num">1.0</span>));
+}</code></pre></section>
+<section id="f2" aria-labelledby="h2"><div class="fh"><h2 id="h2">shaders/energy_barrier_shield.gdshader</h2><span><span class="badge">Godot shader · spatial</span> <small>28 lines</small></span></div><p class="desc">Translucent barrier with a Fresnel rim and scan lines (3D).</p><pre tabindex="0" aria-label="shaders/energy_barrier_shield.gdshader, read-only source"><code><span class="t-kw">shader_type</span> spatial;
+<span class="t-kw">render_mode</span> <span class="t-bi">blend_add</span>, depth_draw_never, <span class="t-bi">cull_disabled</span>, <span class="t-bi">unshaded</span>;
+
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> shield_color : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.18</span>, <span class="t-num">0.68</span>, <span class="t-num">1.0</span>, <span class="t-num">0.55</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> rim_color : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.65</span>, <span class="t-num">0.92</span>, <span class="t-num">1.0</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> fresnel_power : <span class="t-bi">hint_range</span>(<span class="t-num">0.5</span>, <span class="t-num">8.0</span>) = <span class="t-num">2.8</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> grid_density : <span class="t-bi">hint_range</span>(<span class="t-num">1.0</span>, <span class="t-num">40.0</span>) = <span class="t-num">12.0</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> pulse_speed : <span class="t-bi">hint_range</span>(<span class="t-num">0.0</span>, <span class="t-num">10.0</span>) = <span class="t-num">2.5</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> hit_pulse : <span class="t-bi">hint_range</span>(<span class="t-num">0.0</span>, <span class="t-num">3.0</span>) = <span class="t-num">0.0</span>;
+
+<span class="t-kw">void</span> <span class="t-fn">fragment</span>() {
+	<span class="t-kw">vec3</span> n = <span class="t-bi">normalize</span>(<span class="t-bi">NORMAL</span>);
+	<span class="t-kw">vec3</span> v = <span class="t-bi">normalize</span>(<span class="t-bi">VIEW</span>);
+	<span class="t-kw">float</span> ndotv = <span class="t-bi">clamp</span>(<span class="t-bi">abs</span>(<span class="t-bi">dot</span>(n, v)), <span class="t-num">0.0</span>, <span class="t-num">1.0</span>);
+	<span class="t-kw">float</span> fresnel = <span class="t-bi">pow</span>(<span class="t-num">1.0</span> - ndotv, fresnel_power);
+
+	<span class="t-kw">vec2</span> grid_uv = <span class="t-bi">UV</span> * grid_density;
+	<span class="t-kw">float</span> line_x = <span class="t-bi">smoothstep</span>(<span class="t-num">0.88</span>, <span class="t-num">0.98</span>, <span class="t-bi">abs</span>(<span class="t-bi">sin</span>(grid_uv.x * <span class="t-num">3.14159</span>)));
+	<span class="t-kw">float</span> line_y = <span class="t-bi">smoothstep</span>(<span class="t-num">0.88</span>, <span class="t-num">0.98</span>, <span class="t-bi">abs</span>(<span class="t-bi">sin</span>(grid_uv.y * <span class="t-num">3.14159</span>)));
+	<span class="t-kw">float</span> scan = <span class="t-num">0.5</span> + <span class="t-num">0.5</span> * <span class="t-bi">sin</span>(<span class="t-bi">UV</span>.y * <span class="t-num">28.0</span> - <span class="t-bi">TIME</span> * pulse_speed * <span class="t-num">4.0</span>);
+	<span class="t-kw">float</span> grid = <span class="t-bi">max</span>(line_x, line_y) * <span class="t-num">0.45</span> + scan * <span class="t-num">0.15</span>;
+
+	<span class="t-kw">float</span> strength = <span class="t-bi">clamp</span>(fresnel * <span class="t-num">1.4</span> + grid + hit_pulse * <span class="t-num">0.6</span>, <span class="t-num">0.0</span>, <span class="t-num">2.5</span>);
+	<span class="t-kw">vec3</span> final_col = <span class="t-bi">mix</span>(shield_color.rgb, rim_color.rgb * <span class="t-num">1.6</span>, <span class="t-bi">clamp</span>(fresnel + hit_pulse * <span class="t-num">0.4</span>, <span class="t-num">0.0</span>, <span class="t-num">1.0</span>));
+
+	<span class="t-bi">ALBEDO</span> = final_col * strength;
+	<span class="t-bi">ALPHA</span> = <span class="t-bi">clamp</span>(shield_color.a * strength, <span class="t-num">0.0</span>, <span class="t-num">0.92</span>);
+}</code></pre></section>
+<section id="f3" aria-labelledby="h3"><div class="fh"><h2 id="h3">shaders/explosion_fireball.gdshader</h2><span><span class="badge">Godot shader · spatial</span> <small>40 lines</small></span></div><p class="desc">Orange and gold fireball with an emissive flash (3D).</p><pre tabindex="0" aria-label="shaders/explosion_fireball.gdshader, read-only source"><code><span class="t-kw">shader_type</span> spatial;
+<span class="t-kw">render_mode</span> <span class="t-bi">blend_add</span>, depth_draw_never, <span class="t-bi">unshaded</span>;
+
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> hot_core : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">1.0</span>, <span class="t-num">0.95</span>, <span class="t-num">0.7</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> mid_flame : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">1.0</span>, <span class="t-num">0.42</span>, <span class="t-num">0.05</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">vec4</span> outer_ember : <span class="t-bi">source_color</span> = <span class="t-kw">vec4</span>(<span class="t-num">0.85</span>, <span class="t-num">0.12</span>, <span class="t-num">0.02</span>, <span class="t-num">1.0</span>);
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> emission_boost : <span class="t-bi">hint_range</span>(<span class="t-num">0.5</span>, <span class="t-num">6.0</span>) = <span class="t-num">2.6</span>;
+<span class="t-kw">uniform</span> <span class="t-kw">float</span> flare_progress : <span class="t-bi">hint_range</span>(<span class="t-num">0.0</span>, <span class="t-num">1.0</span>) = <span class="t-num">0.4</span>;
+
+<span class="t-kw">float</span> <span class="t-fn">hash31</span>(<span class="t-kw">vec3</span> p) {
+	p = <span class="t-bi">fract</span>(p * <span class="t-num">0.1031</span>);
+	p += <span class="t-bi">dot</span>(p, p.yzx + <span class="t-num">33.33</span>);
+	<span class="t-kw">return</span> <span class="t-bi">fract</span>((p.x + p.y) * p.z);
+}
+
+<span class="t-kw">float</span> <span class="t-fn">noise3d</span>(<span class="t-kw">vec3</span> x) {
+	<span class="t-kw">vec3</span> i = <span class="t-bi">floor</span>(x);
+	<span class="t-kw">vec3</span> f = <span class="t-bi">fract</span>(x);
+	f = f * f * (<span class="t-num">3.0</span> - <span class="t-num">2.0</span> * f);
+	<span class="t-kw">return</span> <span class="t-bi">mix</span>(
+		<span class="t-bi">mix</span>(<span class="t-bi">mix</span>(<span class="t-fn">hash31</span>(i), <span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">1</span>, <span class="t-num">0</span>, <span class="t-num">0</span>)), f.x),
+			<span class="t-bi">mix</span>(<span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">0</span>, <span class="t-num">1</span>, <span class="t-num">0</span>)), <span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">1</span>, <span class="t-num">1</span>, <span class="t-num">0</span>)), f.x), f.y),
+		<span class="t-bi">mix</span>(<span class="t-bi">mix</span>(<span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">0</span>, <span class="t-num">0</span>, <span class="t-num">1</span>)), <span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">1</span>, <span class="t-num">0</span>, <span class="t-num">1</span>)), f.x),
+			<span class="t-bi">mix</span>(<span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">0</span>, <span class="t-num">1</span>, <span class="t-num">1</span>)), <span class="t-fn">hash31</span>(i + <span class="t-kw">vec3</span>(<span class="t-num">1</span>, <span class="t-num">1</span>, <span class="t-num">1</span>)), f.x), f.y),
+		f.z
+	);
+}
+
+<span class="t-kw">void</span> <span class="t-fn">fragment</span>() {
+	<span class="t-kw">vec2</span> centered = (<span class="t-bi">UV</span> - <span class="t-num">0.5</span>) * <span class="t-num">2.0</span>;
+	<span class="t-kw">float</span> dist = <span class="t-bi">length</span>(centered);
+	<span class="t-kw">float</span> n = <span class="t-fn">noise3d</span>(<span class="t-kw">vec3</span>(<span class="t-bi">UV</span> * <span class="t-num">6.0</span>, <span class="t-bi">TIME</span> * <span class="t-num">4.5</span>));
+	<span class="t-kw">float</span> mask = <span class="t-bi">clamp</span>((<span class="t-num">1.0</span> - dist + (n - <span class="t-num">0.5</span>) * <span class="t-num">0.65</span>) * (<span class="t-num">1.0</span> - flare_progress * <span class="t-num">0.45</span>), <span class="t-num">0.0</span>, <span class="t-num">1.0</span>);
+
+	<span class="t-kw">vec3</span> col = <span class="t-bi">mix</span>(outer_ember.rgb, mid_flame.rgb, <span class="t-bi">smoothstep</span>(<span class="t-num">0.15</span>, <span class="t-num">0.6</span>, mask));
+	col = <span class="t-bi">mix</span>(col, hot_core.rgb, <span class="t-bi">smoothstep</span>(<span class="t-num">0.6</span>, <span class="t-num">0.92</span>, mask));
+
+	<span class="t-bi">ALBEDO</span> = col * emission_boost;
+	<span class="t-bi">ALPHA</span> = <span class="t-bi">smoothstep</span>(<span class="t-num">0.08</span>, <span class="t-num">0.75</span>, mask);
+}</code></pre></section>
+<section id="f4" aria-labelledby="h4"><div class="fh"><h2 id="h4">scripts/impact_vfx_controller.gd</h2><span><span class="badge">GDScript</span> <small>43 lines</small></span></div><p class="desc">Triggers the burst: scale pulse, particles restart, shield hit pulse.</p><pre tabindex="0" aria-label="scripts/impact_vfx_controller.gd, read-only source"><code><span class="t-kw">extends</span> <span class="t-bi">Node3D</span>
+<span class="t-kw">class_name</span> ImpactVFXController
+
+<span class="t-ann">@export</span> <span class="t-kw">var</span> burst_particles: <span class="t-bi">GPUParticles3D</span>
+<span class="t-ann">@export</span> <span class="t-kw">var</span> barrier_mesh: <span class="t-bi">MeshInstance3D</span>
+<span class="t-ann">@export</span> <span class="t-kw">var</span> burst_duration: <span class="t-bi">float</span> = <span class="t-num">0.35</span>
+<span class="t-ann">@export</span> <span class="t-kw">var</span> peak_scale: <span class="t-bi">float</span> = <span class="t-num">1.65</span>
+
+<span class="t-kw">var</span> _timer: <span class="t-bi">float</span> = <span class="t-num">0.0</span>
+<span class="t-kw">var</span> _active: <span class="t-bi">bool</span> = <span class="t-kw">false</span>
+
+<span class="t-kw">func</span> <span class="t-fn">trigger_impact</span>(world_pos: <span class="t-bi">Vector3</span> = global_position, scale_multiplier: <span class="t-bi">float</span> = <span class="t-num">1.0</span>) -&gt; void:
+	global_position = world_pos
+	_active = <span class="t-kw">true</span>
+	_timer = burst_duration
+	scale = <span class="t-bi">Vector3</span>.ONE * <span class="t-num">0.35</span> * scale_multiplier
+	visible = <span class="t-kw">true</span>
+
+	<span class="t-kw">if</span> burst_particles:
+		burst_particles.<span class="t-fn">restart</span>()
+		burst_particles.emitting = <span class="t-kw">true</span>
+
+	<span class="t-kw">if</span> barrier_mesh <span class="t-kw">and</span> barrier_mesh.material_override <span class="t-kw">is</span> <span class="t-bi">ShaderMaterial</span>:
+		<span class="t-kw">var</span> mat := barrier_mesh.material_override <span class="t-kw">as</span> <span class="t-bi">ShaderMaterial</span>
+		mat.<span class="t-fn">set_shader_parameter</span>(<span class="t-str">&quot;hit_pulse&quot;</span>, <span class="t-num">1.8</span>)
+
+<span class="t-kw">func</span> <span class="t-fn">_process</span>(delta: <span class="t-bi">float</span>) -&gt; void:
+	<span class="t-kw">if</span> <span class="t-kw">not</span> _active:
+		<span class="t-kw">return</span>
+
+	_timer -= delta
+	<span class="t-kw">var</span> t := <span class="t-bi">clamp</span>(<span class="t-num">1.0</span> - (_timer / burst_duration), <span class="t-num">0.0</span>, <span class="t-num">1.0</span>)
+	<span class="t-kw">var</span> current_scale := <span class="t-bi">lerp</span>(<span class="t-num">0.35</span>, peak_scale, <span class="t-bi">sin</span>(t * <span class="t-bi">PI</span>))
+	scale = <span class="t-bi">Vector3</span>.ONE * current_scale
+
+	<span class="t-kw">if</span> barrier_mesh <span class="t-kw">and</span> barrier_mesh.material_override <span class="t-kw">is</span> <span class="t-bi">ShaderMaterial</span>:
+		<span class="t-kw">var</span> mat := barrier_mesh.material_override <span class="t-kw">as</span> <span class="t-bi">ShaderMaterial</span>
+		<span class="t-kw">var</span> current_pulse: <span class="t-bi">float</span> = mat.<span class="t-fn">get_shader_parameter</span>(<span class="t-str">&quot;hit_pulse&quot;</span>)
+		mat.<span class="t-fn">set_shader_parameter</span>(<span class="t-str">&quot;hit_pulse&quot;</span>, <span class="t-bi">max</span>(<span class="t-num">0.0</span>, current_pulse - delta * <span class="t-num">6.0</span>))
+
+	<span class="t-kw">if</span> _timer &lt;= <span class="t-num">0.0</span>:
+		_active = <span class="t-kw">false</span>
+		scale = <span class="t-bi">Vector3</span>.ONE</code></pre></section>
+<section id="f5" aria-labelledby="h5"><div class="fh"><h2 id="h5">scenes/ImpactBurst3D.tscn</h2><span><span class="badge">Godot scene</span> <small>44 lines</small></span></div><p class="desc">Starter 3D scene wiring the particles, barrier plane and controller.</p><pre tabindex="0" aria-label="scenes/ImpactBurst3D.tscn, read-only source"><code><span class="t-sec">[gd_scene load_steps=6 format=3]</span>
+
+<span class="t-sec">[ext_resource type=&quot;Script&quot; path=&quot;res://scripts/impact_vfx_controller.gd&quot; id=&quot;1_ctrl&quot;]</span>
+<span class="t-sec">[ext_resource type=&quot;Shader&quot; path=&quot;res://shaders/energy_barrier_shield.gdshader&quot; id=&quot;2_shld&quot;]</span>
+
+<span class="t-sec">[sub_resource type=&quot;ShaderMaterial&quot; id=&quot;ShaderMaterial_shield&quot;]</span>
+<span class="t-key">shader</span> = <span class="t-fn">ExtResource</span>(<span class="t-str">&quot;2_shld&quot;</span>)
+<span class="t-key">shader_parameter/shield_color</span> = <span class="t-fn">Color</span>(<span class="t-num">0.18</span>, <span class="t-num">0.68</span>, <span class="t-num">1</span>, <span class="t-num">0.55</span>)
+<span class="t-key">shader_parameter/rim_color</span> = <span class="t-fn">Color</span>(<span class="t-num">0.65</span>, <span class="t-num">0.92</span>, <span class="t-num">1</span>, <span class="t-num">1</span>)
+<span class="t-key">shader_parameter/fresnel_power</span> = <span class="t-num">2.8</span>
+<span class="t-key">shader_parameter/grid_density</span> = <span class="t-num">12.0</span>
+<span class="t-key">shader_parameter/pulse_speed</span> = <span class="t-num">2.5</span>
+<span class="t-key">shader_parameter/hit_pulse</span> = <span class="t-num">0.0</span>
+
+<span class="t-sec">[sub_resource type=&quot;QuadMesh&quot; id=&quot;QuadMesh_barrier&quot;]</span>
+<span class="t-key">size</span> = <span class="t-fn">Vector2</span>(<span class="t-num">3.5</span>, <span class="t-num">2.2</span>)
+
+<span class="t-sec">[sub_resource type=&quot;ParticleProcessMaterial&quot; id=&quot;ParticleProcessMaterial_burst&quot;]</span>
+<span class="t-key">emission_shape</span> = <span class="t-num">1</span>
+<span class="t-key">emission_sphere_radius</span> = <span class="t-num">0.4</span>
+<span class="t-key">direction</span> = <span class="t-fn">Vector3</span>(<span class="t-num">0</span>, <span class="t-num">1</span>, <span class="t-num">0</span>)
+<span class="t-key">spread</span> = <span class="t-num">180.0</span>
+<span class="t-key">initial_velocity_min</span> = <span class="t-num">4.0</span>
+<span class="t-key">initial_velocity_max</span> = <span class="t-num">11.0</span>
+<span class="t-key">gravity</span> = <span class="t-fn">Vector3</span>(<span class="t-num">0</span>, -<span class="t-num">4.5</span>, <span class="t-num">0</span>)
+<span class="t-key">scale_min</span> = <span class="t-num">0.25</span>
+<span class="t-key">scale_max</span> = <span class="t-num">0.75</span>
+
+<span class="t-sec">[node name=&quot;ImpactBurst3D&quot; type=&quot;Node3D&quot; node_paths=PackedStringArray(&quot;burst_particles&quot;, &quot;barrier_mesh&quot;)]</span>
+<span class="t-key">script</span> = <span class="t-fn">ExtResource</span>(<span class="t-str">&quot;1_ctrl&quot;</span>)
+<span class="t-key">burst_particles</span> = <span class="t-fn">NodePath</span>(<span class="t-str">&quot;GPUParticles3D&quot;</span>)
+<span class="t-key">barrier_mesh</span> = <span class="t-fn">NodePath</span>(<span class="t-str">&quot;BarrierPlane&quot;</span>)
+
+<span class="t-sec">[node name=&quot;BarrierPlane&quot; type=&quot;MeshInstance3D&quot; parent=&quot;.&quot;]</span>
+<span class="t-key">material_override</span> = <span class="t-fn">SubResource</span>(<span class="t-str">&quot;ShaderMaterial_shield&quot;</span>)
+<span class="t-key">mesh</span> = <span class="t-fn">SubResource</span>(<span class="t-str">&quot;QuadMesh_barrier&quot;</span>)
+
+<span class="t-sec">[node name=&quot;GPUParticles3D&quot; type=&quot;GPUParticles3D&quot; parent=&quot;.&quot;]</span>
+<span class="t-key">emitting</span> = false
+<span class="t-key">amount</span> = <span class="t-num">48</span>
+<span class="t-key">lifetime</span> = <span class="t-num">0.45</span>
+<span class="t-key">one_shot</span> = true
+<span class="t-key">explosiveness</span> = <span class="t-num">0.9</span>
+<span class="t-key">process_material</span> = <span class="t-fn">SubResource</span>(<span class="t-str">&quot;ParticleProcessMaterial_burst&quot;</span>)</code></pre></section>
+</main>
+<footer>Read-only view, highlighted when the page was built; nothing loads from the network. <a href="../docs/">Nexus Logistics docs</a> · <a href="https://github.com/FRIONEL-LOVELESS/nexus-logistics">repo</a></footer>
+</body>
+</html>
