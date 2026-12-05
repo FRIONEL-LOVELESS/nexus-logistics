@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compression Code Viewer</title>
+<link rel="canonical" href="https://frionel-loveless.github.io/nexus-logistics/compression/">
+<style>:root{--bg:#07060d;--panel:#151226;--border:#2d254d;--gold:#d4af37;--violet:#9d4edd;--cyan:#38bdf8;--ivory:#f1effa;--silver:#a8a2c4;--ash:#8d86ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--cyan)}a:hover{color:var(--gold)}a:focus-visible,pre:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}header{padding-top:36px}
+h1{font-size:1.8rem;color:var(--gold);margin:0 0 6px}h2{font-size:1.1rem;margin:0}
+.tag{color:var(--silver);margin:0 0 10px}.note{border:1px dashed var(--border);border-radius:8px;padding:10px 14px;color:var(--silver);font-size:.92rem}
+.dl{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border-radius:8px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600;min-height:44px;line-height:28px}
+.dl:hover{color:#fff;filter:brightness(1.15)}
+nav ol{margin:8px 0 0;padding-left:22px}nav li{margin:2px 0}
+section{margin:26px 0;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.fh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border)}
+.fh small{color:var(--silver)}.badge{font:12px ui-monospace,monospace;color:var(--cyan);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+.desc{padding:8px 14px 0;color:var(--silver);font-size:.92rem;margin:0}
+pre{margin:0;padding:14px;overflow:auto;max-height:70vh;font:13px/1.5 ui-monospace,"JetBrains Mono",Consolas,monospace;tab-size:4;white-space:pre}
+.t-com{color:#8d86ad;font-style:italic}.t-kw{color:#c792ea}.t-bi{color:#82aaff}.t-fn{color:#ffcb6b}.t-str{color:#c3e88d}.t-num{color:#f78c6c}.t-pre{color:#89ddff}.t-ann{color:#ff9cac}.t-sec{color:#d4af37}.t-key{color:#82aaff}
+footer{padding:30px 20px 40px;color:var(--ash);font-size:.85rem}</style>
+</head>
+<body>
+<header>
+<h1>Compression Code Viewer</h1>
+<p class="tag">Two compression source files Jonathan M. Kelly collected for reference: a C header for a block compression API and a Java servlet stream that gzips responses. Both are third-party code, shown unchanged with their original license headers.</p><p class="note">Licenses: <b>compressapi.h</b> is part of the mingw-w64 runtime package (see its header). <b>CompressionResponseStream.java</b> is Apache License 2.0, &copy; The Apache Software Foundation; its header and authors are kept.</p>
+<div><a class="dl" href="compressapi.h" download>Download compressapi.h</a><a class="dl" href="CompressionResponseStream.java" download>Download CompressionResponseStream.java</a></div>
+<nav aria-label="Files"><ol><li><a href="#f0">compressapi.h</a> <small>(C header)</small></li><li><a href="#f1">CompressionResponseStream.java</a> <small>(Java (Jakarta Servlet))</small></li></ol></nav>
+</header>
+<main>
+<section id="f0" aria-labelledby="h0"><div class="fh"><h2 id="h0">compressapi.h</h2><span><span class="badge">C header</span> <small>65 lines</small> <a href="compressapi.h" download>Download file</a></span></div><p class="desc">From the mingw-w64 runtime package (header kept as shipped: &ldquo;No warranty is given; refer to the file DISCLAIMER within this package&rdquo;). Declares the compression API: algorithm IDs, compressor and decompressor handles, Compress and Decompress.</p><pre tabindex="0" aria-label="compressapi.h, read-only source"><code><span class="t-com">/**
+ * This file is part of the mingw-w64 runtime package.
+ * No warranty is given; refer to the file DISCLAIMER within this package.
+ */</span>
+
+<span class="t-pre">#ifndef _COMPRESSAPI_</span>
+<span class="t-pre">#define _COMPRESSAPI_</span>
+
+<span class="t-pre">#include &lt;windef.h&gt;</span>
+
+<span class="t-pre">#if NTDDI_VERSION &gt;= 0x06020000</span>
+
+<span class="t-pre">#define COMPRESS_ALGORITHM_INVALID 0</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_NULL 1</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_MSZIP 2</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_XPRESS 3</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_XPRESS_HUFF 4</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_LZMS 5</span>
+<span class="t-pre">#define COMPRESS_ALGORITHM_MAX 6</span>
+
+<span class="t-pre">#define COMPRESS_RAW (1 &lt;&lt; 29)</span>
+
+<span class="t-pre">#ifdef __cplusplus</span>
+<span class="t-kw">extern</span> <span class="t-str">&quot;C&quot;</span> {
+<span class="t-pre">#endif</span>
+
+ <span class="t-kw">typedef</span> <span class="t-kw">enum</span> {
+ COMPRESS_INFORMATION_CLASS_INVALID = <span class="t-num">0</span>,
+ COMPRESS_INFORMATION_CLASS_BLOCK_SIZE,
+ COMPRESS_INFORMATION_CLASS_LEVEL
+ } COMPRESS_INFORMATION_CLASS;
+
+ DECLARE_HANDLE (COMPRESSOR_HANDLE);
+
+ <span class="t-kw">typedef</span> COMPRESSOR_HANDLE *PCOMPRESSOR_HANDLE;
+ <span class="t-kw">typedef</span> COMPRESSOR_HANDLE DECOMPRESSOR_HANDLE;
+ <span class="t-kw">typedef</span> COMPRESSOR_HANDLE *PDECOMPRESSOR_HANDLE;
+ <span class="t-kw">typedef</span> <span class="t-bi">PVOID</span> (__cdecl *PFN_COMPRESS_ALLOCATE) (<span class="t-bi">PVOID</span> UserContext, <span class="t-bi">SIZE_T</span> Size);
+ <span class="t-kw">typedef</span> <span class="t-bi">VOID</span> (__cdecl *PFN_COMPRESS_FREE) (<span class="t-bi">PVOID</span> UserContext, <span class="t-bi">PVOID</span> Memory);
+
+ <span class="t-kw">typedef</span> <span class="t-kw">struct</span> _COMPRESS_ALLOCATION_ROUTINES {
+ PFN_COMPRESS_ALLOCATE Allocate;
+ PFN_COMPRESS_FREE Free;
+ <span class="t-bi">PVOID</span> UserContext;
+ } COMPRESS_ALLOCATION_ROUTINES,*PCOMPRESS_ALLOCATION_ROUTINES;
+
+ WINBOOL <span class="t-bi">WINAPI</span> CloseCompressor (COMPRESSOR_HANDLE CompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> CloseDecompressor (DECOMPRESSOR_HANDLE DecompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> Compress (COMPRESSOR_HANDLE CompressorHandle, <span class="t-bi">PVOID</span> UncompressedData, <span class="t-bi">SIZE_T</span> UncompressedDataSize, <span class="t-bi">PVOID</span> CompressedBuffer, <span class="t-bi">SIZE_T</span> CompressedBufferSize, <span class="t-bi">PSIZE_T</span> CompressedDataSize);
+ WINBOOL <span class="t-bi">WINAPI</span> CreateCompressor (<span class="t-bi">DWORD</span> Algorithm, PCOMPRESS_ALLOCATION_ROUTINES AllocationRoutines, PCOMPRESSOR_HANDLE CompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> CreateDecompressor (<span class="t-bi">DWORD</span> Algorithm, PCOMPRESS_ALLOCATION_ROUTINES AllocationRoutines, PDECOMPRESSOR_HANDLE DecompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> Decompress (DECOMPRESSOR_HANDLE DecompressorHandle, <span class="t-bi">PVOID</span> CompressedData, <span class="t-bi">SIZE_T</span> CompressedDataSize, <span class="t-bi">PVOID</span> UncompressedBuffer, <span class="t-bi">SIZE_T</span> UncompressedBufferSize, <span class="t-bi">PSIZE_T</span> UncompressedDataSize);
+ WINBOOL <span class="t-bi">WINAPI</span> QueryCompressorInformation (COMPRESSOR_HANDLE CompressorHandle, COMPRESS_INFORMATION_CLASS CompressInformationClass, <span class="t-bi">PVOID</span> CompressInformation, <span class="t-bi">SIZE_T</span> CompressInformationSize);
+ WINBOOL <span class="t-bi">WINAPI</span> QueryDecompressorInformation (DECOMPRESSOR_HANDLE DecompressorHandle, COMPRESS_INFORMATION_CLASS CompressInformationClass, <span class="t-bi">PVOID</span> CompressInformation, <span class="t-bi">SIZE_T</span> CompressInformationSize);
+ WINBOOL <span class="t-bi">WINAPI</span> ResetCompressor (COMPRESSOR_HANDLE CompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> ResetDecompressor (DECOMPRESSOR_HANDLE DecompressorHandle);
+ WINBOOL <span class="t-bi">WINAPI</span> SetCompressorInformation (COMPRESSOR_HANDLE CompressorHandle, COMPRESS_INFORMATION_CLASS CompressInformationClass, <span class="t-bi">PVOID</span> CompressInformation, <span class="t-bi">SIZE_T</span> CompressInformationSize);
+ WINBOOL <span class="t-bi">WINAPI</span> SetDecompressorInformation (DECOMPRESSOR_HANDLE DecompressorHandle, COMPRESS_INFORMATION_CLASS CompressInformationClass, <span class="t-bi">PVOID</span> CompressInformation, <span class="t-bi">SIZE_T</span> CompressInformationSize);
+
+<span class="t-pre">#ifdef __cplusplus</span>
+}
+<span class="t-pre">#endif</span>
+
+<span class="t-pre">#endif</span>
+<span class="t-pre">#endif</span></code></pre></section>
+<section id="f1" aria-labelledby="h1"><div class="fh"><h2 id="h1">CompressionResponseStream.java</h2><span><span class="badge">Java (Jakarta Servlet)</span> <small>443 lines</small> <a href="CompressionResponseStream.java" download>Download file</a></span></div><p class="desc">From the Apache Tomcat compression filter example, licensed to the Apache Software Foundation under the Apache License, Version 2.0 (header kept as shipped; <a href="https://www.apache.org/licenses/LICENSE-2.0">license text</a>). A servlet output stream that buffers the response and switches to GZIP once it passes a size threshold.</p><pre tabindex="0" aria-label="CompressionResponseStream.java, read-only source"><code><span class="t-com">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */</span>
+<span class="t-kw">package</span> compressionFilters;
+
+<span class="t-kw">import</span> java.io.<span class="t-bi">IOException</span>;
+<span class="t-kw">import</span> java.io.<span class="t-bi">OutputStream</span>;
+<span class="t-kw">import</span> java.util.<span class="t-bi">Arrays</span>;
+<span class="t-kw">import</span> java.util.zip.<span class="t-bi">GZIPOutputStream</span>;
+
+<span class="t-kw">import</span> jakarta.servlet.<span class="t-bi">ServletOutputStream</span>;
+<span class="t-kw">import</span> jakarta.servlet.<span class="t-bi">WriteListener</span>;
+
+<span class="t-com">/**
+ * Implementation of &lt;b&gt;ServletOutputStream&lt;/b&gt; that works with
+ * the CompressionServletResponseWrapper implementation.
+ *
+ * @author Amy Roh
+ * @author Dmitri Valdin
+ */</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> CompressionResponseStream <span class="t-kw">extends</span> <span class="t-bi">ServletOutputStream</span> {
+
+ <span class="t-com">// ----------------------------------------------------------- Constructors</span>
+
+ <span class="t-com">/**
+ * Construct a servlet output stream associated with the specified Response.
+ *
+ * @param responseWrapper The associated response wrapper
+ * @param originalOutput the output stream
+ */</span>
+ <span class="t-kw">public</span> <span class="t-fn">CompressionResponseStream</span>(
+ CompressionServletResponseWrapper responseWrapper,
+ <span class="t-bi">ServletOutputStream</span> originalOutput) {
+
+ <span class="t-kw">super</span>();
+ closed = <span class="t-kw">false</span>;
+ <span class="t-kw">this</span>.response = responseWrapper;
+ <span class="t-kw">this</span>.output = originalOutput;
+ }
+
+
+ <span class="t-com">// ----------------------------------------------------- Instance Variables</span>
+
+
+ <span class="t-com">/**
+ * The threshold number which decides to compress or not.
+ * Users can configure in web.xml to set it to fit their needs.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">int</span> compressionThreshold = <span class="t-num">0</span>;
+
+ <span class="t-com">/**
+ * The compression buffer size to avoid chunking
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">int</span> compressionBuffer = <span class="t-num">0</span>;
+
+ <span class="t-com">/**
+ * The mime types to compress
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-bi">String</span>[] compressionMimeTypes = {<span class="t-str">&quot;text/html&quot;</span>, <span class="t-str">&quot;text/xml&quot;</span>, <span class="t-str">&quot;text/plain&quot;</span>};
+
+ <span class="t-com">/**
+ * Debug level
+ */</span>
+ <span class="t-kw">private</span> <span class="t-kw">int</span> debug = <span class="t-num">0</span>;
+
+ <span class="t-com">/**
+ * The buffer through which all of our output bytes are passed.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">byte</span>[] buffer = <span class="t-kw">null</span>;
+
+ <span class="t-com">/**
+ * The number of data bytes currently in the buffer.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">int</span> bufferCount = <span class="t-num">0</span>;
+
+ <span class="t-com">/**
+ * The underlying gzip output stream to which we should write data.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-bi">OutputStream</span> gzipstream = <span class="t-kw">null</span>;
+
+ <span class="t-com">/**
+ * Has this stream been closed?
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">boolean</span> closed = <span class="t-kw">false</span>;
+
+ <span class="t-com">/**
+ * The response with which this servlet output stream is associated.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">final</span> CompressionServletResponseWrapper response;
+
+ <span class="t-com">/**
+ * The underlying servlet output stream to which we should write data.
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">final</span> <span class="t-bi">ServletOutputStream</span> output;
+
+
+ <span class="t-com">// --------------------------------------------------------- Public Methods</span>
+
+ <span class="t-com">/**
+ * Set debug level.
+ *
+ * @param debug The higher the number, the more detail shown. Currently the
+ * range 0 (none) to 3 (everything) is used.
+ */</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">setDebugLevel</span>(<span class="t-kw">int</span> debug) {
+ <span class="t-kw">this</span>.debug = debug;
+ }
+
+
+ <span class="t-com">/**
+ * Set the compressionThreshold number and create buffer for this size
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">void</span> <span class="t-fn">setCompressionThreshold</span>(<span class="t-kw">int</span> compressionThreshold) {
+ <span class="t-kw">this</span>.compressionThreshold = compressionThreshold;
+ buffer = <span class="t-kw">new</span> <span class="t-kw">byte</span>[<span class="t-kw">this</span>.compressionThreshold];
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;compressionThreshold is set to &quot;</span>+ <span class="t-kw">this</span>.compressionThreshold);
+ }
+ }
+
+ <span class="t-com">/**
+ * The compression buffer size to avoid chunking
+ */</span>
+ <span class="t-kw">protected</span> <span class="t-kw">void</span> <span class="t-fn">setCompressionBuffer</span>(<span class="t-kw">int</span> compressionBuffer) {
+ <span class="t-kw">this</span>.compressionBuffer = compressionBuffer;
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;compressionBuffer is set to &quot;</span>+ <span class="t-kw">this</span>.compressionBuffer);
+ }
+ }
+
+ <span class="t-com">/**
+ * Set supported mime types.
+ *
+ * @param compressionMimeTypes The mimetypes that will be compressed.
+ */</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">setCompressionMimeTypes</span>(<span class="t-bi">String</span>[] compressionMimeTypes) {
+ <span class="t-kw">this</span>.compressionMimeTypes = compressionMimeTypes;
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;compressionMimeTypes is set to &quot;</span> +
+ <span class="t-bi">Arrays</span>.<span class="t-fn">toString</span>(<span class="t-kw">this</span>.compressionMimeTypes));
+ }
+ }
+
+ <span class="t-com">/**
+ * Close this output stream, causing any buffered data to be flushed and
+ * any further output data to throw an IOException.
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">close</span>() <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;close() @ CompressionResponseStream&quot;</span>);
+ }
+ <span class="t-kw">if</span> (closed) {
+ <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-bi">IOException</span>(<span class="t-str">&quot;This output stream has already been closed&quot;</span>);
+ }
+
+ <span class="t-kw">if</span> (gzipstream != <span class="t-kw">null</span>) {
+ <span class="t-fn">flushToGZip</span>();
+ gzipstream.<span class="t-fn">close</span>();
+ gzipstream = <span class="t-kw">null</span>;
+ } <span class="t-kw">else</span> {
+ <span class="t-kw">if</span> (bufferCount &gt; <span class="t-num">0</span>) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">2</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;output.write(&quot;</span>);
+ <span class="t-bi">System</span>.out.<span class="t-fn">write</span>(buffer, <span class="t-num">0</span>, bufferCount);
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;)&quot;</span>);
+ }
+ output.<span class="t-fn">write</span>(buffer, <span class="t-num">0</span>, bufferCount);
+ bufferCount = <span class="t-num">0</span>;
+ }
+ }
+
+ output.<span class="t-fn">close</span>();
+ closed = <span class="t-kw">true</span>;
+
+ }
+
+
+ <span class="t-com">/**
+ * Flush any buffered data for this output stream, which also causes the
+ * response to be committed.
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">flush</span>() <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;flush() @ CompressionResponseStream&quot;</span>);
+ }
+ <span class="t-kw">if</span> (closed) {
+ <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-bi">IOException</span>(<span class="t-str">&quot;Cannot flush a closed output stream&quot;</span>);
+ }
+
+ <span class="t-kw">if</span> (gzipstream != <span class="t-kw">null</span>) {
+ gzipstream.<span class="t-fn">flush</span>();
+ }
+
+ }
+
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">flushToGZip</span>() <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;flushToGZip() @ CompressionResponseStream&quot;</span>);
+ }
+ <span class="t-kw">if</span> (bufferCount &gt; <span class="t-num">0</span>) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;flushing out to GZipStream, bufferCount = &quot;</span> + bufferCount);
+ }
+ <span class="t-fn">writeToGZip</span>(buffer, <span class="t-num">0</span>, bufferCount);
+ bufferCount = <span class="t-num">0</span>;
+ }
+
+ }
+
+ <span class="t-com">/**
+ * Write the specified byte to our output stream.
+ *
+ * @param b The byte to be written
+ *
+ * @exception IOException if an input/output error occurs
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">write</span>(<span class="t-kw">int</span> b) <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;write &quot;</span>+b+<span class="t-str">&quot; in CompressionResponseStream &quot;</span>);
+ }
+ <span class="t-kw">if</span> (closed) {
+ <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-bi">IOException</span>(<span class="t-str">&quot;Cannot write to a closed output stream&quot;</span>);
+ }
+
+ <span class="t-kw">if</span> (bufferCount &gt;= buffer.length) {
+ <span class="t-fn">flushToGZip</span>();
+ }
+
+ buffer[bufferCount++] = (<span class="t-kw">byte</span>) b;
+
+ }
+
+
+ <span class="t-com">/**
+ * Write &lt;code&gt;b.length&lt;/code&gt; bytes from the specified byte array
+ * to our output stream.
+ *
+ * @param b The byte array to be written
+ *
+ * @exception IOException if an input/output error occurs
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">write</span>(<span class="t-kw">byte</span> b[]) <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-fn">write</span>(b, <span class="t-num">0</span>, b.length);
+
+ }
+
+
+
+ <span class="t-com">/**
+ * TODO SERVLET 3.1
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">boolean</span> <span class="t-fn">isReady</span>() {
+ <span class="t-com">// TODO Auto-generated method stub</span>
+ <span class="t-kw">return</span> <span class="t-kw">false</span>;
+ }
+
+
+ <span class="t-com">/**
+ * TODO SERVLET 3.1
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">setWriteListener</span>(<span class="t-bi">WriteListener</span> listener) {
+ <span class="t-com">// TODO Auto-generated method stub</span>
+
+ }
+
+
+ <span class="t-com">/**
+ * Write &lt;code&gt;len&lt;/code&gt; bytes from the specified byte array, starting
+ * at the specified offset, to our output stream.
+ *
+ * @param b The byte array containing the bytes to be written
+ * @param off Zero-relative starting offset of the bytes to be written
+ * @param len The number of bytes to be written
+ *
+ * @exception IOException if an input/output error occurs
+ */</span>
+ @<span class="t-bi">Override</span>
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">write</span>(<span class="t-kw">byte</span> b[], <span class="t-kw">int</span> off, <span class="t-kw">int</span> len) <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;write, bufferCount = &quot;</span> + bufferCount + <span class="t-str">&quot; len = &quot;</span> + len + <span class="t-str">&quot; off = &quot;</span> + off);
+ }
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">2</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;write(&quot;</span>);
+ <span class="t-bi">System</span>.out.<span class="t-fn">write</span>(b, off, len);
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;)&quot;</span>);
+ }
+
+ <span class="t-kw">if</span> (closed) {
+ <span class="t-kw">throw</span> <span class="t-kw">new</span> <span class="t-bi">IOException</span>(<span class="t-str">&quot;Cannot write to a closed output stream&quot;</span>);
+ }
+
+ <span class="t-kw">if</span> (len == <span class="t-num">0</span>) {
+ <span class="t-kw">return</span>;
+ }
+
+ <span class="t-com">// Can we write into buffer ?</span>
+ <span class="t-kw">if</span> (len &lt;= (buffer.length - bufferCount)) {
+ <span class="t-bi">System</span>.<span class="t-fn">arraycopy</span>(b, off, buffer, bufferCount, len);
+ bufferCount += len;
+ <span class="t-kw">return</span>;
+ }
+
+ <span class="t-com">// There is not enough space in buffer. Flush it ...</span>
+ <span class="t-fn">flushToGZip</span>();
+
+ <span class="t-com">// ... and try again. Note, that bufferCount = 0 here !</span>
+ <span class="t-kw">if</span> (len &lt;= (buffer.length - bufferCount)) {
+ <span class="t-bi">System</span>.<span class="t-fn">arraycopy</span>(b, off, buffer, bufferCount, len);
+ bufferCount += len;
+ <span class="t-kw">return</span>;
+ }
+
+ <span class="t-com">// write direct to gzip</span>
+ <span class="t-fn">writeToGZip</span>(b, off, len);
+ }
+
+ <span class="t-kw">public</span> <span class="t-kw">void</span> <span class="t-fn">writeToGZip</span>(<span class="t-kw">byte</span> b[], <span class="t-kw">int</span> off, <span class="t-kw">int</span> len) <span class="t-kw">throws</span> <span class="t-bi">IOException</span> {
+
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;writeToGZip, len = &quot;</span> + len);
+ }
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">2</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;writeToGZip(&quot;</span>);
+ <span class="t-bi">System</span>.out.<span class="t-fn">write</span>(b, off, len);
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;)&quot;</span>);
+ }
+ <span class="t-kw">if</span> (gzipstream == <span class="t-kw">null</span>) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;new GZIPOutputStream&quot;</span>);
+ }
+
+ <span class="t-kw">boolean</span> alreadyCompressed = <span class="t-kw">false</span>;
+ <span class="t-bi">String</span> contentEncoding = response.<span class="t-fn">getHeader</span>(<span class="t-str">&quot;Content-Encoding&quot;</span>);
+ <span class="t-kw">if</span> (contentEncoding != <span class="t-kw">null</span>) {
+ <span class="t-kw">if</span> (contentEncoding.<span class="t-fn">contains</span>(<span class="t-str">&quot;gzip&quot;</span>)) {
+ alreadyCompressed = <span class="t-kw">true</span>;
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">0</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;content is already compressed&quot;</span>);
+ }
+ } <span class="t-kw">else</span> {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">0</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;content is not compressed yet&quot;</span>);
+ }
+ }
+ }
+
+ <span class="t-kw">boolean</span> compressibleMimeType = <span class="t-kw">false</span>;
+ <span class="t-com">// Check for compatible MIME-TYPE</span>
+ <span class="t-kw">if</span> (compressionMimeTypes != <span class="t-kw">null</span>) {
+ <span class="t-kw">if</span> (<span class="t-fn">startsWithStringArray</span>(compressionMimeTypes, response.<span class="t-fn">getContentType</span>())) {
+ compressibleMimeType = <span class="t-kw">true</span>;
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">0</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;mime type &quot;</span> + response.<span class="t-fn">getContentType</span>() + <span class="t-str">&quot; is compressible&quot;</span>);
+ }
+ } <span class="t-kw">else</span> {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">0</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">println</span>(<span class="t-str">&quot;mime type &quot;</span> + response.<span class="t-fn">getContentType</span>() + <span class="t-str">&quot; is not compressible&quot;</span>);
+ }
+ }
+ }
+
+ <span class="t-kw">if</span> (response.<span class="t-fn">isCommitted</span>()) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;Response already committed. Using original output stream&quot;</span>);
+ }
+ gzipstream = output;
+ } <span class="t-kw">else</span> <span class="t-kw">if</span> (alreadyCompressed) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;Response already compressed. Using original output stream&quot;</span>);
+ }
+ gzipstream = output;
+ } <span class="t-kw">else</span> <span class="t-kw">if</span> (!compressibleMimeType) {
+ <span class="t-kw">if</span> (debug &gt; <span class="t-num">1</span>) {
+ <span class="t-bi">System</span>.out.<span class="t-fn">print</span>(<span class="t-str">&quot;Response mime type is not compressible. Using original output stream&quot;</span>);
+ }
+ gzipstream = output;
+ } <span class="t-kw">else</span> {
+ response.<span class="t-fn">addHeader</span>(<span class="t-str">&quot;Content-Encoding&quot;</span>, <span class="t-str">&quot;gzip&quot;</span>);
+ response.<span class="t-fn">setContentLength</span>(-<span class="t-num">1</span>); <span class="t-com">// don&#x27;t use any preset content-length as it will be wrong after gzipping</span>
+ response.<span class="t-fn">setBufferSize</span>(compressionBuffer);
+ gzipstream = <span class="t-kw">new</span> <span class="t-bi">GZIPOutputStream</span>(output);
+ }
+ }
+ gzipstream.<span class="t-fn">write</span>(b, off, len);
+
+ }
+
+
+ <span class="t-com">// -------------------------------------------------------- Package Methods</span>
+
+ <span class="t-com">/**
+ * Has this response stream been closed?
+ *
+ * @return &lt;code&gt;true&lt;/code&gt; if the stream has been closed, otherwise false.
+ */</span>
+ <span class="t-kw">public</span> <span class="t-kw">boolean</span> <span class="t-fn">closed</span>() {
+ <span class="t-kw">return</span> closed;
+ }
+
+
+ <span class="t-com">/**
+ * Checks if any entry in the string array starts with the specified value
+ *
+ * @param sArray the StringArray
+ * @param value string
+ */</span>
+ <span class="t-kw">private</span> <span class="t-kw">boolean</span> <span class="t-fn">startsWithStringArray</span>(<span class="t-bi">String</span> sArray[], <span class="t-bi">String</span> value) {
+ <span class="t-kw">if</span> (value == <span class="t-kw">null</span>) {
+ <span class="t-kw">return</span> <span class="t-kw">false</span>;
+ }
+ <span class="t-kw">for</span> (<span class="t-bi">String</span> s : sArray) {
+ <span class="t-kw">if</span> (value.<span class="t-fn">startsWith</span>(s)) {
+ <span class="t-kw">return</span> <span class="t-kw">true</span>;
+ }
+ }
+ <span class="t-kw">return</span> <span class="t-kw">false</span>;
+ }
+}</code></pre></section>
+</main>
+<footer>Read-only view, highlighted when the page was built; nothing loads from the network. <a href="../docs/">Nexus Logistics docs</a> · <a href="https://github.com/FRIONEL-LOVELESS/nexus-logistics">repo</a></footer>
+</body>
+</html>
