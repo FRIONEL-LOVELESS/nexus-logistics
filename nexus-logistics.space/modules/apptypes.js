@@ -1,7 +1,11 @@
-/* apptypes.js (v12.2, Dec 5 2026): group every program by type.
+/* apptypes.js (v12.3, Dec 5 2026): group every program by type.
    Rebuilds Start > All Programs as one cascading folder per type and lays the
    Garden desktop icons (#nx-desk) out in typed columns with headings. The home
    page #dock-grid keeps its icons, sorted under the same type headings.
+   v12.3: the Nexus Garden Start menu (nxshell) asks window.nxAppTypesGarden for
+   its All Programs list each time the cascade opens, so it shows Startup (Start
+   Folder) first and then the same typed folders with counts. Hover, tap, Enter
+   and the right arrow open them through nxshell's own cascade code.
    Launch functions are untouched: every item still calls openApp("key") or the
    original shortcut handler. Unknown keys fall into Tools & Utilities. */
 try{(function(){
@@ -185,6 +189,28 @@ W.nxAppTypesRender=function(force){
   var sig=Object.keys(APPS).join(",");if(!force&&sig===last)return;last=sig;
   css();harvest();renderStart();renderDesk();renderGrid();
  }catch(e){try{console.warn("apptypes render",e)}catch(_){}}
+};
+/* ---- Nexus Garden Start menu (nxshell): All Programs items ----
+   Called by nxshell's allPrograms() every time All Programs opens, so new apps
+   show up without a re-render. api.launch is nxshell's launchApp (closes the
+   menu, records recent programs, then calls openApp(k)); api.icon is its icon picker. */
+W.nxAppTypesGarden=function(api){
+ if(typeof APPS==="undefined")return null;
+ api=api||{};
+ var run=function(k){return function(){if(typeof api.launch==="function")api.launch(k);else if(typeof W.openApp==="function")W.openApp(k);else openApp(k)}};
+ var ic=function(k,a){try{if(typeof api.icon==="function")return api.icon(k,a)}catch(e){}return ICON[k]||"\uD83D\uDCC1"};
+ var g=grouped(),out=[];
+ if(APPS.startup_folder)out.push({t:"Startup (Start Folder)",d:"Programs that open when Nexus starts",i:"\uD83D\uDCC1",bold:true,run:run("startup_folder")});
+ else out.push({t:"Startup (Start Folder)",i:"\uD83D\uDCC1",bold:true,run:function(){if(typeof W.nxsExplore==="function")W.nxsExplore(["Apps"])}});
+ out.push({sep:true});
+ TYPES.forEach(function(t){
+  var ks=g[t.id];if(!ks.length)return;
+  out.push({t:t.n+" ("+ks.length+")",i:"\uD83D\uDCC1",nxType:t.id,sub:function(){
+   var g2=grouped(),ks2=g2[t.id]||[];
+   return Promise.resolve(ks2.map(function(k){var a=APPS[k]||{};return {t:title(k,a),i:ic(k,a),nxKey:k,run:run(k)}}));
+  }});
+ });
+ return out;
 };
 W.nxAppTypesReport=function(){var g=grouped(),o={};TYPES.forEach(function(t){o[t.n]=g[t.id].slice()});return o};
 var kick=function(){W.nxAppTypesRender()};

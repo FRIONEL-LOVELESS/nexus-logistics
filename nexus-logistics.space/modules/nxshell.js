@@ -743,8 +743,15 @@
     l.push({ t: 'All Programs', i: '▶', all: true, sub: allPrograms });
     return l;
   };
+  /* v12.3: All Programs shows Startup (Start Folder) and the typed folders from modules/apptypes.js
+     (window.nxAppTypesGarden), asked fresh each time the cascade opens; the flat Apps folder is the fallback. */
+  const nxTypedPrograms = () => {
+    let ty = null;
+    try { if (typeof W.nxAppTypesGarden === 'function') ty = W.nxAppTypesGarden({ launch: launchApp, icon: appIcon }); } catch (e) { console.warn('nxshell typed programs', e); }
+    return Array.isArray(ty) && ty.length ? ty.concat([{ sep: true }]) : [dirItem(['Apps'], 'Apps (' + Object.keys(AP()).length + ')', '🎒')];
+  };
   const allPrograms = async () => [
-    dirItem(['Apps'], 'Apps (' + Object.keys(AP()).length + ')', '🎒'),
+    ...nxTypedPrograms(),
     dirItem(['Server'], 'Server · Tomcat/KimbaCat', '🐈'),
     dirItem(['Linux'], 'Linux', '🐧'),
     dirItem(['Python'], 'Python', '🐍'),
